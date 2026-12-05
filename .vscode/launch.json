@@ -1,0 +1,60 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "QuorumWorks API (Node)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run-script", "debug"],
+      "cwd": "${workspaceFolder}/api",
+      "preLaunchTask": "QuorumWorks: build and migrate database",
+      "autoAttachChildProcesses": true,
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "outFiles": ["${workspaceFolder}/api/dist/**/*.js"],
+      "env": {
+        "DATABASE_DRIVER": "sqlite",
+        "DATABASE_URL": "${workspaceFolder}/data/quorumworks.sqlite",
+        "ADMIN_EMAILS": "hoa-admin@example.org",
+        "REPRESENTATIVE_EMAILS": "election-rep@example.org",
+        "PUBLIC_URL": "http://localhost:5173",
+        "EMAIL_PROVIDER": "smtp",
+        "EMAIL_FROM": "QuorumWorks Local <elections@localhost.test>",
+        "SMTP_HOST": "127.0.0.1",
+        "SMTP_PORT": "1025",
+        "PORT": "8789",
+        "LOG_LEVEL": "debug"
+      },
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      "name": "QuorumWorks site (Vite)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/vite/bin/vite.js",
+      "args": ["--host", "127.0.0.1"],
+      "cwd": "${workspaceFolder}/site",
+      "env": {
+        "VITE_API_BASE": "/api/v1",
+        "VITE_API_TARGET": "http://localhost:8789"
+      },
+      "serverReadyAction": {
+        "pattern": "Local:.*(http://localhost:[0-9]+/)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      },
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "QuorumWorks full stack",
+      "configurations": [
+        "QuorumWorks API (Node)",
+        "QuorumWorks site (Vite)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

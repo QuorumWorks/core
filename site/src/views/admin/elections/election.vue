@@ -1,0 +1,115 @@
+<template>
+  <v-container class="page-wrap py-9 py-md-12">
+    <v-btn to="/" prepend-icon="mdi-arrow-left" variant="text" color="primary" class="mb-6">All elections</v-btn>
+    <ElectionHeader :election-id="electionId" :is-admin="isAdmin" @check-in-enabled="setCheckInEnabled" @proxies-enabled="setProxiesEnabled" @quorum-only-proxies-enabled="setQuorumOnlyProxiesEnabled" />
+
+    <v-tabs v-if="isAdmin" :model-value="adminTab" class="admin-election-tabs mb-5" color="primary" align-tabs="start" show-arrows @update:model-value="selectAdminTab">
+      <v-tab value="ballots" prepend-icon="mdi-ballot-outline">Ballots</v-tab>
+      <v-tab value="addresses" prepend-icon="mdi-home-city-outline">Addresses</v-tab>
+      <v-tab v-if="proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false" value="proxies" prepend-icon="mdi-account-switch-outline">Proxies</v-tab>
+      <v-tab v-if="checkInEnabled !== false" value="check-in" prepend-icon="mdi-account-check-outline">Check-in</v-tab>
+      <v-tab value="settings" prepend-icon="mdi-cog-outline">Settings</v-tab>
+    </v-tabs>
+
+    <BallotsTab v-if="isAdmin && adminTab === 'ballots'" :election-id="electionId" />
+    <section v-if="isAdmin && adminTab === 'addresses'" class="properties-panel mt-9">
+      <div class="section-heading"><div><div class="eyebrow">VOTER ELIGIBILITY</div><h2>Property addresses</h2></div></div>
+      <AddressesTab :election-id="electionId" />
+    </section>
+    <section v-if="isAdmin && adminTab === 'proxies' && (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false)" class="properties-panel mt-9">
+      <div class="section-heading"><div><div class="eyebrow">VOTING AUTHORITY</div><h2>Proxy assignments</h2></div></div>
+      <ProxiesTab :election-id="electionId" :voting-enabled="proxiesEnabled !== false" :quorum-only-enabled="quorumOnlyProxiesEnabled !== false" @edit-addresses="selectAdminTab('addresses')" />
+    </section>
+    <CheckInTab v-if="isAdmin && adminTab === 'check-in' && checkInEnabled !== false" :election-id="electionId" />
+    <section v-if="!isAdmin" class="properties-panel mt-9">
+      <PublicVoterAccess :election-id="electionId" :property-code="propertyCode" @access-change="setVoterAccess" />
+      <div v-if="proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false" class="section-heading"><div><div class="eyebrow">IF YOU CAN'T ATTEND</div><h2>Choose how your property will take part</h2></div></div>
+      <VoterAuthorityOverview v-if="proxiesEnabled !== false" :election-id="electionId" :property-id="rememberedPropertyId" />
+      <VoterProxyForm v-if="proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false" :election-id="electionId" :property-code="propertyCode" :property-id="rememberedPropertyId || undefined" :verified="voterAddressAuthorized" />
+      <VoterBallots :election-id="electionId" :property-code="propertyCode" :property-id="rememberedPropertyId" :verified="voterAddressAuthorized" />
+    </section>
+    <SettingsTab v-if="isAdmin && adminTab === 'settings'" :election-id="electionId" @check-in-enabled="setCheckInEnabled" @proxies-enabled="setProxiesEnabled" @quorum-only-proxies-enabled="setQuorumOnlyProxiesEnabled" />
+  </v-container>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import AddressesTab from './components/addresses/AddressesTab.vue'
+import BallotsTab from './components/ballots/BallotsTab.vue'
+import ElectionHeader from './components/ElectionHeader.vue'
+import ProxiesTab from './components/proxies/ProxiesTab.vue'
+import SettingsTab from './components/settings/SettingsTab.vue'
+import VoterProxyForm from './components/voters/VoterProxyForm.vue'
+import VoterBallots from './components/voters/VoterBallots.vue'
+import VoterAuthorityOverview from './components/voters/VoterAuthorityOverview.vue'
+import PublicVoterAccess from './components/voters/PublicVoterAccess.vue'
+import CheckInTab from './components/check-in/CheckInTab.vue'
+import { getRememberedPropertyId } from '../../../utils/rememberedProperties'
+
+type AdminTab = 'ballots' | 'addresses' | 'proxies' | 'check-in' | 'settings'
+const adminTabs: AdminTab[] = ['ballots', 'addresses', 'proxies', 'check-in', 'settings']
+const route = useRoute()
+const router = useRouter()
+const electionId = computed(() => String(route.params.id))
+const propertyCode = computed(() => typeof route.query.propertyCode === 'string' ? route.query.propertyCode : undefined)
+const isAdmin = computed(() => route.path.startsWith('/admin/elections/'))
+const adminTab = ref(routeAdminTab())
+const checkInEnabled = ref<boolean | null>(null)
+const proxiesEnabled = ref<boolean | null>(null)
+const quorumOnlyProxiesEnabled = ref<boolean | null>(null)
+const rememberedPropertyId = ref(getRememberedPropertyId(electionId.value))
+const voterAddressAuthorized = ref(false)
+
+function setVoterAccess(value: { propertyId: string; authorized: boolean }) {
+  rememberedPropertyId.value = value.propertyId
+  voterAddressAuthorized.value = value.authorized
+}
+
+function routeAdminTab(): AdminTab {
+  const tab = route.params.tab
+  return typeof tab === 'string' && adminTabs.includes(tab as AdminTab) ? tab as AdminTab : 'ballots'
+}
+function selectAdminTab(value: unknown) {
+  if (!adminTabs.includes(value as AdminTab)) return
+  const tab = value as AdminTab
+  if (tab === 'check-in' && checkInEnabled.value === false) return
+  if (tab === 'proxies' && proxiesEnabled.value === false && quorumOnlyProxiesEnabled.value === false) return
+  adminTab.value = tab
+  if (isAdmin.value && route.params.tab !== tab) void router.push(`/admin/elections/${electionId.value}/${tab}`)
+}
+
+function setCheckInEnabled(enabled: boolean) {
+  checkInEnabled.value = enabled
+  if (!enabled && adminTab.value === 'check-in') {
+    adminTab.value = 'ballots'
+    if (isAdmin.value) void router.replace(`/admin/elections/${electionId.value}/ballots`)
+  }
+}
+
+function setProxiesEnabled(enabled: boolean) {
+  proxiesEnabled.value = enabled
+  if (!enabled && quorumOnlyProxiesEnabled.value === false && adminTab.value === 'proxies') {
+    adminTab.value = 'ballots'
+    if (isAdmin.value) void router.replace(`/admin/elections/${electionId.value}/ballots`)
+  }
+}
+
+function setQuorumOnlyProxiesEnabled(enabled: boolean) {
+  quorumOnlyProxiesEnabled.value = enabled
+  if (!enabled && proxiesEnabled.value === false && adminTab.value === 'proxies') {
+    adminTab.value = 'ballots'
+    if (isAdmin.value) void router.replace(`/admin/elections/${electionId.value}/ballots`)
+  }
+}
+
+watch(() => route.params.tab, () => { adminTab.value = routeAdminTab() })
+watch(electionId, id => {
+  rememberedPropertyId.value = getRememberedPropertyId(id)
+  voterAddressAuthorized.value = false
+})
+</script>
+
+<style scoped>
+.admin-election-tabs { border-bottom: 1px solid #e2e8e1; }
+</style>

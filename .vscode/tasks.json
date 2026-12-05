@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "QuorumWorks: build and migrate database",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "db:migrate"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "DATABASE_DRIVER": "sqlite",
+          "DATABASE_URL": "${workspaceFolder}/data/quorumworks.sqlite"
+        }
+      },
+      "problemMatcher": []
+    }
+  ]
+}

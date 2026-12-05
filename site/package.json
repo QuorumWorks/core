@@ -1,0 +1,32 @@
+{
+  "name": "@quorumworks/site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "vitepress build ../docs",
+    "dev": "vite --host 0.0.0.0",
+    "prebuild": "vitepress build ../docs",
+    "build": "vue-tsc --noEmit && vite build",
+    "check": "vue-tsc --noEmit",
+    "test": "node src/views/home/entryCode.test.mjs && node src/datetime.test.mjs"
+  },
+  "dependencies": {
+    "@mdi/font": "^7.4.47",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "qrcode": "^1.5.4",
+    "vite": "^6.1.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0",
+    "vuetify": "^3.7.16",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/qrcode": "^1.5.6",
+    "@vue/tsconfig": "^0.7.0",
+    "typescript": "^5.7.3",
+    "vite-plugin-vuetify": "^2.1.0",
+    "vue-tsc": "^3.3.14"
+  }
+}
