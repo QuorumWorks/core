@@ -1,8 +1,15 @@
 {
   "name": "@quorumworks/site",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
+  "private": false,
   "type": "module",
+  "files": ["src", "dist"],
+  "exports": {
+    ".": "./src/public.ts",
+    "./shell": "./src/App.vue",
+    "./views/*": "./src/views/*"
+  },
   "scripts": {
     "predev": "vitepress build ../docs",
     "dev": "vite --host 0.0.0.0",

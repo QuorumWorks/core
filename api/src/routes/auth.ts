@@ -43,7 +43,7 @@ export function makeAuthRoutes(config: EmailConfig, binding?: WorkerEmailBinding
       await db.updateTable('magic_links').set({ used_at: now.toISOString() }).where('email', '=', email).where('used_at', 'is', null).execute()
       await db.insertInto('magic_links').values({ id: crypto.randomUUID(), email, role, token_hash: await digest(token), code_hash: await digest(compactCode(code)), code_attempts: 0, expires_at: new Date(now.getTime() + 15 * 60000).toISOString(), used_at: null }).execute()
       const link = `${publicUrl.replace(/\/$/, '')}/admin/auth/verify?token=${token}`
-      await sendEmail(renderMagicLink(email, link, code), config, binding, smtpSender, buildInfo)
+      await sendEmail(renderMagicLink(email, link, code, role), config, binding, smtpSender, buildInfo)
     }
     return c.json({ sent: true })
   })

@@ -163,7 +163,10 @@ export function makePublicRoutes(
           'proxy_assignments.proxy_scope as proxyScope', 'proxy_assignments.is_president as isPresident',
           'proxy.address as proxyAddress', 'proxy_assignments.created_at as proxySubmittedAt',
         ]).where('proxy_assignments.election_id', '=', electionId).where('principal.in_good_standing', '=', 1)
-        .where(sql<boolean>`(proxy_assignments.proxy_scope = 'voting' AND ${Number(election.proxies_enabled === 1)}) OR (proxy_assignments.proxy_scope = 'quorum_only' AND ${Number(election.quorum_only_proxies_enabled === 1)})`).execute(),
+        .where((eb) => eb.or([
+          eb.and([eb('proxy_assignments.proxy_scope', '=', 'voting'), eb.val(election.proxies_enabled === 1)]),
+          eb.and([eb('proxy_assignments.proxy_scope', '=', 'quorum_only'), eb.val(election.quorum_only_proxies_enabled === 1)]),
+        ])).execute(),
     ])
     const attendance = new Map<string, CheckInAttendanceEntry>(checkIns.map(entry => [entry.propertyId, {
       ...entry, source: 'check-in', proxySubmittedAt: null, proxyAddress: null, proxyScope: null, isPresident: 0,

@@ -46,6 +46,7 @@
         <div v-if="ballot.close_at" class="muted mb-5">
           Scheduled close: {{ new Date(ballot.close_at).toLocaleString(undefined, { timeZone: ballot.timezone ?? undefined }) }} · {{ ballot.timezone }}
         </div>
+        <slot name="open-ballot-actions" :ballot="ballot" />
         <OpenVoteMonitor :ballot-id="ballot.id" @closed="loadBallot" />
       </template>
 

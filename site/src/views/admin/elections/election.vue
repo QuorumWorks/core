@@ -2,6 +2,7 @@
   <v-container class="page-wrap py-9 py-md-12">
     <v-btn to="/" prepend-icon="mdi-arrow-left" variant="text" color="primary" class="mb-6">All elections</v-btn>
     <ElectionHeader :election-id="electionId" :is-admin="isAdmin" @check-in-enabled="setCheckInEnabled" @proxies-enabled="setProxiesEnabled" @quorum-only-proxies-enabled="setQuorumOnlyProxiesEnabled" />
+    <slot name="election-actions" :election-id="electionId" :is-admin="isAdmin" />
 
     <v-tabs v-if="isAdmin" :model-value="adminTab" class="admin-election-tabs mb-5" color="primary" align-tabs="start" show-arrows @update:model-value="selectAdminTab">
       <v-tab value="ballots" prepend-icon="mdi-ballot-outline">Ballots</v-tab>

@@ -38,7 +38,11 @@ function makeCheckInCode(): string {
   return groupCode(`${CODE_PREFIXES.checkIn}${digits}`)
 }
 
-export function makeElectionRoutes(binding?: D1Database) {
+export function makeElectionRoutes(
+  binding?: D1Database,
+  onElectionClosed?: (event: { electionId: string; closedAt: string }, tenant?: unknown) => Promise<void>,
+  beforeElectionOpen?: (event: { electionId: string }, tenant?: unknown) => Promise<void>,
+) {
   const routes = new Hono<AppBindings>()
 
   routes.get('/', async (c) => {
@@ -122,6 +126,7 @@ export function makeElectionRoutes(binding?: D1Database) {
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     if (election.status === 'closed') return c.json({ error: 'election_closed' }, 409)
     if (election.status === 'active') return c.json({ status: 'active', unchanged: true })
+    await beforeElectionOpen?.({ electionId }, c.get('tenantContext'))
     const now = new Date().toISOString()
     await db.updateTable('elections').set({ status: 'active', updated_at: now })
       .where('id', '=', electionId).where('status', '=', 'draft').execute()
@@ -152,6 +157,7 @@ export function makeElectionRoutes(binding?: D1Database) {
       }
       return c.json({ error: 'election_not_found' }, 404)
     }
+    await onElectionClosed?.({ electionId, closedAt: now }, c.get('tenantContext'))
     return c.json({ status: 'closed' })
   })
 
@@ -351,7 +357,10 @@ export function makeElectionRoutes(binding?: D1Database) {
       db.selectFrom('proxy_assignments').innerJoin('properties', 'properties.id', 'proxy_assignments.principal_property_id')
         .select('proxy_assignments.principal_property_id').where('proxy_assignments.election_id', '=', electionId)
         .where('proxy_assignments.proxy_scope', '=', 'quorum_only').where('properties.in_good_standing', '=', 1)
-        .where(sql<boolean>`(proxy_assignments.proxy_scope = 'voting' AND ${Number(election.proxies_enabled === 1)}) OR (proxy_assignments.proxy_scope = 'quorum_only' AND ${Number(election.quorum_only_proxies_enabled === 1)})`).execute(),
+        .where((eb) => eb.or([
+          eb.and([eb('proxy_assignments.proxy_scope', '=', 'voting'), eb.val(election.proxies_enabled === 1)]),
+          eb.and([eb('proxy_assignments.proxy_scope', '=', 'quorum_only'), eb.val(election.quorum_only_proxies_enabled === 1)]),
+        ])).execute(),
       db.selectFrom('proxy_assignments')
         .innerJoin('properties as principal', 'principal.id', 'proxy_assignments.principal_property_id')
         .leftJoin('properties as proxy', 'proxy.id', 'proxy_assignments.proxy_property_id')
