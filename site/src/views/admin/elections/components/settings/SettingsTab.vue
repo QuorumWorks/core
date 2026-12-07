@@ -189,6 +189,25 @@
             @update:model-value="updateQuorumOnlyProxiesEnabled"
           />
         </div>
+        <v-divider class="my-4" />
+        <div class="d-flex flex-wrap align-center justify-space-between ga-4">
+          <div>
+            <h4>Online self-service proxies</h4>
+            <p class="muted mb-0 mt-1">
+              Allow homeowners to submit or change their own proxy online. Admin-managed proxy
+              assignments remain available when this is off.
+
+</p>
+          </div>
+          <v-switch
+            :model-value="election.self_service_proxies_enabled !== 0"
+            :label="election.self_service_proxies_enabled !== 0 ? 'Enabled' : 'Disabled'"
+            color="primary"
+            hide-details
+            :disabled="saving || election.status === 'closed'"
+            @update:model-value="updateSelfServiceProxiesEnabled"
+          />
+        </div>
       </v-card>
 
       <v-card
@@ -355,6 +374,7 @@
     (event: 'check-in-enabled', enabled: boolean): void
     (event: 'proxies-enabled', enabled: boolean): void
     (event: 'quorum-only-proxies-enabled', enabled: boolean): void
+    (event: 'self-service-proxies-enabled', enabled: boolean): void
   }>()
   const election = ref<Election | null>(null)
   const propertyCount = ref(0)
@@ -537,6 +557,31 @@
     }
   }
 
+  async function updateSelfServiceProxiesEnabled(value: boolean | null) {
+    if (!election.value || election.value.status === 'closed' || saving.value) return
+    const enabled = Boolean(value)
+    saving.value = true
+    message.value = ''
+    messageIsError.value = false
+    try {
+      const result = await api<{ enabled: boolean }>(
+        `/elections/${props.electionId}/self-service-proxies-enabled`,
+        { method: 'PUT', body: JSON.stringify({ enabled }) },
+      )
+      election.value.self_service_proxies_enabled = result.enabled ? 1 : 0
+      emit('self-service-proxies-enabled', result.enabled)
+      message.value = result.enabled
+        ? 'Homeowners can submit proxies online.'
+        : 'Online self-service proxy submissions and proxy reminder campaigns are disabled.'
+    } catch (cause) {
+      messageIsError.value = true
+      message.value =
+        cause instanceof Error ? cause.message : 'Could not update the self-service proxy setting.'
+    } finally {
+      saving.value = false
+    }
+  }
+
   async function copyCode() {
     if (election.value) await navigator.clipboard.writeText(election.value.entry_code)
   }
@@ -581,8 +626,12 @@
     border-radius: 14px;
   }
   .settings-card {
+    background: #fff;
     border-color: #dce6dc;
     border-radius: 14px;
+  }
+  .settings-tab :deep(.v-card) {
+    background: #fff;
   }
   .access-card {
     display: flex;

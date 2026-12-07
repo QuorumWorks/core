@@ -193,6 +193,7 @@
 
 <style scoped>
   .check-in-summary {
+    background: #fff;
     border-color: #dce6dc;
   }
   .summary-count {

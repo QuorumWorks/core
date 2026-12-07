@@ -32,6 +32,11 @@
       This election is closed. Address records are read-only.
 
 </v-alert>
+    <slot
+      v-if="properties.length"
+      name="after-import"
+      :property-count="propertyCount"
+    />
     <HomeownerAddressTable
       :properties="properties"
       :saving="saving"

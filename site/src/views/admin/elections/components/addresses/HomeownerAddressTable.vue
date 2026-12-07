@@ -267,7 +267,23 @@
               />
             </div>
           </td>
-          <td>{{ property.emails ? contactListText(property.emails) : '—' }}</td>
+          <td>
+            <v-tooltip
+              v-if="property.emails"
+              :text="contactListText(property.emails)"
+              location="top"
+            >
+              <template #activator="{ props: tooltipProps }">
+                <span
+                  v-bind="tooltipProps"
+                  class="email-cell-truncate"
+                >
+                  {{ contactListText(property.emails) }}
+                </span>
+              </template>
+            </v-tooltip>
+            <span v-else>—</span>
+          </td>
           <td>{{ property.phone_numbers ? contactListText(property.phone_numbers) : '—' }}</td>
           <td>
             <v-chip
@@ -589,6 +605,14 @@
     max-width: 280px;
     overflow-wrap: anywhere;
     white-space: normal;
+  }
+  .email-cell-truncate {
+    display: block;
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: help;
   }
   .homeowner-entry-code {
     display: flex;

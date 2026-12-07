@@ -176,7 +176,7 @@
   }
   .quorum-controls {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
   }
   .quorum-controls .v-input {
@@ -188,6 +188,7 @@
   @media (max-width: 600px) {
     .quorum-controls {
       flex-direction: column;
+      align-items: flex-start;
     }
   }
 </style>

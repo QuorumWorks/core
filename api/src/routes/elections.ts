@@ -46,7 +46,7 @@ export function makeElectionRoutes(
   const routes = new Hono<AppBindings>()
 
   routes.get('/', async (c) => {
-    const elections = await c.get('db').selectFrom('elections').select(['id', 'name', 'description', 'entry_code', 'status', 'president_property_id', 'quorum_percentage', 'check_in_enabled', 'proxies_enabled', 'quorum_only_proxies_enabled', 'created_at', 'updated_at']).orderBy('created_at', 'desc').execute()
+    const elections = await c.get('db').selectFrom('elections').select(['id', 'name', 'description', 'entry_code', 'status', 'president_property_id', 'quorum_percentage', 'check_in_enabled', 'proxies_enabled', 'quorum_only_proxies_enabled', 'self_service_proxies_enabled', 'created_at', 'updated_at']).orderBy('created_at', 'desc').execute()
     return c.json({ elections })
   })
 
@@ -60,15 +60,16 @@ export function makeElectionRoutes(
       hosted?: boolean
       proxiesEnabled?: boolean
       quorumOnlyProxiesEnabled?: boolean
+      selfServiceProxiesEnabled?: boolean
       checkInEnabled?: boolean
-    }>().catch(() => ({} as { name?: string; description?: string; meetingLink?: string | null; meetingAt?: string | null; meetingLocation?: string | null; hosted?: boolean; proxiesEnabled?: boolean; quorumOnlyProxiesEnabled?: boolean; checkInEnabled?: boolean }))
+    }>().catch(() => ({} as { name?: string; description?: string; meetingLink?: string | null; meetingAt?: string | null; meetingLocation?: string | null; hosted?: boolean; proxiesEnabled?: boolean; quorumOnlyProxiesEnabled?: boolean; selfServiceProxiesEnabled?: boolean; checkInEnabled?: boolean }))
     if (body.name !== undefined && typeof body.name !== 'string') return c.json({ error: 'invalid_name', message: 'Name is required and must be under 160 characters.' }, 400)
     if (body.description !== undefined && body.description !== null && typeof body.description !== 'string') return c.json({ error: 'invalid_description', message: 'Enter a valid election description.' }, 400)
     const name = body.name?.trim()
     const description = body.description?.trim() || null
     if (!name || name.length > 160) return c.json({ error: 'invalid_name', message: 'Name is required and must be under 160 characters.' }, 400)
     if (description && description.length > 2000) return c.json({ error: 'invalid_description', message: 'Description must be 2,000 characters or fewer.' }, 400)
-    if ([body.hosted, body.proxiesEnabled, body.quorumOnlyProxiesEnabled, body.checkInEnabled].some(value => value !== undefined && typeof value !== 'boolean')) {
+    if ([body.hosted, body.proxiesEnabled, body.quorumOnlyProxiesEnabled, body.selfServiceProxiesEnabled, body.checkInEnabled].some(value => value !== undefined && typeof value !== 'boolean')) {
       return c.json({ error: 'invalid_election_settings', message: 'Choose valid proxy and check-in settings.' }, 400)
     }
     const hosted = body.hosted !== false
@@ -103,6 +104,7 @@ export function makeElectionRoutes(
       check_in_enabled: hosted ? (body.checkInEnabled === undefined ? 1 : Number(body.checkInEnabled)) : 0,
       proxies_enabled: hosted ? (body.proxiesEnabled === undefined ? 1 : Number(body.proxiesEnabled)) : 0,
       quorum_only_proxies_enabled: hosted ? (body.quorumOnlyProxiesEnabled === undefined ? 1 : Number(body.quorumOnlyProxiesEnabled)) : 0,
+      self_service_proxies_enabled: hosted ? (body.selfServiceProxiesEnabled === undefined ? 1 : Number(body.selfServiceProxiesEnabled)) : 0,
       meeting_link: hosted ? meetingLink : null, meeting_at: hosted ? meetingAt : null, meeting_location: hosted ? meetingLocation : null,
       created_at: now, updated_at: now,
     }
@@ -112,7 +114,7 @@ export function makeElectionRoutes(
 
   routes.get('/:id', async (c) => {
     const db = c.get('db')
-    const election = await db.selectFrom('elections').select(['id', 'name', 'description', 'entry_code', 'status', 'president_property_id', 'quorum_percentage', 'check_in_enabled', 'proxies_enabled', 'quorum_only_proxies_enabled', 'created_at', 'updated_at']).where('id', '=', c.req.param('id')).executeTakeFirst()
+    const election = await db.selectFrom('elections').select(['id', 'name', 'description', 'entry_code', 'status', 'president_property_id', 'quorum_percentage', 'check_in_enabled', 'proxies_enabled', 'quorum_only_proxies_enabled', 'self_service_proxies_enabled', 'created_at', 'updated_at']).where('id', '=', c.req.param('id')).executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     const ballots = await db.selectFrom('ballots').selectAll().where('election_id', '=', election.id).orderBy('created_at').execute()
     return c.json({ election, ballots })
@@ -214,6 +216,19 @@ export function makeElectionRoutes(
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     if (election.status === 'closed') return c.json({ error: 'election_closed', message: 'Settings cannot be changed after the election closes.' }, 409)
     await db.updateTable('elections').set({ proxies_enabled: body.enabled ? 1 : 0, updated_at: new Date().toISOString() })
+      .where('id', '=', electionId).execute()
+    return c.json({ saved: true, enabled: body.enabled })
+  })
+
+  routes.put('/:id/self-service-proxies-enabled', async (c) => {
+    const db = c.get('db')
+    const electionId = c.req.param('id')
+    const body = await c.req.json<{ enabled?: boolean }>().catch(() => ({} as { enabled?: boolean }))
+    if (typeof body.enabled !== 'boolean') return c.json({ error: 'invalid_proxy_setting' }, 400)
+    const election = await db.selectFrom('elections').select(['id', 'status']).where('id', '=', electionId).executeTakeFirst()
+    if (!election) return c.json({ error: 'election_not_found' }, 404)
+    if (election.status === 'closed') return c.json({ error: 'election_closed', message: 'Settings cannot be changed after the election closes.' }, 409)
+    await db.updateTable('elections').set({ self_service_proxies_enabled: body.enabled ? 1 : 0, updated_at: new Date().toISOString() })
       .where('id', '=', electionId).execute()
     return c.json({ saved: true, enabled: body.enabled })
   })

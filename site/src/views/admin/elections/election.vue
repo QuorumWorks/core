@@ -17,6 +17,7 @@
       @check-in-enabled="setCheckInEnabled"
       @proxies-enabled="setProxiesEnabled"
       @quorum-only-proxies-enabled="setQuorumOnlyProxiesEnabled"
+      @self-service-proxies-enabled="setSelfServiceProxiesEnabled"
     />
     <slot
       name="election-actions"
@@ -75,6 +76,10 @@
         Settings
 
 </v-tab>
+      <slot
+        name="admin-tabs"
+        :election-id="electionId"
+      />
     </v-tabs>
 
     <BallotsTab
@@ -91,7 +96,16 @@
           <h2>Property addresses</h2>
         </div>
       </div>
-      <AddressesTab :election-id="electionId" />
+      <AddressesTab :election-id="electionId">
+        <template #after-import="{ propertyCount }">
+          <slot
+            name="address-actions"
+            :election-id="electionId"
+            :is-admin="isAdmin"
+            :property-count="propertyCount"
+          />
+        </template>
+      </AddressesTab>
     </section>
     <section
       v-if="
@@ -118,6 +132,7 @@
             name="proxy-actions"
             :election-id="electionId"
             :is-admin="isAdmin"
+            :self-service-proxies-enabled="selfServiceProxiesEnabled !== false"
           />
         </template>
       </ProxiesTab>
@@ -150,12 +165,29 @@
         :property-id="rememberedPropertyId"
       />
       <VoterProxyForm
-        v-if="proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false"
+        v-if="
+          selfServiceProxiesEnabled !== false &&
+          (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false)
+        "
         :election-id="electionId"
         :property-code="propertyCode"
         :property-id="rememberedPropertyId || undefined"
         :verified="voterAddressAuthorized"
       />
+      <v-alert
+        v-if="
+          selfServiceProxiesEnabled === false &&
+          (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false)
+        "
+        type="info"
+        variant="tonal"
+        class="mt-4"
+      >
+
+        Online proxy submissions are disabled for this election. Contact your organization
+        administrator if you need to update your proxy.
+
+</v-alert>
       <VoterBallots
         :election-id="electionId"
         :property-code="propertyCode"
@@ -169,6 +201,13 @@
       @check-in-enabled="setCheckInEnabled"
       @proxies-enabled="setProxiesEnabled"
       @quorum-only-proxies-enabled="setQuorumOnlyProxiesEnabled"
+      @self-service-proxies-enabled="setSelfServiceProxiesEnabled"
+    />
+    <slot
+      v-if="isAdmin"
+      name="admin-tab-content"
+      :election-id="electionId"
+      :active-tab="adminTab"
     />
   </v-container>
 </template>
@@ -188,8 +227,7 @@
   import CheckInTab from './components/check-in/CheckInTab.vue'
   import { getRememberedPropertyId } from '../../../utils/rememberedProperties'
 
-  type AdminTab = 'ballots' | 'addresses' | 'proxies' | 'check-in' | 'settings'
-  const adminTabs: AdminTab[] = ['ballots', 'addresses', 'proxies', 'check-in', 'settings']
+  type AdminTab = 'ballots' | 'addresses' | 'proxies' | 'check-in' | 'settings' | (string & {})
   const route = useRoute()
   const router = useRouter()
   const electionId = computed(() => String(route.params.id))
@@ -201,6 +239,7 @@
   const checkInEnabled = ref<boolean | null>(null)
   const proxiesEnabled = ref<boolean | null>(null)
   const quorumOnlyProxiesEnabled = ref<boolean | null>(null)
+  const selfServiceProxiesEnabled = ref<boolean | null>(null)
   const rememberedPropertyId = ref(getRememberedPropertyId(electionId.value))
   const voterAddressAuthorized = ref(false)
 
@@ -211,12 +250,10 @@
 
   function routeAdminTab(): AdminTab {
     const tab = route.params.tab
-    return typeof tab === 'string' && adminTabs.includes(tab as AdminTab)
-      ? (tab as AdminTab)
-      : 'ballots'
+    return typeof tab === 'string' && /^[a-z][a-z0-9-]{0,39}$/.test(tab) ? tab : 'ballots'
   }
   function selectAdminTab(value: unknown) {
-    if (!adminTabs.includes(value as AdminTab)) return
+    if (typeof value !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(value)) return
     const tab = value as AdminTab
     if (tab === 'check-in' && checkInEnabled.value === false) return
     if (
@@ -228,6 +265,10 @@
     adminTab.value = tab
     if (isAdmin.value && route.params.tab !== tab)
       void router.push(`/admin/elections/${electionId.value}/${tab}`)
+  }
+
+  function setSelfServiceProxiesEnabled(enabled: boolean) {
+    selfServiceProxiesEnabled.value = enabled
   }
 
   function setCheckInEnabled(enabled: boolean) {

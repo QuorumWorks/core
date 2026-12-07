@@ -109,6 +109,7 @@
     (event: 'check-in-enabled', enabled: boolean): void
     (event: 'proxies-enabled', enabled: boolean): void
     (event: 'quorum-only-proxies-enabled', enabled: boolean): void
+    (event: 'self-service-proxies-enabled', enabled: boolean): void
   }>()
   const router = useRouter()
   const election = ref<Election | null>(null)
@@ -130,6 +131,7 @@
       emit('check-in-enabled', result.election.check_in_enabled === 1)
       emit('proxies-enabled', result.election.proxies_enabled === 1)
       emit('quorum-only-proxies-enabled', result.election.quorum_only_proxies_enabled === 1)
+      emit('self-service-proxies-enabled', result.election.self_service_proxies_enabled !== 0)
       if (!props.isAdmin) {
         const session = await api<{ user: { role: string } | null }>('/auth/me')
         if (session.user?.role === 'admin')

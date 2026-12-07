@@ -162,6 +162,7 @@
 
 <style scoped>
   .entry-card {
+    background: #fff;
     border-color: #dce6dc;
     border-radius: 14px;
   }

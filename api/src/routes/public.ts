@@ -104,7 +104,7 @@ export function makePublicRoutes(
 
   routes.get('/elections/:id', async (c) => {
     const db = c.get('db')
-    const election = await db.selectFrom('elections').select(['id', 'name', 'description', 'entry_code', 'status', 'president_property_id', 'quorum_percentage', 'check_in_enabled', 'proxies_enabled', 'quorum_only_proxies_enabled', 'meeting_link', 'meeting_at', 'meeting_location']).where('id', '=', c.req.param('id')).executeTakeFirst()
+    const election = await db.selectFrom('elections').select(['id', 'name', 'description', 'entry_code', 'status', 'president_property_id', 'quorum_percentage', 'check_in_enabled', 'proxies_enabled', 'quorum_only_proxies_enabled', 'self_service_proxies_enabled', 'meeting_link', 'meeting_at', 'meeting_location']).where('id', '=', c.req.param('id')).executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     if (election.status === 'draft' && c.get('admin')?.role !== 'admin') return c.json({ error: 'election_not_found' }, 404)
     const ballots = await db.selectFrom('ballots').select(['id', 'name', 'status', 'opened_at', 'close_at', 'timezone']).where('election_id', '=', election.id).orderBy('created_at').execute()
@@ -384,8 +384,9 @@ export function makePublicRoutes(
     const db = c.get('db')
     const { electionId, propertyId } = c.req.param()
     const actor = c.get('admin')
-    const election = await db.selectFrom('elections').select(['id', 'status', 'president_property_id', 'proxies_enabled', 'quorum_only_proxies_enabled']).where('id', '=', electionId).executeTakeFirst()
+    const election = await db.selectFrom('elections').select(['id', 'status', 'president_property_id', 'proxies_enabled', 'quorum_only_proxies_enabled', 'self_service_proxies_enabled']).where('id', '=', electionId).executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
+    if (!actor && election.self_service_proxies_enabled !== 1) return c.json({ error: 'self_service_proxies_disabled', message: 'Online self-service proxy submissions are disabled for this election.' }, 409)
     if (actor) {
       if (election.status !== 'draft') return c.json({ error: 'proxy_assignment_locked', message: 'Admin proxy assignments can only be changed while the election is in draft.' }, 409)
     } else {

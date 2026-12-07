@@ -35,7 +35,7 @@
     />
     <v-card
       variant="outlined"
-      class="mt-6 pa-5"
+      class="check-in-card mt-6 pa-5"
     >
       <div class="eyebrow">CHECK-IN HELPERS</div>
       <h3 class="mt-1">Invite someone to check in homeowners</h3>
@@ -167,6 +167,9 @@
 </script>
 
 <style scoped>
+  .check-in-card {
+    background: #fff;
+  }
   .helper-code {
     display: block;
     font-size: 1.5rem;
