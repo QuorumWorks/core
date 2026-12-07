@@ -26,7 +26,10 @@ function hashesMatch(candidate: string, expected: string): boolean {
 
 export function makeAuthRoutes(config: EmailConfig, binding?: WorkerEmailBinding, smtpSender?: EmailSender, adminEmails = '', representativeEmails = '', publicUrl = 'http://localhost:5173', buildInfo?: BuildInfo) {
   const routes = new Hono<AuthEnv>()
-  routes.get('/me', (c) => c.json({ user: c.get('admin') ?? null }))
+  routes.get('/me', (c) => {
+    c.header('Cache-Control', 'no-store, max-age=0')
+    return c.json({ user: c.get('admin') ?? null })
+  })
   routes.post('/request', async (c) => {
     const body = await c.req.json<{ email?: string }>().catch(() => ({} as { email?: string }))
     const email = body.email?.trim().toLowerCase()

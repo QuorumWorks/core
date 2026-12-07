@@ -8,7 +8,9 @@
           <h1>Admin dashboard</h1>
           <p class="muted">Signed in as {{ user.email }}. Create elections and continue managing your community’s ballots.</p>
         </div>
-        <v-btn variant="outlined" color="primary" prepend-icon="mdi-logout" @click="signOut">Sign out</v-btn>
+        <slot name="dashboard-actions" :open-create-election="openCreateElection">
+          <v-btn variant="outlined" color="primary" prepend-icon="mdi-logout" @click="signOut">Sign out</v-btn>
+        </slot>
       </header>
 
       <v-alert v-if="error" type="error" variant="tonal" class="mb-6">{{ error }}</v-alert>
@@ -27,7 +29,7 @@
           <ElectionCard v-for="election in elections" :key="election.id" :election="election" admin-route />
         </div>
       </section>
-      <v-btn class="create-election-fab" color="primary" icon="mdi-plus" size="large" elevation="6" aria-label="Create an election" @click="createDialogOpen = true" />
+      <v-btn v-if="showCreateFab" class="create-election-fab" color="primary" icon="mdi-plus" size="large" elevation="6" aria-label="Create an election" @click="openCreateElection" />
       <CreateElectionDialog :open="createDialogOpen" @close="createDialogOpen = false" @created="openElection" />
     </template>
     <v-alert v-else-if="user" type="warning" variant="tonal">This account has election representative access, not administrator access.</v-alert>
@@ -41,6 +43,8 @@ import { api, type Election } from '../../api'
 import ElectionCard from '../../components/ElectionCard.vue'
 import CreateElectionDialog from './components/CreateElectionDialog.vue'
 
+withDefaults(defineProps<{ showCreateFab?: boolean }>(), { showCreateFab: true })
+
 const router = useRouter()
 const user = ref<{ email: string; role: string } | null>(null)
 const elections = ref<Election[]>([])
@@ -50,10 +54,10 @@ const error = ref('')
 
 async function loadDashboard() {
   try {
-    const session = await api<{ user: { email: string; role: string } | null }>('/auth/me')
+    const session = await api<{ user: { email: string; role: string } | null }>('/auth/me', { cache: 'no-store' })
     user.value = session.user
     if (!user.value) {
-      await router.replace({ path: '/admin/sign-in', query: { redirect: '/admin' } })
+      await router.replace({ path: '/sign-in', query: { redirect: '/admin' } })
       return
     }
     if (user.value.role === 'admin') elections.value = (await api<{ elections: Election[] }>('/elections')).elections
@@ -69,9 +73,15 @@ async function openElection(election: Election) {
   await router.push(`/admin/elections/${election.id}`)
 }
 
+function openCreateElection() {
+  createDialogOpen.value = true
+}
+
 async function signOut() {
-  await api('/auth/logout', { method: 'POST' })
-  await router.replace('/admin/sign-in')
+  await api('/auth/logout', { method: 'POST' }).catch(() => undefined)
+  user.value = null
+  elections.value = []
+  await router.replace('/sign-in')
 }
 
 onMounted(loadDashboard)

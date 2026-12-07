@@ -176,6 +176,7 @@
           </div>
           <ProxyActivityTable :events="auditEvents" />
         </section>
+        <slot name="actions" />
       </template>
     </div>
     <v-dialog v-if="election?.status !== 'closed'" v-model="presidentOverrideDialog" max-width="480" persistent>
