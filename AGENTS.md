@@ -18,3 +18,4 @@
 - `npm test`
 - `npm run build`
 - For database changes, use the database matrix in `docs/development/database-drivers.md` and update the tracker with actual coverage.
+- Format Vue 3 single-file components with `npm run format:vue`; verify with `npm run format:vue:check`. Keep template tags intact: never put template text on a line with a detached `>` or `<` (for example, `>text<`), and never split a closing tag. Oxfmt's `bracketSameLine: false` and single-attribute-per-line settings define the standard; the format script separates inline content when a multiline opening tag would otherwise produce the awkward bracket layout.

@@ -1,53 +1,166 @@
 <template>
   <v-container class="page-wrap py-9 py-md-12">
-    <v-btn v-if="ballot" :to="electionRoute" prepend-icon="mdi-arrow-left" variant="text" color="primary" class="mb-6">Back to election</v-btn>
-    <v-alert v-if="error" type="error" variant="tonal" class="mb-5">{{ error }}</v-alert>
+    <v-btn
+      v-if="ballot"
+      :to="electionRoute"
+      prepend-icon="mdi-arrow-left"
+      variant="text"
+      color="primary"
+      class="mb-6"
+    >
+
+      Back to election
+
+</v-btn>
+    <v-alert
+      v-if="error"
+      type="error"
+      variant="tonal"
+      class="mb-5"
+    >
+      {{ error }}
+    </v-alert>
     <template v-if="ballot">
       <div class="section-heading mb-7">
         <div>
-          <div class="eyebrow">{{ ballot.status === 'open' ? 'VOTING IS OPEN' : 'BALLOT WORKSPACE' }}</div>
+          <div class="eyebrow">
+            {{ ballot.status === 'open' ? 'VOTING IS OPEN' : 'BALLOT WORKSPACE' }}
+          </div>
           <h2>{{ ballot.name }}</h2>
         </div>
-        <span class="status-pill" :class="`status-${ballot.status}`">{{ ballot.status }}</span>
+        <span
+          class="status-pill"
+          :class="`status-${ballot.status}`"
+        >
+          {{ ballot.status }}
+        </span>
       </div>
 
       <template v-if="ballot.status === 'draft'">
-        <div v-for="(question, index) in editableQuestions" :key="question.key" class="question-card mb-4">
+        <div
+          v-for="(question, index) in editableQuestions"
+          :key="question.key"
+          class="question-card mb-4"
+        >
           <div class="d-flex align-center">
             <div class="eyebrow">QUESTION {{ index + 1 }}</div>
             <v-spacer />
-            <v-btn icon="mdi-delete-outline" variant="text" color="error" aria-label="Remove question" :disabled="editableQuestions.length === 1" @click="editableQuestions.splice(index, 1)" />
+            <v-btn
+              icon="mdi-delete-outline"
+              variant="text"
+              color="error"
+              aria-label="Remove question"
+              :disabled="editableQuestions.length === 1"
+              @click="editableQuestions.splice(index, 1)"
+            />
           </div>
-          <v-text-field v-model="question.prompt" label="Question" variant="outlined" class="mt-3" />
+          <v-text-field
+            v-model="question.prompt"
+            label="Question"
+            variant="outlined"
+            class="mt-3"
+          />
           <OptionListEditor v-model="question.options" />
-          <v-text-field v-model.number="question.maxSelections" label="Maximum selections" type="number" min="1" variant="outlined" />
+          <v-text-field
+            v-model.number="question.maxSelections"
+            label="Maximum selections"
+            type="number"
+            min="1"
+            variant="outlined"
+          />
         </div>
         <div class="d-flex ga-2">
-          <v-btn variant="outlined" color="primary" prepend-icon="mdi-plus" :disabled="!canAddQuestion" @click="addQuestion">Add question</v-btn>
+          <v-btn
+            variant="outlined"
+            color="primary"
+            prepend-icon="mdi-plus"
+            :disabled="!canAddQuestion"
+            @click="addQuestion"
+          >
+
+            Add question
+
+</v-btn>
           <v-spacer />
-          <v-btn color="primary" prepend-icon="mdi-content-save-outline" :disabled="!validQuestions" :loading="saving" @click="saveQuestions">Save questions</v-btn>
+          <v-btn
+            color="primary"
+            prepend-icon="mdi-content-save-outline"
+            :disabled="!validQuestions"
+            :loading="saving"
+            @click="saveQuestions"
+          >
+
+            Save questions
+
+</v-btn>
         </div>
         <div class="question-card mt-5">
           <div class="eyebrow mb-3">CLOSE SCHEDULE</div>
           <div class="schedule-grid">
-            <v-text-field v-model="closeAt" label="Close at" type="datetime-local" variant="outlined" />
-            <v-text-field v-model="timezone" label="IANA timezone" placeholder="America/Denver" variant="outlined" />
+            <v-text-field
+              v-model="closeAt"
+              label="Close at"
+              type="datetime-local"
+              variant="outlined"
+            />
+            <v-text-field
+              v-model="timezone"
+              label="IANA timezone"
+              placeholder="America/Denver"
+              variant="outlined"
+            />
           </div>
           <div class="d-flex justify-end">
-            <v-btn variant="text" color="primary" :disabled="!validSchedule" :loading="saving" @click="saveSchedule">Save schedule</v-btn>
+            <v-btn
+              variant="text"
+              color="primary"
+              :disabled="!validSchedule"
+              :loading="saving"
+              @click="saveSchedule"
+            >
+
+              Save schedule
+
+</v-btn>
           </div>
         </div>
         <div class="d-flex justify-end mt-5">
-          <v-btn color="primary" prepend-icon="mdi-play" :disabled="!validQuestions || !validSchedule" :loading="saving" @click="openBallot">Open ballot</v-btn>
+          <v-btn
+            color="primary"
+            prepend-icon="mdi-play"
+            :disabled="!validQuestions || !validSchedule"
+            :loading="saving"
+            @click="openBallot"
+          >
+
+            Open ballot
+
+</v-btn>
         </div>
       </template>
 
       <template v-else-if="ballot.status === 'open'">
-        <div v-if="ballot.close_at" class="muted mb-5">
-          Scheduled close: {{ new Date(ballot.close_at).toLocaleString(undefined, { timeZone: ballot.timezone ?? undefined }) }} · {{ ballot.timezone }}
+        <div
+          v-if="ballot.close_at"
+          class="muted mb-5"
+        >
+
+          Scheduled close:
+          {{
+            new Date(ballot.close_at).toLocaleString(undefined, {
+              timeZone: ballot.timezone ?? undefined,
+            })
+          }}
+          · {{ ballot.timezone }}
         </div>
-        <slot name="open-ballot-actions" :ballot="ballot" />
-        <OpenVoteMonitor :ballot-id="ballot.id" @closed="loadBallot" />
+        <slot
+          name="open-ballot-actions"
+          :ballot="ballot"
+        />
+        <OpenVoteMonitor
+          :ballot-id="ballot.id"
+          @closed="loadBallot"
+        />
       </template>
 
       <template v-else>
@@ -57,35 +170,103 @@
               <div class="eyebrow">CLOSED BALLOT REPORT</div>
               <h2>{{ ballot.name }}</h2>
             </div>
-            <v-btn class="no-print" color="primary" prepend-icon="mdi-file-pdf-box" :disabled="!voterSummaryReady" @click="printReport">Print / Save PDF</v-btn>
+            <v-btn
+              class="no-print"
+              color="primary"
+              prepend-icon="mdi-file-pdf-box"
+              :disabled="!voterSummaryReady"
+              @click="printReport"
+            >
+
+              Print / Save PDF
+
+</v-btn>
           </div>
           <ElectionOfficialAccess :ballot-id="ballot.id" />
-          <ClosedBallotVoterSummary :ballot-id="ballot.id" @loaded="setClosedVoters" />
-          <section v-if="buildProvenance.length" class="build-provenance mb-5">
+          <ClosedBallotVoterSummary
+            :ballot-id="ballot.id"
+            @loaded="setClosedVoters"
+          />
+          <section
+            v-if="buildProvenance.length"
+            class="build-provenance mb-5"
+          >
             <div class="eyebrow">CODE BUILDS THAT RECORDED VOTES</div>
             <div class="provenance-table-wrap">
               <table class="provenance-table">
-                <thead><tr><th>App</th><th>Backend</th><th>Server git</th><th>Frontend</th><th>Frontend git</th><th>Votes</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>App</th>
+                    <th>Backend</th>
+                    <th>Server git</th>
+                    <th>Frontend</th>
+                    <th>Frontend git</th>
+                    <th>Votes</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  <tr v-for="build in buildProvenance" :key="`${build.version}-${build.serverVersion}-${build.serverGitHash}-${build.frontendVersion}-${build.frontendGitHash}`">
+                  <tr
+                    v-for="build in buildProvenance"
+                    :key="`${build.version}-${build.serverVersion}-${build.serverGitHash}-${build.frontendVersion}-${build.frontendGitHash}`"
+                  >
                     <td>{{ build.version }}</td>
                     <td>{{ build.serverVersion }}</td>
-                    <td><a v-if="githubCommitUrl(build.serverGitHash)" :href="githubCommitUrl(build.serverGitHash)" target="_blank" rel="noopener">{{ build.serverGitHash }}</a><span v-else>{{ build.serverGitHash }}</span></td>
+                    <td>
+                      <a
+                        v-if="githubCommitUrl(build.serverGitHash)"
+                        :href="githubCommitUrl(build.serverGitHash)"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        {{ build.serverGitHash }}
+                      </a>
+                      <span v-else>{{ build.serverGitHash }}</span>
+                    </td>
                     <td>{{ build.frontendVersion }}</td>
-                    <td><a v-if="githubCommitUrl(build.frontendGitHash)" :href="githubCommitUrl(build.frontendGitHash)" target="_blank" rel="noopener">{{ build.frontendGitHash }}</a><span v-else>{{ build.frontendGitHash }}</span></td>
+                    <td>
+                      <a
+                        v-if="githubCommitUrl(build.frontendGitHash)"
+                        :href="githubCommitUrl(build.frontendGitHash)"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        {{ build.frontendGitHash }}
+                      </a>
+                      <span v-else>{{ build.frontendGitHash }}</span>
+                    </td>
                     <td>{{ build.votes }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </section>
-          <v-alert v-if="resultError" type="info" variant="tonal" class="mb-4">{{ resultError }}</v-alert>
+          <v-alert
+            v-if="resultError"
+            type="info"
+            variant="tonal"
+            class="mb-4"
+          >
+            {{ resultError }}
+          </v-alert>
           <div class="eyebrow results-heading">RAW ANONYMOUS RESULTS</div>
-          <div v-for="result in results" :key="result.question" class="question-card mb-4">
+          <div
+            v-for="result in results"
+            :key="result.question"
+            class="question-card mb-4"
+          >
             <h3>{{ result.question }} · Top {{ result.maxSelections }}</h3>
-            <BallotResultsChart :options="result.options" :max-selections="result.maxSelections" />
+            <BallotResultsChart
+              :options="result.options"
+              :max-selections="result.maxSelections"
+            />
             <div class="eyebrow mt-4">ANONYMOUS RAW BALLOTS</div>
-            <div v-for="(selection, index) in result.ballots" :key="index" class="raw-row">{{ selection.join(' · ') || 'No selection' }}</div>
+            <div
+              v-for="(selection, index) in result.ballots"
+              :key="index"
+              class="raw-row"
+            >
+              {{ selection.join(' · ') || 'No selection' }}
+            </div>
           </div>
         </div>
       </template>
@@ -94,196 +275,278 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { api, type Ballot } from '../../../api'
-import { isoToZonedInput, zonedInputToIso } from '../../../datetime.js'
-import OptionListEditor from './components/OptionListEditor.vue'
-import OpenVoteMonitor from './components/OpenVoteMonitor.vue'
-import ClosedBallotVoterSummary from './components/ClosedBallotVoterSummary.vue'
-import ElectionOfficialAccess from './components/ElectionOfficialAccess.vue'
-import BallotResultsChart from '../../../components/BallotResultsChart.vue'
-import { getTopVoteGroups } from '../../../components/ballotRanking'
-import { buildInfo } from '../../../buildInfo'
+  import { computed, ref, watch } from 'vue'
+  import { useRoute } from 'vue-router'
+  import { api, type Ballot } from '../../../api'
+  import { isoToZonedInput, zonedInputToIso } from '../../../datetime.js'
+  import OptionListEditor from './components/OptionListEditor.vue'
+  import OpenVoteMonitor from './components/OpenVoteMonitor.vue'
+  import ClosedBallotVoterSummary from './components/ClosedBallotVoterSummary.vue'
+  import ElectionOfficialAccess from './components/ElectionOfficialAccess.vue'
+  import BallotResultsChart from '../../../components/BallotResultsChart.vue'
+  import { getTopVoteGroups } from '../../../components/ballotRanking'
+  import { buildInfo } from '../../../buildInfo'
 
-type Option = { id: string; label: string; position: number }
-type Question = { id: string; prompt: string; max_selections: number; options: Option[] }
-type Editable = { key: number; prompt: string; options: string[]; maxSelections: number }
-type BallotDetails = Ballot & { election_id: string; timezone: string | null }
-type Result = { question: string; maxSelections: number; options: Array<{ label: string; votes: number }>; ballots: string[][] }
-type BuildProvenance = { version: string; serverVersion: string; frontendVersion: string; serverGitHash: string; frontendGitHash: string; votes: number }
+  type Option = { id: string; label: string; position: number }
+  type Question = { id: string; prompt: string; max_selections: number; options: Option[] }
+  type Editable = { key: number; prompt: string; options: string[]; maxSelections: number }
+  type BallotDetails = Ballot & { election_id: string; timezone: string | null }
+  type Result = {
+    question: string
+    maxSelections: number
+    options: Array<{ label: string; votes: number }>
+    ballots: string[][]
+  }
+  type BuildProvenance = {
+    version: string
+    serverVersion: string
+    frontendVersion: string
+    serverGitHash: string
+    frontendGitHash: string
+    votes: number
+  }
 
-const route = useRoute()
-const ballot = ref<BallotDetails | null>(null)
-const editableQuestions = ref<Editable[]>([])
-const closeAt = ref('')
-const timezone = ref(Intl.DateTimeFormat().resolvedOptions().timeZone)
-const error = ref('')
-const resultError = ref('')
-const saving = ref(false)
-const results = ref<Result[]>([])
-const buildProvenance = ref<BuildProvenance[]>([])
-const closedVoters = ref<Array<{ address: string; submittedByProxy: boolean }>>([])
-const voterSummaryReady = ref(false)
-const voterSummaryError = ref('')
-let nextKey = 1
+  const route = useRoute()
+  const ballot = ref<BallotDetails | null>(null)
+  const editableQuestions = ref<Editable[]>([])
+  const closeAt = ref('')
+  const timezone = ref(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  const error = ref('')
+  const resultError = ref('')
+  const saving = ref(false)
+  const results = ref<Result[]>([])
+  const buildProvenance = ref<BuildProvenance[]>([])
+  const closedVoters = ref<Array<{ address: string; submittedByProxy: boolean }>>([])
+  const voterSummaryReady = ref(false)
+  const voterSummaryError = ref('')
+  let nextKey = 1
 
-const electionRoute = computed(() => `/admin/elections/${ballot.value?.election_id}/ballots`)
-const validQuestions = computed(() => editableQuestions.value.length > 0 && editableQuestions.value.every(isValidQuestion))
-const canAddQuestion = computed(() => editableQuestions.value.length === 0 || editableQuestions.value.every(isValidQuestion))
-const validSchedule = computed(() => {
-  if (!closeAt.value) return true
-  if (!isValidTimezone(timezone.value)) return false
-  try { return Date.parse(zonedInputToIso(closeAt.value, timezone.value)) > Date.now() }
-  catch { return false }
-})
-
-function isValidQuestion(question: Editable) {
-  const options = question.options.map(value => value.trim()).filter(Boolean)
-  return Boolean(question.prompt.trim()) && options.length >= 2 && Number.isInteger(question.maxSelections) && question.maxSelections >= 1 && question.maxSelections <= options.length
-}
-
-function isValidTimezone(value: string) {
-  try { new Intl.DateTimeFormat('en-US', { timeZone: value }).format(); return Boolean(value.trim()) }
-  catch { return false }
-}
-
-function addQuestion() {
-  if (!canAddQuestion.value) return
-  editableQuestions.value.push({ key: nextKey++, prompt: '', options: ['', ''], maxSelections: 1 })
-}
-
-async function loadBallot() {
-  error.value = ''
-  resultError.value = ''
-  results.value = []
-  buildProvenance.value = []
-  closedVoters.value = []
-  voterSummaryReady.value = false
-  voterSummaryError.value = ''
-  const id = String(route.params.id)
-  try {
-    const payload = await api<{ ballot: BallotDetails; questions: Question[] }>(`/ballots/${id}`)
-    ballot.value = payload.ballot
-    editableQuestions.value = payload.questions.map(question => ({
-      key: nextKey++, prompt: question.prompt, options: question.options.map(option => option.label), maxSelections: question.max_selections,
-    }))
-    timezone.value = ballot.value.timezone ?? timezone.value
-    closeAt.value = ballot.value.close_at ? isoToZonedInput(ballot.value.close_at, timezone.value) : ''
-    if (ballot.value.status === 'closed') {
-      try {
-        const resultPayload = await api<{ results: Result[]; buildProvenance?: BuildProvenance[] }>(`/public/ballots/${id}/results`)
-        results.value = resultPayload.results
-        buildProvenance.value = resultPayload.buildProvenance ?? []
-      }
-      catch (cause) { resultError.value = cause instanceof Error ? cause.message : 'Could not load ballot results.' }
+  const electionRoute = computed(() => `/admin/elections/${ballot.value?.election_id}/ballots`)
+  const validQuestions = computed(
+    () => editableQuestions.value.length > 0 && editableQuestions.value.every(isValidQuestion),
+  )
+  const canAddQuestion = computed(
+    () => editableQuestions.value.length === 0 || editableQuestions.value.every(isValidQuestion),
+  )
+  const validSchedule = computed(() => {
+    if (!closeAt.value) return true
+    if (!isValidTimezone(timezone.value)) return false
+    try {
+      return Date.parse(zonedInputToIso(closeAt.value, timezone.value)) > Date.now()
+    } catch {
+      return false
     }
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Could not load ballot.'
-  }
-}
+  })
 
-async function saveQuestions() {
-  if (!ballot.value || !validQuestions.value) return
-  saving.value = true
-  try {
-    await api(`/ballots/${ballot.value.id}/questions`, {
-      method: 'PUT',
-      body: JSON.stringify({ questions: editableQuestions.value.map(question => ({
-        prompt: question.prompt, options: question.options.map(option => option.trim()).filter(Boolean), maxSelections: question.maxSelections,
-      })) }),
-    })
-    await loadBallot()
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Could not save questions.'
-  } finally { saving.value = false }
-}
-
-async function saveSchedule() {
-  if (!ballot.value || !validSchedule.value) return
-  saving.value = true
-  try {
-    await api(`/ballots/${ballot.value.id}/schedule`, {
-      method: 'PUT',
-      body: JSON.stringify({ closeAt: closeAt.value ? zonedInputToIso(closeAt.value, timezone.value) : null, timezone: timezone.value || null }),
-    })
-    await loadBallot()
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Could not save schedule.'
-  } finally { saving.value = false }
-}
-
-async function openBallot() {
-  if (!ballot.value || !validQuestions.value || !validSchedule.value) return
-  saving.value = true
-  try {
-    await api(`/ballots/${ballot.value.id}/open`, { method: 'POST' })
-    await loadBallot()
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Could not open ballot.'
-  } finally { saving.value = false }
-}
-
-function setClosedVoters(payload: { voters: Array<{ address: string; submittedByProxy: boolean }>; error: string }) {
-  closedVoters.value = payload.voters
-  voterSummaryError.value = payload.error
-  voterSummaryReady.value = true
-}
-
-function escapeHtml(value: unknown) {
-  return String(value ?? 'unknown').replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  })[character] ?? character)
-}
-
-function printCommitLink(label: string, hash: string) {
-  return `${label} ${printCommitHash(hash)}`
-}
-
-function printCommitHash(hash: string) {
-  const safeHash = escapeHtml(hash)
-  if (!/^[\da-f]{7,40}$/i.test(hash)) return safeHash
-  return `<a href="https://github.com/QuorumWorks/quorum-works-core/commit/${safeHash}">${safeHash}</a>`
-}
-
-function githubCommitUrl(hash: string) {
-  return /^[\da-f]{7,40}$/i.test(hash)
-    ? `https://github.com/QuorumWorks/quorum-works-core/commit/${hash}`
-    : undefined
-}
-
-function printReport() {
-  if (!ballot.value || !voterSummaryReady.value) return
-  const printWindow = window.open('', '_blank', 'width=1000,height=700')
-  if (!printWindow) {
-    error.value = 'Allow pop-ups for this site to print the ballot report.'
-    return
+  function isValidQuestion(question: Editable) {
+    const options = question.options.map((value) => value.trim()).filter(Boolean)
+    return (
+      Boolean(question.prompt.trim()) &&
+      options.length >= 2 &&
+      Number.isInteger(question.maxSelections) &&
+      question.maxSelections >= 1 &&
+      question.maxSelections <= options.length
+    )
   }
 
-  const proxyVoteCount = closedVoters.value.filter(voter => voter.submittedByProxy).length
-  const info = buildInfo.value
-  const voterRows = closedVoters.value.map(voter => `
-    <tr><td>${escapeHtml(voter.address)}</td><td>${voter.submittedByProxy ? 'Proxy vote received' : 'Owner vote'}</td></tr>`).join('')
-  const resultSections = results.value.map(result => {
-    const maxVotes = Math.max(0, ...result.options.map(option => option.votes))
-    const { winners, ties } = getTopVoteGroups(result.options, result.maxSelections)
-    const optionRows = result.options.map(option => {
-      const leader = winners.has(option)
-      const width = maxVotes > 0 ? option.votes / maxVotes * 100 : 0
-      const marker = leader ? `<span class="leader">${ties.has(option) ? 'Tie' : 'Winner'}</span>` : ''
-      return `<div class="option-row"><div class="option-label"><span>${escapeHtml(option.label)}${marker}</span><strong>${option.votes}</strong></div><div class="track"><span class="bar${leader ? ' leader-bar' : ''}" style="width:${width}%"></span></div></div>`
-    }).join('')
-    const ballots = result.ballots.map(selection => `<li>${escapeHtml(selection.join(' · ') || 'No selection')}</li>`).join('')
-    return `<section class="question"><h2>${escapeHtml(result.question)} · Top ${result.maxSelections}</h2>${optionRows}<h3>Anonymous raw ballots</h3><ul>${ballots || '<li>No ballots recorded</li>'}</ul></section>`
-  }).join('')
-  const buildRows = buildProvenance.value.map(build => `<tr><td>${escapeHtml(build.version)}</td><td>${escapeHtml(build.serverVersion)}</td><td>${printCommitHash(build.serverGitHash)}</td><td>${escapeHtml(build.frontendVersion)}</td><td>${printCommitHash(build.frontendGitHash)}</td><td>${build.votes}</td></tr>`).join('')
-  const title = `${ballot.value.name} - Closed ballot report`
-  printWindow.document.open()
-  printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
+  function isValidTimezone(value: string) {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: value }).format()
+      return Boolean(value.trim())
+    } catch {
+      return false
+    }
+  }
+
+  function addQuestion() {
+    if (!canAddQuestion.value) return
+    editableQuestions.value.push({
+      key: nextKey++,
+      prompt: '',
+      options: ['', ''],
+      maxSelections: 1,
+    })
+  }
+
+  async function loadBallot() {
+    error.value = ''
+    resultError.value = ''
+    results.value = []
+    buildProvenance.value = []
+    closedVoters.value = []
+    voterSummaryReady.value = false
+    voterSummaryError.value = ''
+    const id = String(route.params.id)
+    try {
+      const payload = await api<{ ballot: BallotDetails; questions: Question[] }>(`/ballots/${id}`)
+      ballot.value = payload.ballot
+      editableQuestions.value = payload.questions.map((question) => ({
+        key: nextKey++,
+        prompt: question.prompt,
+        options: question.options.map((option) => option.label),
+        maxSelections: question.max_selections,
+      }))
+      timezone.value = ballot.value.timezone ?? timezone.value
+      closeAt.value = ballot.value.close_at
+        ? isoToZonedInput(ballot.value.close_at, timezone.value)
+        : ''
+      if (ballot.value.status === 'closed') {
+        try {
+          const resultPayload = await api<{
+            results: Result[]
+            buildProvenance?: BuildProvenance[]
+          }>(`/public/ballots/${id}/results`)
+          results.value = resultPayload.results
+          buildProvenance.value = resultPayload.buildProvenance ?? []
+        } catch (cause) {
+          resultError.value =
+            cause instanceof Error ? cause.message : 'Could not load ballot results.'
+        }
+      }
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : 'Could not load ballot.'
+    }
+  }
+
+  async function saveQuestions() {
+    if (!ballot.value || !validQuestions.value) return
+    saving.value = true
+    try {
+      await api(`/ballots/${ballot.value.id}/questions`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          questions: editableQuestions.value.map((question) => ({
+            prompt: question.prompt,
+            options: question.options.map((option) => option.trim()).filter(Boolean),
+            maxSelections: question.maxSelections,
+          })),
+        }),
+      })
+      await loadBallot()
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : 'Could not save questions.'
+    } finally {
+      saving.value = false
+    }
+  }
+
+  async function saveSchedule() {
+    if (!ballot.value || !validSchedule.value) return
+    saving.value = true
+    try {
+      await api(`/ballots/${ballot.value.id}/schedule`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          closeAt: closeAt.value ? zonedInputToIso(closeAt.value, timezone.value) : null,
+          timezone: timezone.value || null,
+        }),
+      })
+      await loadBallot()
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : 'Could not save schedule.'
+    } finally {
+      saving.value = false
+    }
+  }
+
+  async function openBallot() {
+    if (!ballot.value || !validQuestions.value || !validSchedule.value) return
+    saving.value = true
+    try {
+      await api(`/ballots/${ballot.value.id}/open`, { method: 'POST' })
+      await loadBallot()
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : 'Could not open ballot.'
+    } finally {
+      saving.value = false
+    }
+  }
+
+  function setClosedVoters(payload: {
+    voters: Array<{ address: string; submittedByProxy: boolean }>
+    error: string
+  }) {
+    closedVoters.value = payload.voters
+    voterSummaryError.value = payload.error
+    voterSummaryReady.value = true
+  }
+
+  function escapeHtml(value: unknown) {
+    return String(value ?? 'unknown').replace(
+      /[&<>"']/g,
+      (character) =>
+        ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        })[character] ?? character,
+    )
+  }
+
+  function printCommitLink(label: string, hash: string) {
+    return `${label} ${printCommitHash(hash)}`
+  }
+
+  function printCommitHash(hash: string) {
+    const safeHash = escapeHtml(hash)
+    if (!/^[\da-f]{7,40}$/i.test(hash)) return safeHash
+    return `<a href="https://github.com/QuorumWorks/quorum-works-core/commit/${safeHash}">${safeHash}</a>`
+  }
+
+  function githubCommitUrl(hash: string) {
+    return /^[\da-f]{7,40}$/i.test(hash)
+      ? `https://github.com/QuorumWorks/quorum-works-core/commit/${hash}`
+      : undefined
+  }
+
+  function printReport() {
+    if (!ballot.value || !voterSummaryReady.value) return
+    const printWindow = window.open('', '_blank', 'width=1000,height=700')
+    if (!printWindow) {
+      error.value = 'Allow pop-ups for this site to print the ballot report.'
+      return
+    }
+
+    const proxyVoteCount = closedVoters.value.filter((voter) => voter.submittedByProxy).length
+    const info = buildInfo.value
+    const voterRows = closedVoters.value
+      .map(
+        (voter) => `
+    <tr><td>${escapeHtml(voter.address)}</td><td>${voter.submittedByProxy ? 'Proxy vote received' : 'Owner vote'}</td></tr>`,
+      )
+      .join('')
+    const resultSections = results.value
+      .map((result) => {
+        const maxVotes = Math.max(0, ...result.options.map((option) => option.votes))
+        const { winners, ties } = getTopVoteGroups(result.options, result.maxSelections)
+        const optionRows = result.options
+          .map((option) => {
+            const leader = winners.has(option)
+            const width = maxVotes > 0 ? (option.votes / maxVotes) * 100 : 0
+            const marker = leader
+              ? `<span class="leader">${ties.has(option) ? 'Tie' : 'Winner'}</span>`
+              : ''
+            return `<div class="option-row"><div class="option-label"><span>${escapeHtml(option.label)}${marker}</span><strong>${option.votes}</strong></div><div class="track"><span class="bar${leader ? ' leader-bar' : ''}" style="width:${width}%"></span></div></div>`
+          })
+          .join('')
+        const ballots = result.ballots
+          .map((selection) => `<li>${escapeHtml(selection.join(' · ') || 'No selection')}</li>`)
+          .join('')
+        return `<section class="question"><h2>${escapeHtml(result.question)} · Top ${result.maxSelections}</h2>${optionRows}<h3>Anonymous raw ballots</h3><ul>${ballots || '<li>No ballots recorded</li>'}</ul></section>`
+      })
+      .join('')
+    const buildRows = buildProvenance.value
+      .map(
+        (build) =>
+          `<tr><td>${escapeHtml(build.version)}</td><td>${escapeHtml(build.serverVersion)}</td><td>${printCommitHash(build.serverGitHash)}</td><td>${escapeHtml(build.frontendVersion)}</td><td>${printCommitHash(build.frontendGitHash)}</td><td>${build.votes}</td></tr>`,
+      )
+      .join('')
+    const title = `${ballot.value.name} - Closed ballot report`
+    printWindow.document.open()
+    printWindow.document
+      .write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
     <style>
       @page { size: letter; margin: 12mm; }
       * { box-sizing: border-box; }
@@ -310,39 +573,104 @@ function printReport() {
     </style></head><body>
       <div class="eyebrow">CLOSED BALLOT REPORT</div><h1>${escapeHtml(ballot.value.name)}</h1>
       <section class="summary"><div class="eyebrow">VOTER PARTICIPATION</div><h2>Addresses that voted</h2>
-        ${voterSummaryError.value
-          ? `<p>Voter participation could not be loaded: ${escapeHtml(voterSummaryError.value)}</p>`
-          : `<div class="counts"><span>${closedVoters.value.length} voted</span><span>${proxyVoteCount} proxy votes received</span></div>
-            <table><thead><tr><th>Address</th><th>Vote type</th></tr></thead><tbody>${voterRows || '<tr><td colspan="2">No addresses recorded a vote.</td></tr>'}</tbody></table>`}
+        ${
+          voterSummaryError.value
+            ? `<p>Voter participation could not be loaded: ${escapeHtml(voterSummaryError.value)}</p>`
+            : `<div class="counts"><span>${closedVoters.value.length} voted</span><span>${proxyVoteCount} proxy votes received</span></div>
+            <table><thead><tr><th>Address</th><th>Vote type</th></tr></thead><tbody>${voterRows || '<tr><td colspan="2">No addresses recorded a vote.</td></tr>'}</tbody></table>`
+        }
       </section>
       ${buildRows ? `<section class="summary"><div class="eyebrow">CODE BUILDS THAT RECORDED VOTES</div><table><thead><tr><th>App</th><th>Backend</th><th>Server git</th><th>Frontend</th><th>Frontend git</th><th>Votes</th></tr></thead><tbody>${buildRows}</tbody></table></section>` : ''}
       <div class="eyebrow">RAW ANONYMOUS RESULTS</div>${resultSections || '<p>No ballot results are available.</p>'}
       <footer>App ${escapeHtml(info.version)} | Backend ${escapeHtml(info.serverVersion)} | ${printCommitLink('Server git', info.serverGitHash)} | Frontend ${escapeHtml(info.frontendVersion)} | ${printCommitLink('Frontend git', info.frontendGitHash)}</footer>
     </body></html>`)
-  printWindow.document.close()
-  printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true })
-  window.setTimeout(() => {
-    printWindow.focus()
-    printWindow.print()
-  }, 150)
-}
+    printWindow.document.close()
+    printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true })
+    window.setTimeout(() => {
+      printWindow.focus()
+      printWindow.print()
+    }, 150)
+  }
 
-watch(() => route.params.id, loadBallot, { immediate: true })
+  watch(() => route.params.id, loadBallot, { immediate: true })
 </script>
 
 <style scoped>
-.question-card { padding: 22px; border: 1px solid #e2e8e1; border-radius: 14px; background: white; }
-.question-card h3 { margin-bottom: 16px; color: #2d4339; font-family: 'Playfair Display', serif; font-size: 20px; }
-.report-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.report-heading h2 { margin-top: 4px; }
-.results-heading { margin: 24px 0 12px; }
-.schedule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.result-row,.raw-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #edf0ec; color: #607168; font-size: 13px; }
-.raw-row { justify-content: flex-start; color: #76827b; font-size: 12px; }
-.build-provenance { padding: 16px; border: 1px solid #e1e8e1; border-radius: 12px; background: #fff; }
-.provenance-table-wrap { overflow-x: auto; margin-top: 8px; }
-.provenance-table { width: 100%; border-collapse: collapse; text-align: left; }
-.provenance-table th, .provenance-table td { padding: 9px 10px; border-bottom: 1px solid #e9eee8; color: #405047; font-size: 12px; overflow-wrap: anywhere; }
-.provenance-table th { color: #66746b; font-size: 10px; text-transform: uppercase; }
-@media(max-width:560px){.schedule-grid{grid-template-columns:1fr}}
+  .question-card {
+    padding: 22px;
+    border: 1px solid #e2e8e1;
+    border-radius: 14px;
+    background: white;
+  }
+  .question-card h3 {
+    margin-bottom: 16px;
+    color: #2d4339;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+  }
+  .report-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .report-heading h2 {
+    margin-top: 4px;
+  }
+  .results-heading {
+    margin: 24px 0 12px;
+  }
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .result-row,
+  .raw-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0ec;
+    color: #607168;
+    font-size: 13px;
+  }
+  .raw-row {
+    justify-content: flex-start;
+    color: #76827b;
+    font-size: 12px;
+  }
+  .build-provenance {
+    padding: 16px;
+    border: 1px solid #e1e8e1;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .provenance-table-wrap {
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+  .provenance-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .provenance-table th,
+  .provenance-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #e9eee8;
+    color: #405047;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .provenance-table th {
+    color: #66746b;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+  @media (max-width: 560px) {
+    .schedule-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

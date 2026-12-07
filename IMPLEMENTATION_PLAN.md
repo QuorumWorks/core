@@ -161,6 +161,7 @@ Statuses: `not started`, `in progress`, `implemented`, `verified`, `blocked`.
 | 2026-12-04 | 5 | `npm run check --workspace @quorumworks/site` | Pass. Replaced the homeowner proxy alert with a clear choice to vote personally, authorize a named homeowner/HOA president to vote, or count toward quorum only. Added plain-language explanations of proxy and quorum and kept assignment controls in a standard card. |
 | 2026-12-04 | 5 | `npm run check` | Pass. Homeowners cannot select themselves as proxy, including when the president option points to their own property; the API rejects direct self-proxy requests as well. Tests were not run. |
 | 2026-12-05 | Site organization | `npm run check --workspace @quorumworks/site` | Pass. Grouped election components into `addresses`, `ballots`, `check-in`, `proxies`, `settings`, and `voters` folders, kept the shared election header at the components root, and updated imports. |
+| 2026-12-06 | Vue formatting | `npm run format:vue`; `npm run format:vue:check` | Pass. Added pinned Oxfmt Vue 3 formatting rules and a check that validates the formatter plus the project rule to keep multiline opening-tag brackets, child text, and closing tags intact. Formatted all 51 Vue single-file components. |
 
 ## Implementation notes
 
