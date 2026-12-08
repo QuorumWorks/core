@@ -1,5 +1,30 @@
 export type EmailMessage = { to: string; subject: string; html: string; text: string }
 export type BrandedEmailAccent = 'green' | 'orange'
+export type BrandedEmailColors = {
+  header: string
+  headerText: string
+  tint: string
+  accent: string
+  button: string
+}
+
+export function brandedEmailColors(accent: BrandedEmailAccent = 'green'): BrandedEmailColors {
+  return accent === 'orange'
+    ? {
+        header: '#1c4c43',
+        headerText: '#dce9df',
+        tint: '#fbefe8',
+        accent: '#a94f20',
+        button: '#a94f20',
+      }
+    : {
+        header: '#1c4c43',
+        headerText: '#dce9df',
+        tint: '#edf3ef',
+        accent: '#1c4c43',
+        button: '#1c4c43',
+      }
+}
 
 export function renderBrandedEmail(options: {
   preheader: string
@@ -10,16 +35,13 @@ export function renderBrandedEmail(options: {
   accent?: BrandedEmailAccent
   footer?: string
 }): string {
-  const orange = options.accent === 'orange'
-  const colors = orange
-    ? { header: '#a94f20', headerText: '#ffeadf', tint: '#fbefe8', accent: '#ad4d1d' }
-    : { header: '#204f40', headerText: '#d8e9df', tint: '#edf3ef', accent: '#285f4c' }
+  const colors = brandedEmailColors(options.accent)
   return `<!doctype html>
 <html lang="en">
   <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-  <body style="margin:0;background:#f1f4f1;color:#18372d;font-family:Arial,Helvetica,sans-serif;">
+  <body style="margin:0;background:#f6f7f3;color:#18372d;font-family:Arial,Helvetica,sans-serif;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(options.preheader)}</div>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f1f4f1;padding:36px 16px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f7f3;padding:36px 16px;">
       <tr><td align="center">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #dce5df;border-radius:16px;overflow:hidden;">
           <tr><td style="background:${colors.header};padding:24px 32px;color:#ffffff;">
@@ -51,7 +73,13 @@ export type EmailConfig = {
 }
 
 export interface WorkerEmailBinding {
-  send(message: { to: string; from: string; subject: string; html: string; text: string }): Promise<{ messageId: string }>
+  send(message: {
+    to: string
+    from: string
+    subject: string
+    html: string
+    text: string
+  }): Promise<{ messageId: string }>
 }
 export type EmailSender = (message: EmailMessage, from: string) => Promise<void>
 
@@ -61,13 +89,19 @@ function required(value: string | undefined, name: string): string {
 }
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character)
+  return value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ??
+      character,
+  )
 }
 
 function addBuildInfoFooter(message: EmailMessage, info: BuildInfo): EmailMessage {
-  const commitUrl = (hash: string) => /^[\da-f]{7,40}$/i.test(hash)
-    ? `https://github.com/QuorumWorks/quorum-works-core/commit/${hash}`
-    : null
+  const commitUrl = (hash: string) =>
+    /^[\da-f]{7,40}$/i.test(hash)
+      ? `https://github.com/QuorumWorks/quorum-works-core/commit/${hash}`
+      : null
   const serverUrl = commitUrl(info.serverGitHash)
   const frontendUrl = commitUrl(info.frontendGitHash)
   const line = `QuorumWorks app ${info.version} | Backend ${info.serverVersion} | Server git ${info.serverGitHash} | Frontend ${info.frontendVersion} | Frontend git ${info.frontendGitHash}`
@@ -75,12 +109,20 @@ function addBuildInfoFooter(message: EmailMessage, info: BuildInfo): EmailMessag
   const infoFooter = `<div style="margin-top:12px;padding-top:10px;border-top:1px solid #e5ebe7;color:#78877f;font-size:10px;line-height:1.5;">${htmlLine}</div>`
   return {
     ...message,
-    html: message.html.includes('<!-- QW_BUILD_INFO -->') ? message.html.replace('<!-- QW_BUILD_INFO -->', infoFooter) : `${message.html}<hr>${infoFooter}`,
+    html: message.html.includes('<!-- QW_BUILD_INFO -->')
+      ? message.html.replace('<!-- QW_BUILD_INFO -->', infoFooter)
+      : `${message.html}<hr>${infoFooter}`,
     text: `${message.text}\n\nQuorumWorks ${line}${serverUrl ? `\nServer commit: ${serverUrl}` : ''}${frontendUrl ? `\nFrontend commit: ${frontendUrl}` : ''}`,
   }
 }
 
-export async function sendEmail(message: EmailMessage, config: EmailConfig, binding?: WorkerEmailBinding, smtpSender?: EmailSender, info: BuildInfo = defaultBuildInfo): Promise<void> {
+export async function sendEmail(
+  message: EmailMessage,
+  config: EmailConfig,
+  binding?: WorkerEmailBinding,
+  smtpSender?: EmailSender,
+  info: BuildInfo = defaultBuildInfo,
+): Promise<void> {
   const stampedMessage = addBuildInfoFooter(message, info)
   const from = required(config.from, 'EMAIL_FROM')
   const provider = config.provider ?? 'smtp'
@@ -92,11 +134,20 @@ export async function sendEmail(message: EmailMessage, config: EmailConfig, bind
   if (provider === 'cloudflare-api') {
     const accountId = required(config.cloudflareAccountId, 'CLOUDFLARE_ACCOUNT_ID')
     const token = required(config.cloudflareApiToken, 'CLOUDFLARE_EMAIL_API_TOKEN')
-    const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: stampedMessage.to, subject: stampedMessage.subject, html: stampedMessage.html, text: stampedMessage.text }),
-    })
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from,
+          to: stampedMessage.to,
+          subject: stampedMessage.subject,
+          html: stampedMessage.html,
+          text: stampedMessage.text,
+        }),
+      },
+    )
     if (!response.ok) throw new Error(`Cloudflare Email Service returned HTTP ${response.status}`)
     return
   }
@@ -108,22 +159,32 @@ export async function sendEmail(message: EmailMessage, config: EmailConfig, bind
   throw new Error(`Unsupported EMAIL_PROVIDER: ${provider}`)
 }
 
-export function renderMagicLink(email: string, link: string, code?: string, role: 'admin' | 'representative' = 'representative'): EmailMessage {
+export function renderMagicLink(
+  email: string,
+  link: string,
+  code?: string,
+  role: 'admin' | 'representative' = 'representative',
+): EmailMessage {
   const admin = role === 'admin'
-  const accent: BrandedEmailAccent = admin ? 'orange' : 'green'
+  const accent: BrandedEmailAccent = 'green'
+  const colors = brandedEmailColors(accent)
   const safeLink = escapeHtml(link)
-  const codeHtml = code ? `<p style="margin:20px 0 8px;">Or enter this one-time sign-in code:</p><div style="display:inline-block;padding:10px 16px;border-radius:8px;background:#f4f6f2;color:#18372d;font-size:24px;font-weight:700;letter-spacing:5px;">${escapeHtml(code)}</div>` : ''
+  const codeHtml = code
+    ? `<p style="margin:20px 0 8px;">Or enter this one-time sign-in code:</p><div style="display:inline-block;padding:10px 16px;border-radius:8px;background:#f4f6f2;color:#18372d;font-size:24px;font-weight:700;letter-spacing:5px;">${escapeHtml(code)}</div>`
+    : ''
   const codeText = code ? `\n\nOr enter this one-time sign-in code: ${code}` : ''
   return {
     to: email,
     subject: admin ? 'Your QuorumWorks admin sign-in link' : 'Your QuorumWorks sign-in link',
     html: renderBrandedEmail({
-      preheader: admin ? 'Secure access link for your QuorumWorks administrator account.' : 'Your secure QuorumWorks organization sign-in link.',
+      preheader: admin
+        ? 'Secure access link for your QuorumWorks administrator account.'
+        : 'Your secure QuorumWorks organization sign-in link.',
       category: admin ? 'Organization administration' : 'Community elections',
       badge: admin ? 'Administrator access' : 'Secure sign-in',
       title: admin ? 'Sign in to your organization' : 'Sign in to QuorumWorks',
       accent,
-      contentHtml: `<p style="margin:0 0 24px;">Use the secure link below to continue to your organization.</p><p style="margin:0 0 24px;"><a href="${safeLink}" style="display:inline-block;padding:13px 20px;border-radius:9px;background:${admin ? '#c45e28' : '#285f4c'};color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">Continue to sign in</a></p>${codeHtml}<p style="margin:24px 0 0;color:#66766e;font-size:13px;">This link and code expire in 15 minutes and can only be used once. If you did not request this email, you can ignore it.</p>`,
+      contentHtml: `<p style="margin:0 0 24px;">Use the secure link below to continue to your organization.</p><p style="margin:0 0 24px;"><a href="${safeLink}" style="display:inline-block;padding:13px 20px;border-radius:9px;background:${colors.button};color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">Continue to sign in</a></p>${codeHtml}<p style="margin:24px 0 0;color:#66766e;font-size:13px;">This link and code expire in 15 minutes and can only be used once. If you did not request this email, you can ignore it.</p>`,
     }),
     text: `Sign in to QuorumWorks: ${link}${codeText}\n\nThe link and code expire in 15 minutes and can only be used once.`,
   }
@@ -141,18 +202,27 @@ export function renderVoteSubmissionConfirmation(
     }>
   },
 ): EmailMessage {
-  const votesHtml = details.votes.map(vote => {
-    const selectionHtml = vote.selections.map(selection =>
-      `<li><strong>${escapeHtml(selection.question)}</strong><br>${selection.options.map(escapeHtml).join(', ')}</li>`,
-    ).join('')
-    const heading = vote.submittedByProxy ? 'Proxy vote for' : 'Vote for'
-    return `<section style="margin:18px 0;padding:16px 18px;border:1px solid #e5ebe7;border-radius:10px;background:#fbfcfb;"><h3 style="margin:0 0 10px;color:#18372d;font-size:16px;">${heading}: ${escapeHtml(vote.propertyAddress)}</h3><ul style="margin:0;padding-left:20px;">${selectionHtml}</ul></section>`
-  }).join('')
-  const votesText = details.votes.map(vote => {
-    const heading = vote.submittedByProxy ? 'Proxy vote for' : 'Vote for'
-    const selections = vote.selections.map(selection => `${selection.question}: ${selection.options.join(', ')}`).join('\n')
-    return `${heading} ${vote.propertyAddress}\n${selections}`
-  }).join('\n\n')
+  const votesHtml = details.votes
+    .map((vote) => {
+      const selectionHtml = vote.selections
+        .map(
+          (selection) =>
+            `<li><strong>${escapeHtml(selection.question)}</strong><br>${selection.options.map(escapeHtml).join(', ')}</li>`,
+        )
+        .join('')
+      const heading = vote.submittedByProxy ? 'Proxy vote for' : 'Vote for'
+      return `<section style="margin:18px 0;padding:16px 18px;border:1px solid #e5ebe7;border-radius:10px;background:#fbfcfb;"><h3 style="margin:0 0 10px;color:#18372d;font-size:16px;">${heading}: ${escapeHtml(vote.propertyAddress)}</h3><ul style="margin:0;padding-left:20px;">${selectionHtml}</ul></section>`
+    })
+    .join('')
+  const votesText = details.votes
+    .map((vote) => {
+      const heading = vote.submittedByProxy ? 'Proxy vote for' : 'Vote for'
+      const selections = vote.selections
+        .map((selection) => `${selection.question}: ${selection.options.join(', ')}`)
+        .join('\n')
+      return `${heading} ${vote.propertyAddress}\n${selections}`
+    })
+    .join('\n\n')
   return {
     to: email,
     subject: `Ballot submitted: ${details.ballotName}`,
