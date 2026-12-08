@@ -4,8 +4,8 @@ export default defineConfig({
   lang: 'en-US',
   title: 'QuorumWorks Documentation',
   description: 'Guides for setting up and managing QuorumWorks elections.',
-  base: '/docs/',
-  outDir: '../site/public/docs',
+  base: process.env.VITEPRESS_BASE ?? '/docs/',
+  outDir: process.env.VITEPRESS_OUT_DIR ?? '../site/public/docs',
   cleanUrls: true,
   themeConfig: {
     siteTitle: 'QuorumWorks',

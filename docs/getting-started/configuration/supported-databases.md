@@ -2,6 +2,10 @@
 
 The API uses Kysely and supports these database targets:
 
+::: tip Default database
+Node and Docker deployments use SQLite by default. MySQL and PostgreSQL are optional alternatives; Cloudflare Worker deployments use D1.
+:::
+
 | Target | Configuration | Runtime |
 | --- | --- | --- |
 | SQLite | `DATABASE_DRIVER=sqlite`, `DATABASE_URL` is a file path | Node and Docker |

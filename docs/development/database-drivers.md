@@ -2,6 +2,10 @@
 
 The API defines its application schema in `api/src/db/types.ts` and runs typed queries through Kysely.
 
+::: tip Default database
+Node development and Docker deployments use SQLite by default. MySQL and PostgreSQL are optional alternatives; Cloudflare Worker deployments use D1.
+:::
+
 The current migration set is a single `0001_base.sql` for a fresh database. It replaces the prior incremental history and is not an upgrade path for databases created by those migrations; recreate an old database before running this version.
 
 ## Built-in database targets

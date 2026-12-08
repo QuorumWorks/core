@@ -1,6 +1,10 @@
 # Self-host QuorumWorks with Docker Compose
 
-This guide runs the Vue site and API in separate containers. SQLite is the default database and persists in a named Docker volume.
+`docker-compose.yml` is for local development and testing: it builds from the checkout and includes optional Mailpit and database profiles. For a production-style example that pulls versioned Docker Hub images, see [`docker-compose.example.yml`](https://github.com/QuorumWorks/core/blob/master/docker-compose.example.yml). SQLite is the default database and persists in a named Docker volume.
+
+::: tip Default database
+Node and Docker deployments use SQLite by default. You do not need to install or configure a separate database service to get started. Cloudflare Worker deployments use D1 instead.
+:::
 
 ## Requirements
 
@@ -30,6 +34,10 @@ docker compose up --build -d
 
 Open `http://localhost:8080` for the election app and `http://localhost:8080/docs/` for the documentation homepage. The API health endpoint is available at `http://localhost:8080/health`; API routes use `/api/v1/`.
 
+## Release images
+
+Pushing a matching stable `vX.Y.Z` tag builds and publishes two Docker Hub images: `${DOCKERHUB_NAMESPACE}/quorumworks-api:X.Y.Z` and `${DOCKERHUB_NAMESPACE}/quorumworks-site:X.Y.Z`. Stable releases also update the `latest` tags. The GitHub Actions workflow requires `DOCKERHUB_NAMESPACE` as a repository variable and `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` as repository secrets. The Docker Hub account must have permission to push to that namespace.
+
 ## Email providers
 
 For local development, the optional Mailpit service captures email without delivering it externally. Start it with `docker compose --profile email up -d mailpit`, set `SMTP_HOST=mailpit` and `SMTP_PORT=1025` for the API container, then open `http://localhost:8025` to inspect messages. The API container reaches Mailpit by its Compose service name. Mailpit is not enabled in the default Compose profile.
@@ -51,7 +59,7 @@ CLOUDFLARE_EMAIL_API_TOKEN=your-email-sending-token
 
 The API token needs Email Sending permission. Keep `.env` private and do not commit it. Cloudflare also accepts authenticated SMTP on port 465; for that option, set `EMAIL_PROVIDER=smtp`, `SMTP_HOST=smtp.mx.cloudflare.net`, `SMTP_PORT=465`, `SMTP_USER=api_token`, and `SMTP_PASSWORD` to the Cloudflare API token. The token is a secret.
 
-## Use MySQL or PostgreSQL
+## Use MySQL or PostgreSQL (optional)
 
 The Compose file includes optional database services. Stop the stack before changing the database driver, then set the matching driver and connection URL in `.env`.
 

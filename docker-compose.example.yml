@@ -1,0 +1,38 @@
+# Production-style example using published, version-pinned Docker Hub images.
+# Set DOCKERHUB_NAMESPACE, QUORUMWORKS_VERSION, and the application settings in .env.
+# Keep the site bound to localhost behind a TLS reverse proxy; do not expose HTTP directly to the internet.
+services:
+  api:
+    image: ${DOCKERHUB_NAMESPACE:?Set DOCKERHUB_NAMESPACE}/quorumworks-api:${QUORUMWORKS_VERSION:?Set QUORUMWORKS_VERSION}
+    environment:
+      PORT: 8788
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_DRIVER: ${DATABASE_DRIVER:-sqlite}
+      DATABASE_URL: ${DATABASE_URL:-/app/data/quorumworks.sqlite}
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL to the public HTTPS URL}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:?Set ADMIN_EMAILS}
+      REPRESENTATIVE_EMAILS: ${REPRESENTATIVE_EMAILS:-}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-smtp}
+      EMAIL_FROM: ${EMAIL_FROM:?Set EMAIL_FROM}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_EMAIL_API_TOKEN: ${CLOUDFLARE_EMAIL_API_TOKEN:-}
+    volumes:
+      - quorumworks-data:/app/data
+    expose:
+      - "8788"
+    restart: unless-stopped
+
+  site:
+    image: ${DOCKERHUB_NAMESPACE:?Set DOCKERHUB_NAMESPACE}/quorumworks-site:${QUORUMWORKS_VERSION:?Set QUORUMWORKS_VERSION}
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${SITE_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  quorumworks-data:

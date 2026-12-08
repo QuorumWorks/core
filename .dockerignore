@@ -1,0 +1,15 @@
+.git
+.github
+.vscode
+.wrangler
+node_modules
+**/node_modules
+**/data
+**/dist
+**/.wrangler
+**/.env
+**/.env.*
+**/.dev.vars
+**/*.sqlite
+**/*.sqlite-*
+**/*.log

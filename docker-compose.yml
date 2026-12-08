@@ -1,3 +1,5 @@
+# Local development and testing Compose file: builds from this checkout and includes optional Mailpit/MySQL/PostgreSQL profiles.
+# For a production-style example using published release images, see docker-compose.example.yml.
 services:
   api:
     build:

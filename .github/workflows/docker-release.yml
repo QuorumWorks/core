@@ -1,0 +1,89 @@
+name: Publish Docker Hub images
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Stamp release version and commit in package manifests
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: node scripts/stamp-release-metadata.mjs
+
+      - name: Require Docker Hub credentials and namespace
+        env:
+          DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          test -n "$DOCKERHUB_NAMESPACE" || { echo "Set the DOCKERHUB_NAMESPACE repository variable."; exit 1; }
+          test -n "$DOCKERHUB_USERNAME" || { echo "Set the DOCKERHUB_USERNAME repository secret."; exit 1; }
+          test -n "$DOCKERHUB_TOKEN" || { echo "Set the DOCKERHUB_TOKEN repository secret."; exit 1; }
+          case "$DOCKERHUB_NAMESPACE" in
+            *[A-Z]*) echo "DOCKERHUB_NAMESPACE must be lowercase."; exit 1 ;;
+          esac
+
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Docker API image metadata
+        id: api-meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ vars.DOCKERHUB_NAMESPACE }}/quorumworks-api
+          tags: |
+            type=semver,pattern={{version}}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./api/Dockerfile
+          push: true
+          tags: ${{ steps.api-meta.outputs.tags }}
+          labels: ${{ steps.api-meta.outputs.labels }}
+          build-args: |
+            SERVER_GIT_SHA=${{ github.sha }}
+            FRONTEND_GIT_SHA=${{ github.sha }}
+          cache-from: type=gha,scope=quorumworks-api
+          cache-to: type=gha,scope=quorumworks-api,mode=max
+          sbom: true
+          provenance: mode=max
+
+      - name: Docker site image metadata
+        id: site-meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ vars.DOCKERHUB_NAMESPACE }}/quorumworks-site
+          tags: |
+            type=semver,pattern={{version}}
+
+      - name: Build and push site image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./site/Dockerfile
+          push: true
+          tags: ${{ steps.site-meta.outputs.tags }}
+          labels: ${{ steps.site-meta.outputs.labels }}
+          build-args: |
+            SERVER_GIT_SHA=${{ github.sha }}
+            FRONTEND_GIT_SHA=${{ github.sha }}
+          cache-from: type=gha,scope=quorumworks-site
+          cache-to: type=gha,scope=quorumworks-site,mode=max
+          sbom: true
+          provenance: mode=max

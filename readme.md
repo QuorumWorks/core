@@ -18,7 +18,9 @@ For admin access, set `ADMIN_EMAILS` and configure an email provider in the envi
 
 ## Documentation site
 
-Start the VitePress docs site with `npm run docs:dev` and open `http://localhost:5174/docs/`. A site build includes the docs under `/docs/`; the docs homepage is available at `/docs/` alongside the election app. The source Markdown stays in `docs/`.
+The GitHub Pages workflow targets [quorumworks.github.io/core](https://quorumworks.github.io/core/); the repository's Pages source must be set to GitHub Actions before the first publish. Start the docs locally with `npm run docs:dev` and open `http://localhost:5174/docs/`. A product build includes the docs under `/docs/`; the source Markdown stays in `docs/`.
+
+Stable `vX.Y.Z` tags publish `quorumworks-api` and `quorumworks-site` images to Docker Hub with version tags and update `latest`. The release workflows stamp the root, API, and site `package.json` files with the tag version and tagged commit SHA before publishing. Configure the `DOCKERHUB_NAMESPACE` repository variable and `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` repository secrets.
 
 Admin and representative sign-in emails include a magic link and a one-time code. Successful sign-in opens the admin dashboard at `/admin`.
 
