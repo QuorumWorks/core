@@ -10,6 +10,8 @@
     ·
     <a href="https://quorumworks.github.io/core/getting-started/self-hosting/linode">Deploy on Linode</a>
     ·
+    <a href="https://ko-fi.com/marcellobachechi">Support on Ko-fi</a>
+    ·
     <a href="https://github.com/QuorumWorks/core/blob/master/LICENSE">MIT License</a>
   </p>
 
@@ -22,6 +24,8 @@
   <p><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/QuorumWorks/core">Deploy to Cloudflare Workers</a></p>
 </div>
 
+> **Referral disclosure:** This project links to a Linode referral link. If you sign up through [my referral link](https://www.linode.com/lp/refer/?r=818df6e4fd9d5a33aa2255470f8996850885f13e), I may receive referral credit. Your signup may also qualify for a credit under Linode's current terms.
+
 QuorumWorks helps HOA teams prepare elections, manage homeowner participation, and share results with a clear record of the process. It supports multiple ballots, property eligibility, proxy voting, check-in, and anonymous results for election representatives.
 
 ## Get started
@@ -31,6 +35,7 @@ Choose the setup that fits your environment:
 - [Self-host with Docker Compose](https://quorumworks.github.io/core/getting-started/self-hosting/docker) — run the API and web app together using published Docker Hub images.
 - [Deploy on Linode](https://quorumworks.github.io/core/getting-started/self-hosting/linode) — install a stable release with HTTPS, persistent storage, and upgrade/rollback commands.
 - [Deploy to Cloudflare](https://quorumworks.github.io/core/getting-started/self-hosting/cloudflare-workers) — deploy the combined app to one Worker or run the API on Workers and the Vue app on Pages.
+- [Configure email](https://quorumworks.github.io/core/getting-started/configuration/email-providers) — choose SMTP or Cloudflare Email and configure delivery.
 - [Start developing locally](https://quorumworks.github.io/core/development/local-development) — use Node.js 22 or newer and npm.
 
 For local development:
@@ -56,6 +61,10 @@ See the [feature guide](https://quorumworks.github.io/core/getting-started/featu
 ## Documentation
 
 The [QuorumWorks documentation](https://quorumworks.github.io/core/) includes setup guides, election workflows, configuration references, and development notes. The source lives in [`docs/`](docs/).
+
+## Support development
+
+If QuorumWorks is useful to you, you can [support its development on Ko-fi](https://ko-fi.com/marcellobachechi).
 
 ## Container images
 
@@ -89,4 +98,4 @@ See the [contribution guide](https://quorumworks.github.io/core/development/cont
 
 ## License
 
-QuorumWorks is released under the [MIT License](LICENSE).
+QuorumWorks is released under the [MIT License](LICENSE). You can also [support development on Ko-fi](https://ko-fi.com/marcellobachechi).

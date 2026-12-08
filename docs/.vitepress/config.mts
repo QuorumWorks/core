@@ -58,6 +58,7 @@ export default defineConfig({
         ],
       },
       { text: 'Development', link: '/development/' },
+      { text: 'Ko-fi', link: 'https://ko-fi.com/marcellobachechi' },
     ],
     sidebar: [
       {
@@ -111,7 +112,7 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/QuorumWorks/quorum-works-core' }],
     footer: {
-      message: 'QuorumWorks is open source software.',
+      message: 'QuorumWorks is open source software. Support development on <a href="https://ko-fi.com/marcellobachechi">Ko-fi</a>.',
       copyright: 'Released under the MIT License.',
     },
   },

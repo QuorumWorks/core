@@ -8,8 +8,12 @@ QuorumWorks provides a StackScript that installs the current stable Docker Hub r
 
 - An Akamai Cloud account and a new Linode running Ubuntu 24.04.
 - A domain name with an A record pointing to the Linode's public IPv4 address. DNS must resolve before Caddy can obtain a certificate.
-- An SMTP service and its host, port, username, and password. Port 587 is the default. Some new Akamai accounts have outbound SMTP ports restricted; check account limits if delivery fails.
+- An SMTP service and its host, port, username, and password. Port 587 is the default. Akamai may restrict outbound email ports on your account. **Request permission from Akamai Support to have the required outbound SMTP port(s) enabled before relying on email delivery.**
 - A Docker Hub connection to `pilotkid/quorumworks-api` and `pilotkid/quorumworks-site` (the images are public).
+
+::: warning Email port approval
+Linode can restrict outbound SMTP ports. Contact Akamai Support and ask for permission to use the SMTP port required by your email provider. Until access is enabled, sign-in links and other email may not be delivered. See [Email Providers](/getting-started/configuration/email-providers) for provider settings.
+:::
 
 ## Deploy with the StackScript
 
@@ -42,12 +46,12 @@ sudo quorumworks-rollback 0.1.1 /opt/quorumworks/backups/quorumworks-YYYYMMDDTHH
 
 Restoring a backup replaces the current database volume. Take a copy of the current backup first if you need to preserve it. Keep independent off-server backups for disaster recovery.
 
-## Quick Deploy Apps and referral credits
+## Quick Deploy Apps and referral link
 
 The checked-in StackScript is the first distribution step. You can create it as an Account StackScript and make it public as a Community StackScript. Akamai notes that public Community StackScripts cannot later be made private or deleted, so publish only after reviewing the release source.
 
 Quick Deploy Apps are a separate catalog submission through Akamai's Developer Apps program. The StackScript, deployment guide, and release images are the required project artifacts; Akamai's listing review and publication must be completed in Cloud Manager/with Akamai. A public StackScript alone does not create a Quick Deploy Apps listing.
 
-Referral credits come from your personal Akamai referral link, not from a Marketplace install. After the account meets Akamai's referral eligibility requirement, copy the link in Cloud Manager and include it in the public project listing or setup page so a new customer signs up through it before provisioning. Akamai currently documents a $100 customer credit after signup and payment-method setup, and a $25 referrer credit after the referred account meets its activity and spend conditions. Confirm current terms in the [Akamai referral program](https://www.akamai.com/cloud/referral-program).
+**Referral disclosure:** This project uses [my Linode referral link](https://www.linode.com/lp/refer/?r=818df6e4fd9d5a33aa2255470f8996850885f13e). If you create an account through it, I may receive referral credit. You may also qualify for a signup credit; eligibility and amounts depend on Linode's current [referral program terms](https://www.akamai.com/cloud/referral-program).
 
 See Akamai's docs for [StackScripts](https://techdocs.akamai.com/cloud-computing/docs/stackscripts), [making a StackScript public](https://techdocs.akamai.com/cloud-computing/docs/manage-stackscripts), and [Quick Deploy Apps](https://techdocs.akamai.com/quick-deploy-apps/docs/overview).

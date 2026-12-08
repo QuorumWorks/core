@@ -25,10 +25,15 @@ features:
     link: /getting-started/configuration/supported-databases
 ---
 
+> **Referral disclosure:** This project includes a Linode referral link. If you [sign up through my referral link](https://www.linode.com/lp/refer/?r=818df6e4fd9d5a33aa2255470f8996850885f13e), I may receive referral credit; your signup may also qualify for a credit under Linode's current terms.
+
+If these guides help you, you can [support QuorumWorks development on Ko-fi](https://ko-fi.com/marcellobachechi).
+
 ## Documentation
 
 - [Features](/getting-started/features)
 - [Create an election](/elections/creating-an-election)
 - [Self-host with Docker](/getting-started/self-hosting/docker)
+- [Configure email and email providers](/getting-started/configuration/email-providers)
 - [Configuration](/getting-started/configuration/environment-variables)
 - [Development guides](/development/)
