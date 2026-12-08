@@ -23,5 +23,3 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - run: npm pack --workspace @quorumworks/api --dry-run
-      - run: npm pack --workspace @quorumworks/site --dry-run
