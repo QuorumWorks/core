@@ -103,7 +103,12 @@ export function rewriteTenantMigrationStatement(statement: string, prefix: strin
   }
   const at = (position: number) => sig[position] === undefined ? undefined : tokens[sig[position]!]!
   const word = (position: number, expected: string) => at(position)?.kind === 'word' && statement.slice(at(position)!.start, at(position)!.end).toUpperCase() === expected
-  const afterOptionalExists = (position: number) => word(position, 'IF') && word(position + 1, 'NOT') && word(position + 2, 'EXISTS') ? position + 3 : position
+  const afterOptionalExists = (position: number) => {
+    if (!word(position, 'IF')) return position
+    if (word(position + 1, 'NOT') && word(position + 2, 'EXISTS')) return position + 3
+    if (word(position + 1, 'EXISTS')) return position + 2
+    return position
+  }
   const tableAt = (position: number) => {
     const token = at(position)
     const name = identifierValue(statement, token)
