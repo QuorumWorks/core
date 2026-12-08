@@ -19,7 +19,27 @@
     "check": "npm run check --workspace @quorumworks/api && npm run check --workspace @quorumworks/site",
     "test": "npm test --workspace @quorumworks/api && npm test --workspace @quorumworks/site",
     "build": "npm run build --workspace @quorumworks/api && npm run build --workspace @quorumworks/site",
-    "db:migrate": "npm run build --workspace @quorumworks/api && npm run db:migrate --workspace @quorumworks/api"
+    "db:migrate": "npm run build --workspace @quorumworks/api && npm run db:migrate --workspace @quorumworks/api",
+    "deploy": "npm run build && npx wrangler d1 migrations apply DB --remote --config api/wrangler.cloudflare.jsonc && npx wrangler deploy --config api/wrangler.cloudflare.jsonc"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "Cloudflare D1 database for QuorumWorks. Cloudflare provisions this database during setup and the deploy command applies the core schema migrations."
+      },
+      "ADMIN_EMAILS": {
+        "description": "Comma-separated email addresses allowed to administer this QuorumWorks instance."
+      },
+      "REPRESENTATIVE_EMAILS": {
+        "description": "Optional comma-separated email addresses allowed to view election results."
+      },
+      "EMAIL_FROM": {
+        "description": "Verified sender address for passwordless sign-in and election email. Configure Cloudflare Email Sending for this domain first."
+      },
+      "PUBLIC_URL": {
+        "description": "Public HTTPS URL voters and administrators use to reach this QuorumWorks instance."
+      }
+    }
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

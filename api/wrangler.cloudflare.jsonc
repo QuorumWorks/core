@@ -1,0 +1,28 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "quorumworks-core",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../site/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/health"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quorumworks",
+      "migrations_dir": "../migrations"
+    }
+  ],
+  "send_email": [{ "name": "EMAIL" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "API_BASE_PATH": "/api/v1",
+    "LOG_LEVEL": "info",
+    "EMAIL_PROVIDER": "cloudflare-binding",
+    "PUBLIC_URL": "https://quorumworks-core.<your-subdomain>.workers.dev"
+  }
+}

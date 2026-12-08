@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 96" role="img" aria-labelledby="title">
+  <title id="title">QuorumWorks</title>
+  <rect x="6" y="6" width="84" height="84" rx="22" fill="#1f5548" />
+  <path d="M31 24h34a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H31a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6Z" fill="#f7faf8" />
+  <path d="M35 37h19M35 48h9M35 60h8" fill="none" stroke="#9bb8aa" stroke-linecap="round" stroke-width="4" />
+  <path d="m48 54 7 7 15-17" fill="none" stroke="#1f5548" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" />
+  <text x="112" y="64" fill="#1f5548" font-family="Inter, DM Sans, Arial, sans-serif" font-size="47" font-weight="700" letter-spacing="-1.7">Quorum</text>
+  <text x="297" y="64" fill="#688d7f" font-family="Inter, DM Sans, Arial, sans-serif" font-size="47" font-weight="500" letter-spacing="-1.7">Works</text>
+</svg>

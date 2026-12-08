@@ -1,6 +1,14 @@
 # Deploy the site and API with Cloudflare
 
-The Vue site is a Cloudflare Pages project. The API is a Worker backed by D1. Route `/api/v1/*` on `quorumworks.online` to the API Worker and use the same domain for Pages so the frontend can call the API without cross-origin configuration.
+QuorumWorks supports a single Worker deployment with Static Assets, or a split deployment with the Vue site on Pages and the API on a Worker backed by D1. The one-click setup below uses the single Worker architecture. The rest of this page documents the separate Pages and Worker setup.
+
+## One-click Workers deployment
+
+[Deploy this repository to Cloudflare Workers](https://deploy.workers.cloudflare.com/?url=https://github.com/QuorumWorks/core) to create a copy in your GitHub account and deploy the combined Vue site and API as one Worker with D1. The deployment uses the root `npm run build` command, then the root `npm run deploy` command to apply the core migrations and publish the Worker assets.
+
+Before completing setup, set `ADMIN_EMAILS`, `EMAIL_FROM`, and `PUBLIC_URL` in the deployment configuration. Use the `workers.dev` URL assigned to your new Worker for `PUBLIC_URL`, or configure your own domain. Configure Cloudflare Email Sending for the sender domain and `EMAIL_FROM`. The source config uses a D1 binding named `DB`; the deploy flow provisions the database and applies `migrations/` before deploying.
+
+This is a Workers Static Assets deployment: Cloudflare serves the built Vue app and VitePress docs while sending `/api/*` and `/health` through the API Worker. See [Cloudflare Deploy buttons](https://developers.cloudflare.com/workers/platform/deploy-buttons/) and [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) for platform behavior. The separate Pages + Worker setup below remains available when you want the services deployed independently.
 
 ## Create D1
 

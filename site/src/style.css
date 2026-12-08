@@ -4,9 +4,8 @@
 body { margin: 0; min-width: 320px; }
 .v-application { background: #f6f7f3 !important; font-family: 'DM Sans', sans-serif !important; }
 .v-container.page-wrap { max-width: 1120px; }
-.brand { color: #1c4c43; font-size: 19px; letter-spacing: -.7px; }
-.brand-mark { display: grid; width: 34px; height: 34px; place-items: center; color: white; background: #1c4c43; border-radius: 11px; font-family: 'Playfair Display', serif; font-size: 21px; }
-.brand-light { font-weight: 400; }
+.brand { color: #1c4c43; }
+.brand-wordmark { display: block; width: 218px; height: auto; }
 .site-footer { padding: 23px 0; border-top: 1px solid #e5e9e3; color: #75827c; font-size: 13px; }
 .footer-content { display: grid; gap: 10px; }
 .footer-description { display: flex; align-items: center; gap: 8px; }

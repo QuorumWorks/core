@@ -10,12 +10,15 @@
           <RouterLink
             to="/"
             class="brand d-flex align-center text-decoration-none"
+            aria-label="QuorumWorks home"
           >
-            <span class="brand-mark">Q</span>
-            <span class="ml-3">
-              <strong>Quorum</strong>
-              <span class="brand-light">Works</span>
-            </span>
+            <img
+              class="brand-wordmark"
+              src="/quorumworks-wordmark.svg"
+              alt="QuorumWorks"
+              width="230"
+              height="48"
+            />
           </RouterLink>
         </slot>
         <v-spacer />
