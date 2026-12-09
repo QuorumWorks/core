@@ -21,7 +21,7 @@
       v-if="!isAdmin"
       class="code-box"
     >
-      <span>VOTER ENTRY CODE</span>
+      <span>ELECTION ENTRY CODE</span>
       <strong>{{ election.entry_code }}</strong>
       <div class="d-flex ga-1">
         <v-btn
