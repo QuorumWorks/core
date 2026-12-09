@@ -84,8 +84,7 @@
               <p class="step-hint">
                 An asynchronous election has no scheduled gathering. You can set the voting window
                 on each ballot.
-
-</p>
+              </p>
             </div>
           </v-stepper-window-item>
 
@@ -180,8 +179,7 @@
               <h3>Will you check people in?</h3>
               <p class="muted">
                 Enable check-in if admins or helpers will record attendance at the event.
-
-</p>
+              </p>
               <v-switch
                 v-model="checkInEnabled"
                 color="primary"
@@ -216,10 +214,8 @@
           :disabled="!canContinue"
           @click="nextStep"
         >
-
           Continue
-
-</v-btn>
+        </v-btn>
         <v-btn
           v-else
           color="primary"
@@ -227,10 +223,8 @@
           :disabled="!canContinue"
           @click="createElection"
         >
-
           Create election
-
-</v-btn>
+        </v-btn>
       </footer>
     </v-card>
   </v-dialog>

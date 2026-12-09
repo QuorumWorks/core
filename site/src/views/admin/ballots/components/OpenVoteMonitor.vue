@@ -9,8 +9,7 @@
         <h3>Addresses that have voted</h3>
         <p class="muted">
           {{ voters.length }} {{ voters.length === 1 ? 'vote' : 'votes' }} recorded
-
-</p>
+        </p>
         <p
           v-if="countdown"
           class="close-countdown"
@@ -27,10 +26,8 @@
           aria-label="Refresh voter list"
           @click="loadVoters"
         >
-
           Refresh
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="error"
           variant="outlined"
@@ -49,10 +46,8 @@
           :disabled="loading"
           @click="openCancelConfirmation"
         >
-
           Cancel timer
-
-</v-btn>
+        </v-btn>
       </div>
     </div>
 
@@ -69,18 +64,14 @@
       v-if="loading && !voters.length"
       class="pa-5 muted"
     >
-
       Loading votes…
-
-</div>
+    </div>
     <div
       v-else-if="!voters.length"
       class="pa-5 muted"
     >
-
       No addresses have voted yet.
-
-</div>
+    </div>
     <v-list
       v-else
       class="voter-list"
@@ -111,8 +102,7 @@
     </v-list>
     <div class="monitor-footer">
       Voter list refreshes every 15 seconds. Vote status refreshes every 5 seconds.
-
-</div>
+    </div>
     <ConfirmCloseCountdownDialog
       :open="confirmCloseOpen"
       :action="confirmationAction"

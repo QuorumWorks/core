@@ -22,38 +22,30 @@
       <p class="muted mt-2 mb-4">
         {{ fileName }} · {{ rows.length }} data rows. Map columns to property fields. The complete
         source row is also saved with row 1’s headers as JSON keys.
-
-</p>
+      </p>
       <p
         v-if="propertyCount"
         class="muted mb-4"
       >
-
         Matching addresses will have their mapped values updated; new addresses will be added. Only
         records with changes appear in the preview.
-
-</p>
+      </p>
       <p
         v-else
         class="muted mb-4"
       >
-
         The file’s valid rows will be added as homeowner addresses.
-
-</p>
+      </p>
       <p
         v-if="isXlsxFile"
         class="muted mb-4"
       >
-
         The first worksheet in this workbook will be imported.
-
-</p>
+      </p>
       <p class="muted mb-4">
         Email and phone columns can contain multiple comma-separated values. You may map the same
         column to both contact fields.
-
-</p>
+      </p>
       <v-alert
         v-if="error"
         type="error"
@@ -154,40 +146,32 @@
           variant="tonal"
           class="mb-3"
         >
-
           The address and good-standing columns must be separate from each other and the contact
           columns. Email and phone fields may use the same column.
-
-</v-alert>
+        </v-alert>
         <p
           v-if="standingColumn >= 0 && standingMeaning !== 'range'"
           class="muted csv-help"
         >
-
           Recognized values include yes/no, true/false, 1/0, good, current, eligible, delinquent,
           and blocked. Blank values default to good standing; unknown values must be corrected in
           the file.
-
-</p>
+        </p>
         <p
           v-if="standingColumn >= 0 && standingMeaning === 'range'"
           class="muted csv-help"
         >
-
           Values within the inclusive minimum and maximum are in good standing. Blank, non-numeric,
           and out-of-range values are blocked.
-
-</p>
+        </p>
         <v-alert
           v-if="standingColumn >= 0 && standingMeaning === 'range' && !validStandingRange"
           type="error"
           variant="tonal"
           class="mb-3"
         >
-
           Enter numeric minimum and maximum values, with the minimum no greater than the maximum.
-
-</v-alert>
+        </v-alert>
         <v-alert
           v-if="invalidCsvRows.length"
           type="error"
@@ -205,20 +189,16 @@
           variant="tonal"
           class="my-3"
         >
-
           This file has more than the 5,000-row import limit. Split it into smaller files.
-
-</v-alert>
+        </v-alert>
         <v-alert
           v-else-if="!importChanges.length"
           type="info"
           variant="tonal"
           class="my-3"
         >
-
           No homeowner records would change with this file and mapping.
-
-</v-alert>
+        </v-alert>
         <div
           v-if="importChanges.length"
           class="d-flex align-center justify-space-between ga-4 mt-4 mb-2"
@@ -228,8 +208,7 @@
             <div class="muted">
               {{ importChanges.length }} homeowner record{{ importChanges.length === 1 ? '' : 's' }}
               will be created or updated.
-
-</div>
+            </div>
           </div>
           <v-select
             v-model="previewRowLimit"
@@ -314,10 +293,8 @@
           :disabled="importing"
           @click="open = false"
         >
-
           Cancel
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="primary"
           prepend-icon="mdi-file-import-outline"

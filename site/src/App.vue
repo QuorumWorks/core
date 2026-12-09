@@ -29,10 +29,8 @@
             color="primary"
             class="mr-2"
           >
-
             Elections
-
-</v-btn>
+          </v-btn>
           <v-btn
             to="/admin"
             variant="outlined"
@@ -41,10 +39,8 @@
             size="small"
             prepend-icon="mdi-view-dashboard-outline"
           >
-
             Admin dashboard
-
-</v-btn>
+          </v-btn>
           <v-btn
             icon="mdi-help-circle-outline"
             href="/docs/"

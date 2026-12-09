@@ -7,10 +7,8 @@
       color="primary"
       class="mb-6"
     >
-
       Home
-
-</v-btn>
+    </v-btn>
     <v-alert
       v-if="error"
       type="error"
@@ -25,8 +23,7 @@
       <p class="muted mb-6">
         This ballot is closed. Review the count for each choice alongside the anonymous raw
         selections. Each raw row is one ballot's response to a question.
-
-</p>
+      </p>
       <section
         v-for="result in results"
         :key="result.question"
@@ -52,10 +49,8 @@
           v-if="!result.ballots.length"
           class="muted"
         >
-
           No raw selections were recorded for this question.
-
-</div>
+        </div>
         <div
           v-else
           class="raw-ballots"
@@ -77,8 +72,7 @@
         QuorumWorks {{ buildInfo.version }} · Backend {{ buildInfo.serverVersion }} ({{
           buildInfo.serverGitHash
         }}) · Frontend {{ buildInfo.frontendVersion }} ({{ buildInfo.frontendGitHash }})
-
-</footer>
+      </footer>
     </template>
     <v-progress-linear
       v-else-if="loading"

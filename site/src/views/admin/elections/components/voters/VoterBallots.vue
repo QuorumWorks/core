@@ -20,10 +20,8 @@
       variant="tonal"
       class="mb-4"
     >
-
       You must verify yourself before you can access this ballot.
-
-</v-alert>
+    </v-alert>
     <v-progress-linear
       v-if="loading"
       indeterminate

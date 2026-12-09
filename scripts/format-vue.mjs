@@ -102,15 +102,27 @@ function collectLayoutEdits(node, source, edits) {
     if (openingEnd >= 0 && typeof firstChildStart === 'number' && typeof lastChildEnd === 'number') {
       const openingTag = source.slice(node.loc.start.offset, openingEnd + 1)
       const openingIsMultiline = openingTag.includes('\n')
-      if (openingIsMultiline) {
+      const onlyTextChild = node.children.length === 1 && node.children[0].type === 2
+      if (openingIsMultiline && onlyTextChild) {
+        const text = source.slice(firstChildStart, lastChildEnd).trim()
+        if (text && !text.includes('\n')) {
+          const lineStart = source.lastIndexOf('\n', node.loc.start.offset - 1) + 1
+          const elementIndent = source.slice(lineStart, node.loc.start.offset)
+          edits.push({
+            start: firstChildStart,
+            end: lastChildEnd,
+            replacement: `\n${elementIndent}  ${text}\n${elementIndent}`,
+          })
+        }
+      } else if (openingIsMultiline) {
         const afterOpeningTag = source.slice(openingEnd + 1, firstChildStart)
         if (!afterOpeningTag.includes('\n')) edits.push({ start: openingEnd + 1, end: firstChildStart })
-      }
 
-      if (openingIsMultiline || source.slice(node.loc.start.offset, lastChildEnd).includes('\n')) {
-        const closingStart = source.lastIndexOf(`</${node.tag}`, node.loc.end.offset)
-        if (closingStart >= lastChildEnd && !source.slice(lastChildEnd, closingStart).includes('\n')) {
-          edits.push({ start: lastChildEnd, end: closingStart })
+        if (openingIsMultiline || source.slice(node.loc.start.offset, lastChildEnd).includes('\n')) {
+          const closingStart = source.lastIndexOf(`</${node.tag}`, node.loc.end.offset)
+          if (closingStart >= lastChildEnd && !source.slice(lastChildEnd, closingStart).includes('\n')) {
+            edits.push({ start: lastChildEnd, end: closingStart })
+          }
         }
       }
     }
@@ -134,7 +146,7 @@ function normalizeFile(file) {
   const newline = source.includes('\r\n') ? '\r\n' : '\n'
   let output = source
   for (const edit of edits.sort((a, b) => b.start - a.start)) {
-    output = output.slice(0, edit.start) + newline + output.slice(edit.end)
+    output = output.slice(0, edit.start) + (edit.replacement ?? newline) + output.slice(edit.end)
   }
   writeFileSync(file, output)
   return edits.length

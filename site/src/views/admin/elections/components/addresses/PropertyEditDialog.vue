@@ -70,40 +70,32 @@
         variant="tonal"
         class="mb-4"
       >
-
         Another property already uses this address.
-
-</v-alert>
+      </v-alert>
       <v-alert
         v-else-if="!validEditContacts"
         type="error"
         variant="tonal"
         class="mb-4"
       >
-
         Enter up to 20 valid email addresses and phone numbers. Separate each value with a comma.
-
-</v-alert>
+      </v-alert>
       <div class="d-flex justify-end ga-2">
         <v-btn
           variant="text"
           :disabled="propertyEditSaving"
           @click="propertyEditOpen = false"
         >
-
           Cancel
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="primary"
           :loading="propertyEditSaving"
           :disabled="!canSavePropertyEdit"
           @click="$emit('save')"
         >
-
           Save changes
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

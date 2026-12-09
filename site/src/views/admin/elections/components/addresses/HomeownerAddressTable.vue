@@ -19,10 +19,8 @@
           prepend-icon="mdi-printer-outline"
           @click="$emit('print')"
         >
-
           Print voter cards
-
-</v-btn>
+        </v-btn>
         <v-btn
           v-if="!readOnly && !properties.length"
           color="primary"
@@ -30,28 +28,22 @@
           prepend-icon="mdi-file-upload-outline"
           @click="$emit('import')"
         >
-
           Import list
-
-</v-btn>
+        </v-btn>
       </div>
     </div>
     <div
       v-if="!properties.length"
       class="muted py-4"
     >
-
       No property addresses have been added.
-
-</div>
+    </div>
     <div
       v-else-if="!sortedFilteredProperties.length"
       class="muted py-4"
     >
-
       No addresses match these filters.
-
-</div>
+    </div>
     <v-table
       v-else
       class="homeowner-table"
@@ -147,10 +139,8 @@
             v-if="!readOnly"
             class="text-end"
           >
-
             Actions
-
-</th>
+          </th>
         </tr>
         <tr class="header-filters">
           <th>
@@ -306,10 +296,8 @@
               :disabled="saving"
               @click="$emit('edit', property)"
             >
-
               Edit
-
-</v-btn>
+            </v-btn>
           </td>
         </tr>
       </tbody>

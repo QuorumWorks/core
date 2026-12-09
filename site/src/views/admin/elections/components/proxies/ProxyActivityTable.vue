@@ -33,10 +33,8 @@
             colspan="6"
             class="empty-cell"
           >
-
             No proxy activity has been recorded.
-
-</td>
+          </td>
         </tr>
       </tbody>
     </table>

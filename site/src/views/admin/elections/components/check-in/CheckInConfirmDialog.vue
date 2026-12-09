@@ -32,10 +32,8 @@
         variant="tonal"
         class="mb-4"
       >
-
         This address has already been checked in and cannot count twice.
-
-</v-alert>
+      </v-alert>
       <v-alert
         v-if="error"
         type="error"
@@ -50,20 +48,16 @@
           :disabled="loading"
           @click="emit('cancel')"
         >
-
           Cancel
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="primary"
           :disabled="!property || property.checkedIn"
           :loading="loading"
           @click="emit('confirm')"
         >
-
           Confirm check-in
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

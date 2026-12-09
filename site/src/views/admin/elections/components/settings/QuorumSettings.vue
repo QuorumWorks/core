@@ -10,8 +10,7 @@
         <p class="muted">
           Set the percentage of eligible addresses that must be represented. Votes and check-ins
           count; quorum-only proxy assignments count when enabled.
-
-</p>
+        </p>
       </div>
       <v-btn
         icon="mdi-refresh"
@@ -55,10 +54,8 @@
         :loading="saving"
         @click="save"
       >
-
         Save quorum
-
-</v-btn>
+      </v-btn>
     </div>
     <div
       v-if="quorum"
@@ -67,8 +64,7 @@
       <div class="d-flex align-center justify-space-between ga-3">
         <strong>
           {{ quorum.representedCount }} of {{ quorum.eligibleCount }} addresses represented
-
-</strong>
+        </strong>
         <v-chip
           :color="quorum.reached ? 'success' : 'default'"
           variant="tonal"
@@ -85,17 +81,14 @@
       />
       <div class="muted mt-2">
         {{ quorum.representedPercentage }}% represented · {{ quorum.percentage }}% required
-
-</div>
+      </div>
     </div>
     <p
       v-if="locked"
       class="muted mt-3 mb-0"
     >
-
       Quorum settings are read-only after the election closes.
-
-</p>
+    </p>
   </v-card>
 </template>
 

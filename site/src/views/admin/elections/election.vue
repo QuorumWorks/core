@@ -7,10 +7,8 @@
       color="primary"
       class="mb-6"
     >
-
       All elections
-
-</v-btn>
+    </v-btn>
     <ElectionHeader
       :election-id="electionId"
       :is-admin="isAdmin"
@@ -38,44 +36,34 @@
         value="ballots"
         prepend-icon="mdi-ballot-outline"
       >
-
         Ballots
-
-</v-tab>
+      </v-tab>
       <v-tab
         value="addresses"
         prepend-icon="mdi-home-city-outline"
       >
-
         Addresses
-
-</v-tab>
+      </v-tab>
       <v-tab
         v-if="proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false"
         value="proxies"
         prepend-icon="mdi-account-switch-outline"
       >
-
         Proxies
-
-</v-tab>
+      </v-tab>
       <v-tab
         v-if="checkInEnabled !== false"
         value="check-in"
         prepend-icon="mdi-account-check-outline"
       >
-
         Check-in
-
-</v-tab>
+      </v-tab>
       <v-tab
         value="settings"
         prepend-icon="mdi-cog-outline"
       >
-
         Settings
-
-</v-tab>
+      </v-tab>
       <slot
         name="admin-tabs"
         :election-id="electionId"
@@ -183,11 +171,9 @@
         variant="tonal"
         class="mt-4"
       >
-
         Online proxy submissions are disabled for this election. Contact your organization
         administrator if you need to update your proxy.
-
-</v-alert>
+      </v-alert>
       <VoterBallots
         :election-id="electionId"
         :property-code="propertyCode"

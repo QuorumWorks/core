@@ -11,28 +11,23 @@
       <p class="muted mt-3 mb-6">
         The owner at <strong>{{ address }}</strong> will need to choose a new proxy if they still
         want to delegate their vote.
-
-</p>
+      </p>
       <div class="d-flex justify-end ga-2">
         <v-btn
           variant="text"
           :disabled="loading"
           @click="emit('close')"
         >
-
           Keep assignment
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="error"
           prepend-icon="mdi-delete-outline"
           :loading="loading"
           @click="emit('confirm')"
         >
-
           Delete proxy
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

@@ -14,10 +14,8 @@
             scope="col"
             class="no-print"
           >
-
             Actions
-
-</th>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -41,10 +39,8 @@
               variant="tonal"
               class="ms-2"
             >
-
               Inactive
-
-</v-chip>
+            </v-chip>
           </td>
           <td class="address-cell">
             {{
@@ -66,10 +62,8 @@
               :disabled="saving"
               @click="emit('edit', assignment)"
             >
-
               Change
-
-</v-btn>
+            </v-btn>
             <v-btn
               variant="text"
               color="error"
@@ -77,10 +71,8 @@
               :disabled="saving"
               @click="emit('delete', assignment)"
             >
-
               Delete
-
-</v-btn>
+            </v-btn>
           </td>
         </tr>
         <tr v-if="!assignments.length">
@@ -88,10 +80,8 @@
             :colspan="canEdit ? 4 : 3"
             class="empty-cell"
           >
-
             No proxy assignments.
-
-</td>
+          </td>
         </tr>
       </tbody>
     </table>

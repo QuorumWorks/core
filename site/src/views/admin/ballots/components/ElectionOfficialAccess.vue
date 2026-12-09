@@ -9,8 +9,7 @@
       Give this code to the neutral third party or eligible volunteer assigned to count the ballot.
       They can view the anonymous raw choices after closure; this page will not show them totals.
       Replacing the code immediately disables the previous one.
-
-</p>
+    </p>
     <v-alert
       v-if="error"
       type="error"
@@ -30,10 +29,8 @@
         prepend-icon="mdi-content-copy"
         @click="copyCode"
       >
-
         Copy code
-
-</v-btn>
+      </v-btn>
     </div>
     <div class="d-flex justify-end mt-3">
       <v-btn

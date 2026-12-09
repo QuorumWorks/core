@@ -11,28 +11,23 @@
       <p class="muted mt-3 mb-6">
         {{ proxyDescription }} will no longer be able to vote on your behalf. You can assign a new
         proxy before the election opens.
-
-</p>
+      </p>
       <div class="d-flex justify-end ga-2">
         <v-btn
           variant="text"
           :disabled="loading"
           @click="emit('close')"
         >
-
           Keep proxy
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="error"
           prepend-icon="mdi-account-off-outline"
           :loading="loading"
           @click="emit('confirm')"
         >
-
           Revoke proxy
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

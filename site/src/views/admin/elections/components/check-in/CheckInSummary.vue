@@ -9,8 +9,7 @@
         <strong class="summary-count">
           {{ summary?.checkedInCount ?? '—' }} / {{ summary?.homeownersCount ?? '—' }} homeowners
           checked in or represented
-
-</strong>
+        </strong>
       </div>
       <v-chip
         v-if="summary"
@@ -63,10 +62,8 @@
         v-if="summary && !summary.entries.length"
         class="empty-attendance"
       >
-
         No homeowners checked in yet.
-
-</div>
+      </div>
       <v-table
         v-else-if="summary?.entries.length"
         density="comfortable"
@@ -95,20 +92,16 @@
                 color="success"
                 variant="tonal"
               >
-
                 Checked in
-
-</v-chip>
+              </v-chip>
               <v-chip
                 v-if="entry.source === 'proxy' || entry.source === 'both'"
                 size="small"
                 color="info"
                 variant="tonal"
               >
-
                 Proxy submitted
-
-</v-chip>
+              </v-chip>
             </td>
             <td>
               <div v-if="entry.helperName">By {{ entry.helperName }}</div>

@@ -12,10 +12,8 @@
           prepend-icon="mdi-plus"
           @click="ballotOpen = true"
         >
-
           Add ballot
-
-</v-btn>
+        </v-btn>
       </div>
       <v-alert
         v-if="electionClosed"
@@ -23,10 +21,8 @@
         variant="tonal"
         class="mb-4"
       >
-
         This election is closed. Ballot setup is read-only.
-
-</v-alert>
+      </v-alert>
       <v-alert
         v-if="error"
         type="error"
@@ -47,8 +43,7 @@
         <p>
           Add questions and answer options while the ballot is in draft. Once opened, its content is
           locked.
-
-</p>
+        </p>
         <div class="step-line">
           <span>1</span>
           <div>
@@ -75,8 +70,7 @@
         <v-icon>mdi-shield-check-outline</v-icon>
         <span>
           Results are shared after the ballot closes, with property addresses kept private.
-
-</span>
+        </span>
       </div>
     </aside>
     <AddBallotDialog

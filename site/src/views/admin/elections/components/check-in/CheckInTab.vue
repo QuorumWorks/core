@@ -19,11 +19,9 @@
       variant="tonal"
       class="mb-5"
     >
-
       Check-in is disabled for this election. Re-enable it in Settings to accept check-ins and
       generate helper codes. Existing attendance records are preserved below.
-
-</v-alert>
+    </v-alert>
     <AdminCheckInEntry
       v-if="checkInEnabled === true"
       :election-id="electionId"
@@ -42,8 +40,7 @@
       <p class="muted">
         Generate a separate code for check-in. Helpers can look up addresses and confirm the
         homeowner, but cannot access ballots or voter choices.
-
-</p>
+      </p>
       <div class="d-flex flex-wrap ga-2">
         <v-btn
           color="primary"
@@ -54,20 +51,16 @@
           :loading="generating"
           @click="generateCode"
         >
-
           Generate helper code
-
-</v-btn>
+        </v-btn>
         <v-btn
           variant="outlined"
           prepend-icon="mdi-link-variant"
           :disabled="checkInEnabled !== true"
           @click="copyLink"
         >
-
           Copy check-in link
-
-</v-btn>
+        </v-btn>
       </div>
       <v-alert
         v-if="newCode"
@@ -78,8 +71,7 @@
         <div>
           Give this code and the check-in link to your helper. Generating a new code disables the
           previous one.
-
-</div>
+        </div>
         <strong class="helper-code">{{ newCode }}</strong>
         <v-btn
           size="small"
@@ -87,10 +79,8 @@
           prepend-icon="mdi-content-copy"
           @click="copyCode"
         >
-
           Copy code
-
-</v-btn>
+        </v-btn>
       </v-alert>
       <v-alert
         v-if="error"

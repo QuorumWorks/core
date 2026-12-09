@@ -8,10 +8,8 @@
       color="primary"
       class="mb-6"
     >
-
       Back to election
-
-</v-btn>
+    </v-btn>
     <v-alert
       v-if="error"
       type="error"
@@ -77,10 +75,8 @@
             :disabled="!canAddQuestion"
             @click="addQuestion"
           >
-
             Add question
-
-</v-btn>
+          </v-btn>
           <v-spacer />
           <v-btn
             color="primary"
@@ -89,10 +85,8 @@
             :loading="saving"
             @click="saveQuestions"
           >
-
             Save questions
-
-</v-btn>
+          </v-btn>
         </div>
         <div class="question-card mt-5">
           <div class="eyebrow mb-3">CLOSE SCHEDULE</div>
@@ -118,10 +112,8 @@
               :loading="saving"
               @click="saveSchedule"
             >
-
               Save schedule
-
-</v-btn>
+            </v-btn>
           </div>
         </div>
         <div class="d-flex justify-end mt-5">
@@ -132,10 +124,8 @@
             :loading="saving"
             @click="openBallot"
           >
-
             Open ballot
-
-</v-btn>
+          </v-btn>
         </div>
       </template>
 
@@ -177,10 +167,8 @@
               :disabled="!voterSummaryReady"
               @click="printReport"
             >
-
               Print / Save PDF
-
-</v-btn>
+            </v-btn>
           </div>
           <ElectionOfficialAccess :ballot-id="ballot.id" />
           <ClosedBallotVoterSummary

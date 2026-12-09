@@ -11,27 +11,22 @@
       <p class="muted mt-3">
         You can close an election while it is pending, open, or completed, but every ballot must
         already be closed. Closing the election prevents voter access.
-
-</p>
+      </p>
       <div class="d-flex justify-end ga-2 mt-5">
         <v-btn
           variant="text"
           :disabled="loading"
           @click="emit('cancel')"
         >
-
           Keep election open
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="error"
           :loading="loading"
           @click="emit('confirm')"
         >
-
           Close election
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

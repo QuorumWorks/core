@@ -29,8 +29,7 @@
           <h2>Manage voter access and election status</h2>
           <p class="muted">
             Share access, set quorum, and control when homeowners can participate.
-
-</p>
+          </p>
         </div>
         <v-chip
           :color="
@@ -77,20 +76,16 @@
                 prepend-icon="mdi-content-copy"
                 @click="copyCode"
               >
-
                 Copy code
-
-</v-btn>
+              </v-btn>
               <v-btn
                 size="small"
                 variant="outlined"
                 prepend-icon="mdi-link-variant"
                 @click="copyLink"
               >
-
                 Copy voter link
-
-</v-btn>
+              </v-btn>
             </div>
           </div>
         </v-card>
@@ -125,8 +120,7 @@
             <p class="muted mb-0 mt-3">
               Allow admins and invited helpers to record homeowner attendance. Existing check-ins
               remain on file and continue to count toward quorum if you turn this off.
-
-</p>
+            </p>
           </div>
           <v-switch
             :model-value="election.check_in_enabled === 1"
@@ -158,8 +152,7 @@
             <p class="muted mb-0 mt-1">
               Allow homeowners to assign voting proxies to another property or the HOA president.
               Turning this off suspends voting proxy assignments; they are restored if re-enabled.
-
-</p>
+            </p>
           </div>
           <v-switch
             :model-value="election.proxies_enabled === 1"
@@ -177,8 +170,7 @@
             <p class="muted mb-0 mt-1">
               Allow an address to count toward quorum without granting voting rights. Turning this
               off suspends existing quorum-only assignments; they are restored if re-enabled.
-
-</p>
+            </p>
           </div>
           <v-switch
             :model-value="election.quorum_only_proxies_enabled === 1"
@@ -196,8 +188,7 @@
             <p class="muted mb-0 mt-1">
               Allow homeowners to submit or change their own proxy online. Admin-managed proxy
               assignments remain available when this is off.
-
-</p>
+            </p>
           </div>
           <v-switch
             :model-value="election.self_service_proxies_enabled !== 0"
@@ -260,10 +251,8 @@
             variant="tonal"
             prepend-icon="mdi-check"
           >
-
             Closed
-
-</v-chip>
+          </v-chip>
           <v-btn
             v-else-if="election.status === 'draft'"
             color="primary"
@@ -271,10 +260,8 @@
             :disabled="saving"
             @click="openDialogOpen = true"
           >
-
             Open election
-
-</v-btn>
+          </v-btn>
         </div>
         <v-divider class="my-5" />
         <div class="lifecycle-footer">
@@ -288,8 +275,7 @@
             </strong>
             <div class="muted">
               Close the election to end voter access. Every ballot must be closed first.
-
-</div>
+            </div>
           </div>
           <v-btn
             v-if="election.status !== 'closed'"
@@ -299,10 +285,8 @@
             :disabled="saving || unfinishedBallotCount > 0"
             @click="closeDialogOpen = true"
           >
-
             Close election
-
-</v-btn>
+          </v-btn>
         </div>
       </v-card>
 
@@ -324,8 +308,7 @@
           <p class="muted mb-0">
             Remove all {{ propertyCount }} addresses and their proxy assignments. This is available
             only before a ballot is published.
-
-</p>
+          </p>
           <v-btn
             color="error"
             variant="text"
@@ -333,10 +316,8 @@
             :disabled="saving"
             @click="removeDialogOpen = true"
           >
-
             Remove all addresses
-
-</v-btn>
+          </v-btn>
         </div>
       </v-card>
     </template>

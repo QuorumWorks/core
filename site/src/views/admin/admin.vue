@@ -17,8 +17,7 @@
           <p class="muted">
             Signed in as {{ user.email }}. Create elections and continue managing your community’s
             ballots.
-
-</p>
+          </p>
         </div>
         <slot
           name="dashboard-actions"
@@ -30,10 +29,8 @@
             prepend-icon="mdi-logout"
             @click="signOut"
           >
-
             Sign out
-
-</v-btn>
+          </v-btn>
         </slot>
       </header>
 
@@ -64,10 +61,8 @@
             size="34"
             color="primary"
           >
-
             mdi-ballot-outline
-
-</v-icon>
+          </v-icon>
           <strong>No elections yet</strong>
           <span>Create your first election to get started.</span>
           <v-btn
@@ -77,10 +72,8 @@
             prepend-icon="mdi-plus"
             @click="createDialogOpen = true"
           >
-
             Create an election
-
-</v-btn>
+          </v-btn>
         </div>
         <div
           v-else
@@ -115,10 +108,8 @@
       type="warning"
       variant="tonal"
     >
-
       This account has election representative access, not administrator access.
-
-</v-alert>
+    </v-alert>
   </v-container>
 </template>
 

@@ -46,10 +46,8 @@
       v-else-if="!loading && !voters.length"
       class="empty-voters"
     >
-
       No addresses recorded a vote.
-
-</div>
+    </div>
     <v-list
       v-else-if="!loading"
       class="closed-voter-list"

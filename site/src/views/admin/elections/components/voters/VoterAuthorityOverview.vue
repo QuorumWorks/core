@@ -11,10 +11,8 @@
           v-else
           class="muted"
         >
-
           Enter your homeowner code or choose an address on a ballot.
-
-</span>
+        </span>
       </div>
       <v-progress-linear
         v-if="loading"
@@ -41,8 +39,7 @@
         </div>
         <p class="entrusted-description">
           These property owners entrusted you to vote on their behalf.
-
-</p>
+        </p>
         <v-list
           class="entrusted-list mt-2"
           aria-label="Addresses that assigned you as a proxy to vote"

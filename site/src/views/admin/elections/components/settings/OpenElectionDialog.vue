@@ -11,27 +11,22 @@
       <p class="muted mt-3">
         Homeowners will be able to access this election. Ballots stay in draft until you open each
         one from the Ballots tab. Proxy assignments are managed by election administrators.
-
-</p>
+      </p>
       <div class="d-flex justify-end ga-2 mt-5">
         <v-btn
           variant="text"
           :disabled="loading"
           @click="emit('cancel')"
         >
-
           Keep in draft
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="primary"
           :loading="loading"
           @click="emit('confirm')"
         >
-
           Open election
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

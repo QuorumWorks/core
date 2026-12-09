@@ -14,8 +14,7 @@
           </h2>
           <p class="muted mt-2">
             Choose an owner, then grant voting authority or quorum-only representation.
-
-</p>
+          </p>
         </div>
         <v-spacer />
         <v-btn
@@ -125,10 +124,8 @@
           :disabled="saving"
           @click="emit('close')"
         >
-
           Cancel
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="primary"
           :prepend-icon="editing ? 'mdi-content-save-outline' : 'mdi-account-switch-outline'"

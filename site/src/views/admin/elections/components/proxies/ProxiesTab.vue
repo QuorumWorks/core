@@ -48,10 +48,8 @@
           prepend-icon="mdi-home-search-outline"
           @click="$emit('edit-addresses')"
         >
-
           Go to addresses
-
-</v-btn>
+        </v-btn>
         <div
           v-else
           class="proxy-locked-state"
@@ -127,10 +125,8 @@
                       :disabled="saving || election.status !== 'draft'"
                       @click="presidentOverrideDialog = true"
                     >
-
                       Unlock
-
-</v-btn>
+                    </v-btn>
                   </div>
                   <template v-else>
                     <PropertyAddressAutocomplete
@@ -174,10 +170,8 @@
                         :disabled="saving"
                         @click="cancelPresidentOverride"
                       >
-
                         Cancel
-
-</v-btn>
+                      </v-btn>
                     </div>
                   </template>
                   <p
@@ -210,20 +204,16 @@
                 prepend-icon="mdi-printer-outline"
                 @click="printAssignments"
               >
-
                 Print
-
-</v-btn>
+              </v-btn>
               <v-btn
                 variant="outlined"
                 color="primary"
                 prepend-icon="mdi-download-outline"
                 @click="exportAssignments"
               >
-
                 Export CSV
-
-</v-btn>
+              </v-btn>
             </div>
           </div>
           <ProxyAssignmentsTable
@@ -282,26 +272,21 @@
         <p class="muted mt-3 mb-5">
           Changing this address will change where votes delegated to the HOA president are directed.
           You’ll choose and save the replacement address next.
-
-</p>
+        </p>
         <div class="d-flex justify-end ga-2">
           <v-btn
             variant="text"
             @click="presidentOverrideDialog = false"
           >
-
             Keep current address
-
-</v-btn>
+          </v-btn>
           <v-btn
             color="primary"
             prepend-icon="mdi-lock-open-variant"
             @click="enablePresidentOverride"
           >
-
             Continue
-
-</v-btn>
+          </v-btn>
         </div>
       </v-card>
     </v-dialog>

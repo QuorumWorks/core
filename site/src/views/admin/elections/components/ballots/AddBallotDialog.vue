@@ -38,20 +38,16 @@
           variant="text"
           @click="ballotOpen = false"
         >
-
           Cancel
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="primary"
           :loading="savingBallot"
           :disabled="!validBallotName"
           @click="$emit('create')"
         >
-
           Add ballot
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

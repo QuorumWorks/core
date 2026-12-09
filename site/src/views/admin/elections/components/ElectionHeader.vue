@@ -30,20 +30,16 @@
           prepend-icon="mdi-content-copy"
           @click="copyCode"
         >
-
           Copy code
-
-</v-btn>
+        </v-btn>
         <v-btn
           size="small"
           variant="text"
           prepend-icon="mdi-link-variant"
           @click="copyLink"
         >
-
           Copy link
-
-</v-btn>
+        </v-btn>
       </div>
     </div>
   </div>
@@ -90,10 +86,8 @@
         color="primary"
         prepend-icon="mdi-open-in-new"
       >
-
         Join online
-
-</v-btn>
+      </v-btn>
     </div>
   </v-alert>
 </template>

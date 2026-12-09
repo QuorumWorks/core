@@ -15,10 +15,8 @@
         :disabled="disabled"
         @click="addOption"
       >
-
         Add option
-
-</v-btn>
+      </v-btn>
     </div>
 
     <div class="option-rows">

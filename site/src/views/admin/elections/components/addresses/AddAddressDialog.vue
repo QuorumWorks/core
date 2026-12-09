@@ -67,10 +67,8 @@
         variant="tonal"
         class="mb-4"
       >
-
         Enter a valid email address and phone number, or leave either field blank.
-
-</v-alert>
+      </v-alert>
       <div class="d-flex align-center ga-2">
         <v-btn
           color="primary"
@@ -87,20 +85,16 @@
           :disabled="savingProperty"
           @click="addressOpen = false"
         >
-
           Cancel
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="primary"
           :loading="savingProperty"
           :disabled="!validAddress || !validContacts"
           @click="$emit('add-address')"
         >
-
           Add homeowner
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

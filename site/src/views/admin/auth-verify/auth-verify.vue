@@ -26,10 +26,8 @@
           to="/admin/sign-in"
           color="primary"
         >
-
           Return to sign in
-
-</v-btn>
+        </v-btn>
       </template>
     </v-card>
   </v-container>

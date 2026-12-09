@@ -9,10 +9,8 @@
         v-if="!maxVotes"
         class="no-votes"
       >
-
         No votes recorded
-
-</span>
+      </span>
     </div>
     <div
       v-for="option in options"

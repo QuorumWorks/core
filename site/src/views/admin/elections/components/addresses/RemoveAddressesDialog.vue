@@ -9,27 +9,22 @@
       <p class="muted mt-3">
         This removes {{ propertyCount }} addresses and all proxy assignments for this election. This
         cannot be undone.
-
-</p>
+      </p>
       <div class="d-flex justify-end ga-2 mt-5">
         <v-btn
           variant="text"
           :disabled="savingProperty"
           @click="removeAddressesOpen = false"
         >
-
           Cancel
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="error"
           :loading="savingProperty"
           @click="$emit('confirm')"
         >
-
           Remove all addresses
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>

@@ -7,8 +7,7 @@
     <h3 class="mt-1">Find a property</h3>
     <p class="muted">
       Search by address, confirm the homeowner’s details, and record one check-in.
-
-</p>
+    </p>
     <v-autocomplete
       v-model="selectedProperty"
       v-model:search="query"
@@ -40,10 +39,8 @@
               size="small"
               variant="tonal"
             >
-
               Checked in
-
-</v-chip>
+            </v-chip>
           </template>
         </v-list-item>
       </template>

@@ -12,10 +12,8 @@
           variant="tonal"
           size="small"
         >
-
           Your property
-
-</v-chip>
+        </v-chip>
       </div>
       <v-alert
         v-if="!propertyAddress && propertyCode && !isAdmin"
@@ -24,10 +22,8 @@
         density="compact"
         class="mt-3"
       >
-
         The homeowner code could not be validated.
-
-</v-alert>
+      </v-alert>
       <v-select
         v-else-if="!propertyId"
         :model-value="propertyId"
@@ -63,8 +59,7 @@
       <p class="identity-help">
         Check each address you are acting as. Your choices will be submitted for every checked
         address.
-
-</p>
+      </p>
       <v-progress-linear
         v-if="loading"
         indeterminate
@@ -92,12 +87,10 @@
         {{ remainingProxyCount === 1 ? 'vote' : 'votes' }}.
         <span v-if="proxyCountedAddresses.length">
           Proxy votes counted for: {{ proxyCountedAddresses.join(', ') }}.
-
-</span>
+        </span>
         <span v-if="ownerVotedAddresses.length">
           Owner votes recorded for: {{ ownerVotedAddresses.join(', ') }}.
-
-</span>
+        </span>
       </v-alert>
       <div
         v-if="propertyId && proxyIdentities.length"
@@ -122,20 +115,16 @@
                   variant="tonal"
                   size="x-small"
                 >
-
                   Your property
-
-</v-chip>
+                </v-chip>
                 <v-chip
                   v-if="identity.hasVoted"
                   size="x-small"
                   color="success"
                   variant="tonal"
                 >
-
                   Vote recorded
-
-</v-chip>
+                </v-chip>
               </span>
             </span>
           </template>
@@ -145,18 +134,14 @@
         v-else-if="propertyId && loading"
         class="identity-empty"
       >
-
         Checking delegated votes…
-
-</div>
+      </div>
       <div
         v-else-if="!propertyId"
         class="identity-empty"
       >
-
         Select your property to see proxy votes assigned to it.
-
-</div>
+      </div>
     </v-card>
   </aside>
 </template>

@@ -10,8 +10,7 @@
         <p class="hero-intro">
           Simple, transparent elections for homeowners associations. Set up your ballots, share an
           election link, and let your community decide.
-
-</p>
+        </p>
         <div class="hero-actions">
           <v-btn
             v-if="isAdmin"
@@ -20,10 +19,8 @@
             prepend-icon="mdi-plus"
             @click="dialog = true"
           >
-
             Create an election
-
-</v-btn>
+          </v-btn>
           <v-btn
             v-else
             to="/admin/sign-in"
@@ -31,20 +28,16 @@
             size="large"
             prepend-icon="mdi-login"
           >
-
             Admin sign in
-
-</v-btn>
+          </v-btn>
           <v-btn
             variant="text"
             size="large"
             append-icon="mdi-arrow-right"
             href="#elections"
           >
-
             View elections
-
-</v-btn>
+          </v-btn>
         </div>
       </div>
       <div
@@ -60,10 +53,8 @@
               size="16"
               class="ml-auto"
             >
-
               mdi-check-circle
-
-</v-icon>
+            </v-icon>
           </div>
           <div class="art-question">Choose your next<br />community leader</div>
           <div class="art-option">
@@ -113,10 +104,8 @@
           :disabled="!validEntryCode"
           @click="joinElection"
         >
-
           Join election
-
-</v-btn>
+        </v-btn>
       </div>
     </section>
 
@@ -133,10 +122,8 @@
           prepend-icon="mdi-plus"
           @click="dialog = true"
         >
-
           New election
-
-</v-btn>
+        </v-btn>
       </div>
       <v-alert
         v-if="error"
@@ -163,10 +150,8 @@
           size="34"
           color="primary"
         >
-
           mdi-ballot-outline
-
-</v-icon>
+        </v-icon>
         <strong>{{ isAdmin ? 'No elections yet' : 'No saved elections yet' }}</strong>
         <span>
           {{
@@ -234,20 +219,16 @@
             variant="text"
             @click="dialog = false"
           >
-
             Cancel
-
-</v-btn>
+          </v-btn>
           <v-btn
             color="primary"
             :loading="creating"
             :disabled="!validElectionName"
             @click="createElection"
           >
-
             Create election
-
-</v-btn>
+          </v-btn>
         </div>
       </v-card>
     </v-dialog>

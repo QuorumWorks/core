@@ -7,18 +7,15 @@
       color="primary"
       class="mb-5"
     >
-
       Election home
-
-</v-btn>
+    </v-btn>
     <template v-if="checkInEnabled === true">
       <div class="eyebrow">HOMEOWNER CHECK-IN</div>
       <h1>Check in a homeowner</h1>
       <p class="muted mb-6">
         Search the property address, confirm the homeowner’s details, then record one check-in for
         that address.
-
-</p>
+      </p>
 
       <v-card
         variant="outlined"
@@ -49,10 +46,8 @@
             :loading="checkingCode"
             @click="verifyCode"
           >
-
             Start check-in
-
-</v-btn>
+          </v-btn>
         </template>
         <template v-else>
           <div class="check-in-overview mb-5">
@@ -60,8 +55,7 @@
               <div class="eyebrow">ELECTION CHECK-IN</div>
               <strong class="check-in-count">
                 {{ checkedInCount }} / {{ homeownersCount }} homeowners checked in or represented
-
-</strong>
+              </strong>
             </div>
             <v-chip
               color="success"
@@ -125,10 +119,8 @@
                     size="small"
                     variant="tonal"
                   >
-
                     Checked in
-
-</v-chip>
+                  </v-chip>
                 </template>
               </v-list-item>
             </template>
@@ -165,10 +157,8 @@
               v-if="!entries.length && !loadingStatus"
               class="empty-check-ins"
             >
-
               No homeowners checked in yet.
-
-</div>
+            </div>
             <v-table
               v-else-if="entries.length"
               density="comfortable"
@@ -197,20 +187,16 @@
                       color="success"
                       variant="tonal"
                     >
-
                       Checked in
-
-</v-chip>
+                    </v-chip>
                     <v-chip
                       v-if="entry.source === 'proxy' || entry.source === 'both'"
                       size="small"
                       color="info"
                       variant="tonal"
                     >
-
                       Proxy submitted
-
-</v-chip>
+                    </v-chip>
                   </td>
                   <td>
                     <div v-if="entry.helperName">By {{ entry.helperName }}</div>
@@ -257,8 +243,7 @@
           <h2 class="mt-1">{{ selectedProperty?.address }}</h2>
           <p class="muted mt-2">
             Check the homeowner’s details with them before counting this address.
-
-</p>
+          </p>
           <v-list
             density="compact"
             class="mb-4"
@@ -282,10 +267,8 @@
             variant="tonal"
             class="mb-4"
           >
-
             This address has already been checked in and cannot count twice.
-
-</v-alert>
+          </v-alert>
           <v-alert
             v-if="confirmError"
             type="error"
@@ -300,20 +283,16 @@
               :disabled="submitting"
               @click="confirmOpen = false"
             >
-
               Cancel
-
-</v-btn>
+            </v-btn>
             <v-btn
               color="primary"
               :disabled="!selectedProperty || selectedProperty.checkedIn || !helperName.trim()"
               :loading="submitting"
               @click="confirmCheckIn"
             >
-
               Confirm check-in
-
-</v-btn>
+            </v-btn>
           </div>
         </v-card>
       </v-dialog>

@@ -34,10 +34,8 @@
           v-else
           class="muted"
         >
-
           Select your property address above to view or submit its proxy.
-
-</div>
+        </div>
         <v-progress-linear
           v-if="assignmentLoading"
           indeterminate
@@ -52,27 +50,22 @@
             <span class="eyebrow">YOUR CURRENT ARRANGEMENT</span>
             <strong v-if="currentAssignment.proxy_scope === 'quorum_only'">
               Counted toward quorum only
-
-</strong>
+            </strong>
             <strong v-else>{{ proxyDescription }} may submit votes for your property</strong>
             <span
               v-if="currentAssignment.proxy_scope === 'quorum_only'"
               class="muted"
             >
-
               No voting rights were assigned.
-
-</span>
+            </span>
           </div>
         </v-card>
         <div
           v-else-if="selectedProperty && !assignmentLoading"
           class="no-proxy-assignment"
         >
-
           No proxy is currently assigned to this address.
-
-</div>
+        </div>
         <v-card
           v-if="assignmentWindowOpen && selectedProperty && !currentAssignment"
           variant="outlined"
@@ -84,21 +77,17 @@
             v-if="election.proxies_enabled === 1"
             class="muted mt-2"
           >
-
             A proxy is someone you authorize to submit your property's votes for you. Choose a
             trusted homeowner or the HOA president. You can also count toward quorum—the minimum
             participation needed—without giving anyone voting rights.
-
-</p>
+          </p>
           <p
             v-else
             class="muted mt-2"
           >
-
             You can count your property toward quorum, the minimum participation needed for the
             election, without giving anyone voting rights.
-
-</p>
+          </p>
           <v-radio-group
             v-model="proxyIntent"
             :disabled="submitting"
@@ -123,10 +112,8 @@
             v-if="!verified"
             class="proxy-note"
           >
-
             Verify the contact information on file above before assigning a proxy.
-
-</p>
+          </p>
           <template v-if="proxyIntent === 'voting'">
             <v-radio-group
               v-model="usePresident"
@@ -184,44 +171,35 @@
             size="18"
             color="success"
           >
-
             mdi-check-circle
-</v-icon>{{ success }}
+          </v-icon>{{ success }}
         </p>
         <p
           v-else-if="election.status === 'draft'"
           class="proxy-note"
         >
-
           Proxy choices will be available after the election opens and before the first ballot
           opens.
-
-</p>
+        </p>
         <p
           v-else-if="election.status === 'active' && !assignmentWindowOpen"
           class="proxy-note proxy-note-compact"
         >
-
           Proxy choices are locked because a ballot has opened.
-
-</p>
+        </p>
         <p
           v-else-if="election.status === 'closed'"
           class="proxy-note"
         >
-
           This election is closed, so proxy choices can no longer be submitted.
-
-</p>
+        </p>
       </div>
       <div
         v-else-if="!properties.length"
         class="muted"
       >
-
         No property addresses are available for this election.
-
-</div>
+      </div>
     </template>
   </div>
 </template>

@@ -6,8 +6,7 @@
       <p class="muted mb-6">
         We’ll email a one-time sign-in link and code to an authorized election admin or
         representative.
-
-</p>
+      </p>
       <v-text-field
         v-model="email"
         label="Email address"
@@ -30,22 +29,19 @@
         variant="tonal"
         class="mb-4"
       >
-
         If this address is authorized, a sign-in link and code are on their way.
-
-</v-alert>
+      </v-alert>
       <v-btn
         color="primary"
         block
         size="large"
         :loading="loading"
         :disabled="!validEmail"
+        class="my-1"
         @click="submit"
       >
-
         Email me a sign-in link and code
-
-</v-btn>
+      </v-btn>
       <template v-if="sent || code">
         <v-divider class="my-6" />
         <h2 class="text-h6 mb-2">Or enter your email code</h2>
@@ -68,10 +64,8 @@
           :disabled="!validEmail || !validCode"
           @click="verifyCode"
         >
-
           Sign in with code
-
-</v-btn>
+        </v-btn>
       </template>
     </v-card>
   </v-container>

@@ -14,8 +14,7 @@
     </div>
     <p class="muted mt-3">
       Set when and where the event takes place, and add an optional online link.
-
-</p>
+    </p>
     <v-text-field
       v-model="meetingAtInput"
       label="Voting date and time"
@@ -76,10 +75,8 @@
         :disabled="locked || loading || saving || !changed"
         @click="save"
       >
-
         Save meeting details
-
-</v-btn>
+      </v-btn>
     </div>
   </v-card>
 </template>

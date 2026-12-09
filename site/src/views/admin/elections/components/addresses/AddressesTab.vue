@@ -28,10 +28,8 @@
       variant="tonal"
       class="mb-4"
     >
-
       This election is closed. Address records are read-only.
-
-</v-alert>
+    </v-alert>
     <slot
       v-if="properties.length"
       name="after-import"

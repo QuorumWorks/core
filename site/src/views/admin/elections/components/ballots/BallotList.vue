@@ -7,10 +7,8 @@
       size="34"
       color="primary"
     >
-
       mdi-ballot-outline
-
-</v-icon>
+    </v-icon>
     <strong>{{ emptyTitle }}</strong>
     <span>{{ emptyDescription }}</span>
   </div>

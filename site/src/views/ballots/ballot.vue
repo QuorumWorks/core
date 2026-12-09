@@ -8,10 +8,8 @@
       color="primary"
       class="mb-6"
     >
-
       Back to election
-
-</v-btn>
+    </v-btn>
     <v-alert
       v-if="error"
       type="error"
@@ -46,8 +44,7 @@
             <strong>This vote closes in {{ countdown }}.</strong>
             <div class="inactivity-note">
               This page returns to the election after 2 minutes without activity.
-
-</div>
+            </div>
           </v-alert>
         </v-expand-transition>
         <v-alert
@@ -67,10 +64,8 @@
           variant="tonal"
           class="mb-5"
         >
-
           Vote recorded.
-
-</v-alert>
+        </v-alert>
         <VoterAddressVerification
           v-if="propertyId && !hasVotingAuthorization"
           :election-id="ballot.election_id"
@@ -117,11 +112,9 @@
               variant="tonal"
               class="mb-5"
             >
-
               Select the properties you are voting for on the left. The same answers will be
               submitted for each checked property.
-
-</v-alert>
+            </v-alert>
             <div
               v-for="question in questions"
               :key="question.id"
@@ -162,10 +155,8 @@
                 :disabled="!canCastVote || !validVote || proxyVotersLoading"
                 @click="submitVote"
               >
-
                 Submit vote
-
-</v-btn>
+              </v-btn>
             </div>
           </div>
         </div>
@@ -177,10 +168,8 @@
           variant="tonal"
           class="mb-5"
         >
-
           This ballot is closed. Results are available to authorized representatives.
-
-</v-alert>
+        </v-alert>
         <v-alert
           v-if="resultError"
           type="info"

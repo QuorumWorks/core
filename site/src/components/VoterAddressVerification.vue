@@ -8,8 +8,7 @@
     <p class="muted mt-2">
       Enter an email address or phone number already listed for {{ propertyAddress }}. It will be
       checked against the election records.
-
-</p>
+    </p>
     <v-alert
       v-if="error"
       type="error"
@@ -24,10 +23,8 @@
       variant="tonal"
       class="mb-3"
     >
-
       Address verified. You can now submit votes for this address and its voting proxies.
-
-</v-alert>
+    </v-alert>
     <div class="verification-controls">
       <v-text-field
         v-model.trim="contact"
@@ -44,10 +41,8 @@
         :disabled="!contact || verified"
         @click="verify"
       >
-
         Verify address
-
-</v-btn>
+      </v-btn>
     </div>
   </v-card>
 </template>

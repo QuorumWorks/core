@@ -13,8 +13,7 @@
       <p class="muted mb-3">
         Select your property address. We’ll verify the email address or phone number on file before
         showing the ballots.
-
-</p>
+      </p>
       <v-alert
         v-if="error"
         type="error"
@@ -73,10 +72,8 @@
         variant="tonal"
         class="mt-3"
       >
-
         Address verified. Open ballots are now available below.
-
-</v-alert>
+      </v-alert>
     </v-card>
   </section>
 </template>

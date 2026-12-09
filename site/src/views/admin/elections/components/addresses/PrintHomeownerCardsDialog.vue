@@ -21,8 +21,7 @@
       <p class="muted mt-2">
         Each handout has a full-page voting code, the homepage URL, and a QR code. You can edit the
         handout text in the print preview before printing.
-
-</p>
+      </p>
       <v-select
         v-model="paperSize"
         :items="paperSizes"
@@ -45,16 +44,13 @@
         density="compact"
         class="mb-4"
       >
-
         The address and stamp side prints first, followed by the voter card side. Enable two-sided
         or duplex printing in the printer dialog.
-
-</v-alert>
+      </v-alert>
       <div class="muted mb-4">
         {{ printableProperties.length }} of {{ properties.length }} addresses have a homeowner code.
         {{ paperDescription }} Select the matching paper stock in your printer settings.
-
-</div>
+      </div>
       <v-alert
         v-if="error"
         type="error"
@@ -69,10 +65,8 @@
           :disabled="printing"
           @click="emit('close')"
         >
-
           Cancel
-
-</v-btn>
+        </v-btn>
         <v-btn
           color="primary"
           prepend-icon="mdi-printer-outline"
@@ -80,10 +74,8 @@
           :loading="printing"
           @click="printCards"
         >
-
           Prepare handouts
-
-</v-btn>
+        </v-btn>
       </div>
     </v-card>
   </v-dialog>
