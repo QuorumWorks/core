@@ -15,6 +15,15 @@
       {{ error }}
     </v-alert>
     <v-alert
+      v-if="ballotsWaitingToOpen"
+      type="info"
+      variant="tonal"
+      class="mb-4"
+    >
+      This election is active, but voting has not started yet. Ballots will appear here when the
+      HOA opens them. Check the election homepage for updates.
+    </v-alert>
+    <v-alert
       v-if="!verified && openBallots.length"
       type="warning"
       variant="tonal"
@@ -35,7 +44,11 @@
       :property-id="propertyId"
       :disabled="!verified"
       empty-title="No ballots are open yet"
-      empty-description="Open ballots will appear here when they are ready for voting."
+      :empty-description="
+        ballotsWaitingToOpen
+          ? 'Check the election homepage for updates.'
+          : 'Open ballots will appear here when they are ready for voting.'
+      "
     />
   </section>
 </template>
@@ -51,20 +64,31 @@
     propertyId?: string
     verified: boolean
   }>()
+  const electionStatus = ref('')
   const ballots = ref<Ballot[]>([])
   const loading = ref(false)
   const error = ref('')
   const openBallots = computed(() => ballots.value.filter((ballot) => ballot.status === 'open'))
+  const ballotsWaitingToOpen = computed(
+    () =>
+      electionStatus.value === 'active' &&
+      openBallots.value.length === 0 &&
+      ballots.value.some((ballot) => ballot.status === 'draft'),
+  )
 
   watch(() => props.electionId, load, { immediate: true })
 
   async function load() {
     loading.value = true
     error.value = ''
+    electionStatus.value = ''
+    ballots.value = []
     try {
-      ballots.value = (
-        await api<{ ballots: Ballot[] }>(`/public/elections/${props.electionId}`)
-      ).ballots
+      const result = await api<{ election: { status: string }; ballots: Ballot[] }>(
+        `/public/elections/${props.electionId}`,
+      )
+      electionStatus.value = result.election.status
+      ballots.value = result.ballots
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Could not load open ballots.'
     } finally {

@@ -43,6 +43,15 @@
         prepend-icon="mdi-home-city-outline"
       >
         Addresses
+        <v-chip
+          v-if="homeownerCount === 0"
+          class="ml-2"
+          color="warning"
+          size="x-small"
+          variant="flat"
+        >
+          Add homeowners
+        </v-chip>
       </v-tab>
       <v-tab
         v-if="proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false"
@@ -84,7 +93,10 @@
           <h2>Property addresses</h2>
         </div>
       </div>
-      <AddressesTab :election-id="electionId">
+      <AddressesTab
+        :election-id="electionId"
+        @homeowner-count="setHomeownerCount"
+      >
         <template #after-import="{ propertyCount }">
           <slot
             name="address-actions"
@@ -211,6 +223,7 @@
   import VoterAuthorityOverview from './components/voters/VoterAuthorityOverview.vue'
   import PublicVoterAccess from './components/voters/PublicVoterAccess.vue'
   import CheckInTab from './components/check-in/CheckInTab.vue'
+  import { api } from '../../../api'
   import { getRememberedPropertyId } from '../../../utils/rememberedProperties'
 
   type AdminTab = 'ballots' | 'addresses' | 'proxies' | 'check-in' | 'settings' | (string & {})
@@ -226,12 +239,28 @@
   const proxiesEnabled = ref<boolean | null>(null)
   const quorumOnlyProxiesEnabled = ref<boolean | null>(null)
   const selfServiceProxiesEnabled = ref<boolean | null>(null)
+  const homeownerCount = ref<number | null>(null)
   const rememberedPropertyId = ref(getRememberedPropertyId(electionId.value))
   const voterAddressAuthorized = ref(false)
 
   function setVoterAccess(value: { propertyId: string; authorized: boolean }) {
     rememberedPropertyId.value = value.propertyId
     voterAddressAuthorized.value = value.authorized
+  }
+
+  function setHomeownerCount(count: number) {
+    homeownerCount.value = count
+  }
+
+  async function loadHomeownerCount() {
+    homeownerCount.value = null
+    if (!isAdmin.value) return
+    try {
+      const result = await api<{ properties: unknown[] }>(`/elections/${electionId.value}/properties`)
+      homeownerCount.value = result.properties.length
+    } catch {
+      homeownerCount.value = null
+    }
   }
 
   function routeAdminTab(): AdminTab {
@@ -287,6 +316,7 @@
       adminTab.value = routeAdminTab()
     },
   )
+  watch([electionId, isAdmin], loadHomeownerCount, { immediate: true })
   watch(electionId, (id) => {
     rememberedPropertyId.value = getRememberedPropertyId(id)
     voterAddressAuthorized.value = false

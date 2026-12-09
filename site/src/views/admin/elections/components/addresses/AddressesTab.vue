@@ -104,6 +104,7 @@
   import { useHomeownerImport } from '../../useHomeownerImport'
 
   const props = defineProps<{ electionId: string }>()
+  const emit = defineEmits<{ (event: 'homeowner-count', count: number): void }>()
   const properties = ref<HomeownerProperty[]>([])
   const entryCode = ref('')
   const electionName = ref('')
@@ -261,6 +262,7 @@
         ballots: Ballot[]
       }>(`/elections/${props.electionId}/properties`)
       properties.value = result.properties
+      emit('homeowner-count', result.properties.length)
       entryCode.value = result.entryCode || ''
       electionName.value = result.election.name || 'Homeowner election'
       electionDescription.value = result.election.description || ''
