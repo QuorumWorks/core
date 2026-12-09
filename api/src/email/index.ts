@@ -237,3 +237,31 @@ export function renderVoteSubmissionConfirmation(
     text: `Your ballot submission has been recorded.\n\nElection: ${details.electionName}\nBallot: ${details.ballotName}\n\n${votesText}`,
   }
 }
+
+export function renderProxyAssignmentConfirmation(
+  email: string,
+  details: {
+    electionName: string
+    propertyAddress: string
+    proxyChoice: string
+    scope: 'voting' | 'quorum_only'
+  },
+): EmailMessage {
+  const quorumOnly = details.scope === 'quorum_only'
+  const explanation = quorumOnly
+    ? 'Your property will count toward the election quorum. This choice does not authorize anyone to cast votes for your property.'
+    : `You authorized ${details.proxyChoice} to cast votes for your property if you do not attend the meeting.`
+  return {
+    to: email,
+    subject: `Proxy accepted: ${details.electionName}`,
+    html: renderBrandedEmail({
+      preheader: `Your proxy choice for ${details.electionName} has been recorded.`,
+      category: 'Community elections',
+      badge: 'Proxy confirmation',
+      title: 'Your proxy has been accepted',
+      contentHtml: `<p style="margin:0 0 20px;">Your proxy submission has been recorded for <strong>${escapeHtml(details.electionName)}</strong>.</p><p style="margin:0 0 12px;"><strong>Property:</strong> ${escapeHtml(details.propertyAddress)}</p><p style="margin:0 0 20px;"><strong>Your selection:</strong> ${escapeHtml(details.proxyChoice)}</p><p style="margin:0;">${escapeHtml(explanation)}</p>`,
+      footer: 'QuorumWorks · Keep this message as your proxy receipt.',
+    }),
+    text: `Your proxy has been accepted for ${details.electionName}.\n\nProperty: ${details.propertyAddress}\nYour selection: ${details.proxyChoice}\n\n${explanation}`,
+  }
+}

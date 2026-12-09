@@ -3,7 +3,7 @@ import { sql } from 'kysely'
 import { digest } from '../auth.js'
 import type { AppBindings } from '../app.js'
 import { groupCode, normalizeCheckInCode, normalizeElectionEntryCode, normalizeResultOfficialCode } from '../code-formats.js'
-import { renderVoteSubmissionConfirmation, sendEmail, type EmailConfig, type EmailSender, type WorkerEmailBinding } from '../email/index.js'
+import { renderProxyAssignmentConfirmation, renderVoteSubmissionConfirmation, sendEmail, type EmailConfig, type EmailSender, type WorkerEmailBinding } from '../email/index.js'
 import { buildInfo as defaultBuildInfo, type BuildInfo } from '../build-info.generated.js'
 import { errorLogFields, logEvent } from '../logging.js'
 
@@ -385,7 +385,7 @@ export function makePublicRoutes(
     const db = c.get('db')
     const { electionId, propertyId } = c.req.param()
     const actor = c.get('admin')
-    const election = await db.selectFrom('elections').select(['id', 'status', 'president_property_id', 'proxies_enabled', 'quorum_only_proxies_enabled', 'self_service_proxies_enabled']).where('id', '=', electionId).executeTakeFirst()
+    const election = await db.selectFrom('elections').select(['id', 'name', 'status', 'president_property_id', 'proxies_enabled', 'quorum_only_proxies_enabled', 'self_service_proxies_enabled']).where('id', '=', electionId).executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     if (!actor && election.self_service_proxies_enabled !== 1) return c.json({ error: 'self_service_proxies_disabled', message: 'Online self-service proxy submissions are disabled for this election.' }, 409)
     if (actor) {
@@ -417,7 +417,7 @@ export function makePublicRoutes(
       if (!proxy) return c.json({ error: 'proxy_property_not_found' }, 404)
       proxyAddress = proxy.address
     }
-    const principal = await db.selectFrom('properties').select(['id', 'address', 'access_code']).where('id', '=', propertyId).where('election_id', '=', electionId).executeTakeFirst()
+    const principal = await db.selectFrom('properties').select(['id', 'address', 'access_code', 'emails']).where('id', '=', propertyId).where('election_id', '=', electionId).executeTakeFirst()
     if (!principal) return c.json({ error: 'property_not_found' }, 404)
     const homeownerCodeMatches = Boolean(body.homeownerCode && principal.access_code && body.homeownerCode.trim().toUpperCase() === principal.access_code.toUpperCase())
     const verificationTokenMatches = Boolean(body.verificationToken && await db.selectFrom('voter_verifications').select('id')
@@ -426,6 +426,28 @@ export function makePublicRoutes(
       .executeTakeFirst())
     if (!actor && !homeownerCodeMatches && !verificationTokenMatches) {
       return c.json({ error: 'homeowner_verification_required', message: 'Verify the contact information on file or enter the homeowner access code to submit a proxy for this address.' }, 403)
+    }
+    const proxyChoice = proxyScope === 'quorum_only' ? 'Quorum only (no voting rights)' : isPresident ? 'HOA president' : proxyAddress ?? 'Selected homeowner'
+    const sendConfirmation = async () => {
+      if (actor) return
+      const recipients = [...new Set(contactValues(principal.emails)
+        .map(email => email.trim())
+        .filter(email => /^\S+@\S+\.\S+$/.test(email))
+        .map(email => email.toLowerCase()))]
+      await Promise.all(recipients.map(async recipient => {
+        try {
+          await sendEmail(renderProxyAssignmentConfirmation(recipient, {
+            electionName: election.name,
+            propertyAddress: principal.address,
+            proxyChoice,
+            scope: proxyScope,
+          }), emailConfig, emailBinding, smtpSender, buildInfo)
+        } catch (cause) {
+          logEvent('error', 'proxy_confirmation_email_failed', 'Proxy submission confirmation email failed', {
+            requestId: c.get('requestId'), ...errorLogFields(cause),
+          })
+        }
+      }))
     }
     const existing = await db.selectFrom('proxy_assignments')
       .leftJoin('properties as proxy', 'proxy.id', 'proxy_assignments.proxy_property_id')
@@ -457,6 +479,7 @@ export function makePublicRoutes(
     }
     const nextProxyPropertyId = proxyScope === 'quorum_only' || isPresident ? null : body.proxyPropertyId!
     if (existing && existing.proxy_property_id === nextProxyPropertyId && existing.is_president === (isPresident ? 1 : 0) && existing.proxy_scope === proxyScope) {
+      await sendConfirmation()
       return c.json({ saved: true, unchanged: true })
     }
     const event = {
@@ -494,6 +517,7 @@ export function makePublicRoutes(
         await trx.insertInto('proxy_audit_log').values(event).execute()
       })
     }
+    await sendConfirmation()
     return c.json({ saved: true })
   })
 
