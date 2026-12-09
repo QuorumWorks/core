@@ -33,6 +33,7 @@ export type CreateAppConfig = {
   representativeEmails?: string
   publicUrl?: string
   logLevel?: 'info' | 'debug'
+  structuredLogs?: boolean
   buildInfo?: BuildInfo
   resolveRequestContext?: (request: Request) => Promise<CoreRequestContext>
   authAdapter?: CoreAuthAdapter
@@ -43,8 +44,9 @@ export type CreateAppConfig = {
 export function createApp(db: Kysely<Database>, config: CreateAppConfig = {}) {
   const app = new Hono<AppBindings>()
   const logLevel = config.logLevel ?? 'info'
+  const structuredLogs = config.structuredLogs ?? false
   const appBuildInfo = config.buildInfo ?? buildInfo
-  app.use('*', requestLoggingMiddleware(logLevel))
+  app.use('*', requestLoggingMiddleware(logLevel, structuredLogs))
   app.get('/health', (c) => c.json({ status: 'ok' }))
   app.get('/api/v1/build-info', (c) => c.json(appBuildInfo))
   app.use('*', async (c, next) => {
@@ -77,7 +79,12 @@ export function createApp(db: Kysely<Database>, config: CreateAppConfig = {}) {
     if (error instanceof HTTPException && error.status < 500) {
       return c.json({ error: error.status === 404 ? 'not_found' : 'request_failed' }, error.status)
     }
-    logRequestError(error, { requestId: c.get('requestId'), method: c.req.method, route: safeRouteName(c) }, logLevel)
+    logRequestError(
+      error,
+      { requestId: c.get('requestId'), method: c.req.method, route: safeRouteName(c) },
+      logLevel,
+      structuredLogs,
+    )
     return c.json({ error: 'internal_error', message: 'An unexpected error occurred.' }, 500)
   })
   app.notFound((c) => c.json({ error: 'not_found' }, 404))

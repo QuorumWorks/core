@@ -13,6 +13,7 @@ export default {
       representativeEmails: env.REPRESENTATIVE_EMAILS,
       publicUrl: env.PUBLIC_URL ?? 'https://quorumworks.online',
       logLevel: env.LOG_LEVEL === 'debug' ? 'debug' : 'info',
+      structuredLogs: true,
     }).fetch(request)
   },
   async scheduled(_controller: ScheduledController, env: { DB: D1Database }) {

@@ -5,6 +5,7 @@ import type { AppBindings } from '../app.js'
 import { groupCode, normalizeCheckInCode, normalizeElectionEntryCode, normalizeResultOfficialCode } from '../code-formats.js'
 import { renderVoteSubmissionConfirmation, sendEmail, type EmailConfig, type EmailSender, type WorkerEmailBinding } from '../email/index.js'
 import { buildInfo as defaultBuildInfo, type BuildInfo } from '../build-info.generated.js'
+import { errorLogFields, logEvent } from '../logging.js'
 
 type VoteSelection = { questionId: string; optionIds: string[] }
 type CheckInAttendanceEntry = {
@@ -699,11 +700,12 @@ export function makePublicRoutes(
           try {
             await sendEmail(renderVoteSubmissionConfirmation(recipient, messageDetails), emailConfig, emailBinding, smtpSender, buildInfo)
           } catch (cause) {
-            console.error(JSON.stringify({
-              event: 'vote_confirmation_email_failed',
-              requestId: c.get('requestId'),
-              errorName: cause instanceof Error ? cause.name : 'UnknownError',
-            }))
+            logEvent(
+              'error',
+              'vote_confirmation_email_failed',
+              'Vote submission confirmation email failed',
+              { requestId: c.get('requestId'), ...errorLogFields(cause) },
+            )
           }
         }))
       }
