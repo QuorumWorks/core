@@ -53,6 +53,17 @@
     />
   </div>
   <v-alert
+    v-if="isAdmin && election?.status === 'draft'"
+    type="info"
+    variant="tonal"
+    class="mb-8"
+    prepend-icon="mdi-information-outline"
+  >
+    When you’re ready for homeowners to submit proxies, change the election to Open in Settings.
+    This gives them access to submit proxies; ballots stay closed until you open each one from the
+    Ballots tab.
+  </v-alert>
+  <v-alert
     v-if="
       !isAdmin && (election?.meeting_link || election?.meeting_at || election?.meeting_location)
     "
