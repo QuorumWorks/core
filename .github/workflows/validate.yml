@@ -19,7 +19,38 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Stamp master build version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        env:
+          CI_RUN_NUMBER: ${{ github.run_number }}
+        run: node scripts/stamp-build-version.mjs
       - run: npm ci
       - run: npm run check
       - run: npm test
       - run: npm run build
+
+  commit-build-version:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Stamp and commit master build version
+        env:
+          CI_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          node scripts/stamp-build-version.mjs
+          if git diff --quiet; then
+            echo "Build version is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json api/package.json site/package.json
+          git commit -m "chore: stamp master build version ${{ github.run_number }}"
+          git push
