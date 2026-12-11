@@ -18,7 +18,6 @@
       <v-alert
         v-if="electionClosed"
         type="info"
-        variant="tonal"
         class="mb-4"
       >
         This election is closed. Ballot setup is read-only.

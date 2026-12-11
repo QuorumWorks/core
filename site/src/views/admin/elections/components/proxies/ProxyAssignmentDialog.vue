@@ -54,7 +54,6 @@
         <v-alert
           v-if="scope === 'quorum_only'"
           type="info"
-          variant="tonal"
         >
           {{
             quorumOnlyEnabled

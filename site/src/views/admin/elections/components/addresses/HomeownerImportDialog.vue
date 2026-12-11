@@ -185,7 +185,6 @@
         <v-alert
           v-else-if="!importChanges.length"
           type="info"
-          variant="tonal"
           class="my-3"
         >
           No homeowner records would change with this file and mapping.

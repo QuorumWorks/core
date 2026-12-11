@@ -3,7 +3,6 @@
     <v-alert
       v-if="!votingEnabled && !quorumOnlyEnabled"
       type="info"
-      variant="tonal"
       class="mb-4"
     >
 

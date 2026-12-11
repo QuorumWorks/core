@@ -227,7 +227,6 @@
           <v-alert
             v-if="resultError"
             type="info"
-            variant="tonal"
             class="mb-4"
           >
             {{ resultError }}

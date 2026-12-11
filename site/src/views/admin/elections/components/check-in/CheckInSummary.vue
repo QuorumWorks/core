@@ -51,7 +51,6 @@
     <v-alert
       v-if="error"
       type="info"
-      variant="tonal"
       class="mt-3"
     >
       {{ error }}

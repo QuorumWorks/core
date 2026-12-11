@@ -206,7 +206,6 @@
           (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false)
         "
         type="info"
-        variant="tonal"
         class="mt-4"
       >
         Online proxy submissions are disabled for this election. Contact your organization

@@ -302,7 +302,6 @@
     <v-alert
       v-else
       type="info"
-      variant="tonal"
       class="my-6"
     >
       {{

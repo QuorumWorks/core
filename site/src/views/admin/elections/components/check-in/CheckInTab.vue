@@ -16,7 +16,6 @@
     <v-alert
       v-if="checkInEnabled === false"
       type="info"
-      variant="tonal"
       class="mb-5"
     >
       Check-in is disabled for this election. Re-enable it in Settings to accept check-ins and

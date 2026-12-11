@@ -25,7 +25,6 @@
     <v-alert
       v-if="electionClosed"
       type="info"
-      variant="tonal"
       class="mb-4"
     >
       This election is closed. Address records are read-only.

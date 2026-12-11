@@ -39,7 +39,6 @@
       <v-alert
         v-if="paperSize !== 'letter' && doubleSided"
         type="info"
-        variant="tonal"
         density="compact"
         class="mb-4"
       >
