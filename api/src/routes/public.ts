@@ -618,15 +618,13 @@ export function makePublicRoutes(
     if (!actorId) return c.json({ error: 'invalid_voter', message: 'Select the address submitting this ballot.' }, 400)
     const voterProperty = await db.selectFrom('properties').select(['id', 'access_code', 'in_good_standing', 'emails'])
       .where('id', '=', actorId).where('election_id', '=', ballot.election_id).executeTakeFirst()
-    if (!c.get('admin')) {
-      if (!voterProperty || voterProperty.in_good_standing !== 1) return c.json({ error: 'not_eligible' }, 403)
-      const codeMatches = Boolean(body.homeownerCode && voterProperty.access_code && body.homeownerCode.trim().toUpperCase() === voterProperty.access_code.toUpperCase())
-      const tokenMatches = Boolean(body.verificationToken && await db.selectFrom('voter_verifications').select('id')
-        .where('election_id', '=', ballot.election_id).where('property_id', '=', actorId)
-        .where('token_hash', '=', await digest(body.verificationToken)).where('expires_at', '>', new Date().toISOString())
-        .executeTakeFirst())
-      if (!codeMatches && !tokenMatches) return c.json({ error: 'address_verification_required', message: 'Verify this address using the contact information on file before voting.' }, 403)
-    }
+    if (!voterProperty || voterProperty.in_good_standing !== 1) return c.json({ error: 'not_eligible' }, 403)
+    const codeMatches = Boolean(body.homeownerCode && voterProperty.access_code && body.homeownerCode.trim().toUpperCase() === voterProperty.access_code.toUpperCase())
+    const tokenMatches = Boolean(body.verificationToken && await db.selectFrom('voter_verifications').select('id')
+      .where('election_id', '=', ballot.election_id).where('property_id', '=', actorId)
+      .where('token_hash', '=', await digest(body.verificationToken)).where('expires_at', '>', new Date().toISOString())
+      .executeTakeFirst())
+    if (!codeMatches && !tokenMatches) return c.json({ error: 'address_verification_required', message: 'Verify this address using the contact information on file before voting.' }, 403)
     const principals = await db.selectFrom('properties').select(['id', 'address', 'in_good_standing'])
       .where('id', 'in', propertyIds).where('election_id', '=', ballot.election_id).execute()
     if (principals.length !== propertyIds.length || principals.some(property => property.in_good_standing !== 1)) return c.json({ error: 'not_eligible' }, 403)
@@ -704,7 +702,7 @@ export function makePublicRoutes(
         }
       })
     }
-    if (!c.get('admin') && voterProperty) {
+    if (voterProperty) {
       const recipients = [...new Set(contactValues(voterProperty.emails)
         .map(email => email.trim())
         .filter(email => /^\S+@\S+\.\S+$/.test(email))

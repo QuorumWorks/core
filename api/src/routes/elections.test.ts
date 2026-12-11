@@ -104,7 +104,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
 
   const owner = { id: crypto.randomUUID(), election_id: election.id, address: '12 Cedar Lane', access_code: '7K2M', in_good_standing: 1, created_at: now }
   const proxy = { id: crypto.randomUUID(), election_id: election.id, address: '18 Birch Lane', access_code: '8K3M', in_good_standing: 1, created_at: now }
-  const auditOwner = { id: crypto.randomUUID(), election_id: election.id, address: '19 Maple Lane', in_good_standing: 1, created_at: now }
+  const auditOwner = { id: crypto.randomUUID(), election_id: election.id, address: '19 Maple Lane', access_code: '4J5K', in_good_standing: 1, created_at: now }
   const preBallotOwner = { id: crypto.randomUUID(), election_id: election.id, address: '20 Aspen Lane', access_code: '9L4Q', in_good_standing: 1, created_at: now }
   const blocked = { id: crypto.randomUUID(), election_id: election.id, address: '22 Ash Lane', in_good_standing: 0, created_at: now }
   await db.insertInto('properties').values([owner, proxy, auditOwner, preBallotOwner, blocked]).execute()
@@ -193,7 +193,9 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   assert.deepEqual(initialIdentities.map(identity => identity.id).sort(), [proxy.id, owner.id, preBallotOwner.id].sort())
   assert.ok(initialIdentities.every(identity => !identity.hasVoted))
 
-  const adminVote = await app.request(`/api/v1/public/ballots/${ballot.id}/votes`, { method: 'POST', headers: adminHeaders, body: JSON.stringify({ propertyId: auditOwner.id, selections: [{ questionId: question.id, optionIds: [options[0]!.id] }] }) })
+  const unverifiedAdminVote = await app.request(`/api/v1/public/ballots/${ballot.id}/votes`, { method: 'POST', headers: adminHeaders, body: JSON.stringify({ propertyId: auditOwner.id, selections: [{ questionId: question.id, optionIds: [options[0]!.id] }] }) })
+  assert.equal(unverifiedAdminVote.status, 403)
+  const adminVote = await app.request(`/api/v1/public/ballots/${ballot.id}/votes`, { method: 'POST', headers: adminHeaders, body: JSON.stringify({ propertyId: auditOwner.id, homeownerCode: auditOwner.access_code, selections: [{ questionId: question.id, optionIds: [options[0]!.id] }] }) })
   assert.equal(adminVote.status, 200)
   const statusAfterDirectVote = await app.request(`/api/v1/public/ballots/${ballot.id}/voter-status/${auditOwner.id}`)
   const directIdentity = ((await statusAfterDirectVote.json() as { identities: Array<{ id: string; hasVoted: boolean; submittedByProxy: boolean }> }).identities).find(identity => identity.id === auditOwner.id)

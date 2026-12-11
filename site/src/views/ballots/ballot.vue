@@ -1,5 +1,27 @@
 <template>
   <v-container class="page-wrap py-9 py-md-12">
+    <v-alert
+      v-if="adminVoterMode"
+      type="info"
+      variant="tonal"
+      class="admin-voter-banner mb-5"
+      role="status"
+    >
+      <div class="admin-voter-banner-content">
+        <div>
+          <strong>Voting as a homeowner</strong>
+          <div>Your admin ballot page is still open in the other tab.</div>
+        </div>
+        <v-btn
+          color="primary"
+          variant="outlined"
+          prepend-icon="mdi-arrow-left"
+          @click="returnToAdmin"
+        >
+          Back to admin
+        </v-btn>
+      </div>
+    </v-alert>
     <v-btn
       v-if="ballot"
       :to="electionRoute"
@@ -225,6 +247,7 @@
 
   const route = useRoute()
   const router = useRouter()
+  const adminVoterMode = computed(() => route.query.adminVote === '1')
   const ballot = ref<BallotDetails | null>(null)
   const questions = ref<Question[]>([])
   const properties = ref<Property[]>([])
@@ -294,6 +317,9 @@
         ? { propertyId: propertyId.value }
         : undefined,
   }))
+  const adminBallotRoute = computed(
+    () => `/admin/ballots/${encodeURIComponent(String(route.params.id))}`,
+  )
   const countdown = computed(() => {
     const closeAt = ballot.value?.close_at ? Date.parse(ballot.value.close_at) : Number.NaN
     if (!Number.isFinite(closeAt)) return ''
@@ -451,6 +477,13 @@
     saveVoterVerification(ballot.value.election_id, propertyId.value, value)
   }
 
+  function returnToAdmin() {
+    window.close()
+    window.setTimeout(() => {
+      if (!window.closed) void router.replace(adminBallotRoute.value)
+    }, 100)
+  }
+
   function syncVoterTimers() {
     stopVoterTimers()
     if (ballot.value?.status !== 'open') return
@@ -513,6 +546,12 @@
 </script>
 
 <style scoped>
+  .admin-voter-banner-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
   .ballot-voting-layout {
     display: grid;
     grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
@@ -553,6 +592,10 @@
     font-size: 12px;
   }
   @media (max-width: 760px) {
+    .admin-voter-banner-content {
+      align-items: stretch;
+      flex-direction: column;
+    }
     .ballot-voting-layout {
       grid-template-columns: 1fr;
     }

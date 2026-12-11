@@ -139,6 +139,44 @@
           }}
           · {{ ballot.timezone }}
         </div>
+        <v-card
+          variant="outlined"
+          class="homeowner-vote-card mb-6 pa-4 pa-md-5"
+        >
+          <div class="homeowner-vote-copy">
+            <div class="eyebrow">HOMEOWNER ACCESS</div>
+            <h3>Are you also voting as a homeowner?</h3>
+            <p>
+              Open this ballot in a new tab and verify your property with its homeowner code or the
+              contact information on file.
+            </p>
+          </div>
+          <v-btn
+            color="primary"
+            prepend-icon="mdi-home-account"
+            @click="openHomeownerBallot"
+          >
+            Vote as a homeowner
+          </v-btn>
+        </v-card>
+        <v-alert
+          v-if="homeownerTabBlocked"
+          type="warning"
+          variant="tonal"
+          class="mb-5"
+        >
+
+          Your browser blocked the new tab.
+          <a
+            :href="homeownerBallotUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open the homeowner ballot
+          </a>
+          .
+
+</v-alert>
         <slot
           name="open-ballot-actions"
           :ballot="ballot"
@@ -291,6 +329,7 @@
 
   const route = useRoute()
   const ballot = ref<BallotDetails | null>(null)
+  const homeownerTabBlocked = ref(false)
   const editableQuestions = ref<Editable[]>([])
   const closeAt = ref('')
   const timezone = ref(Intl.DateTimeFormat().resolvedOptions().timeZone)
@@ -305,6 +344,11 @@
   let nextKey = 1
 
   const electionRoute = computed(() => `/admin/elections/${ballot.value?.election_id}/ballots`)
+  const homeownerBallotUrl = computed(() =>
+    ballot.value
+      ? `${window.location.origin}/ballots/${encodeURIComponent(ballot.value.id)}?adminVote=1`
+      : '',
+  )
   const validQuestions = computed(
     () => editableQuestions.value.length > 0 && editableQuestions.value.every(isValidQuestion),
   )
@@ -349,6 +393,16 @@
       options: ['', ''],
       maxSelections: 1,
     })
+  }
+
+  function openHomeownerBallot() {
+    homeownerTabBlocked.value = false
+    const voterTab = window.open(homeownerBallotUrl.value, '_blank')
+    if (!voterTab) {
+      homeownerTabBlocked.value = true
+      return
+    }
+    voterTab.opener = null
   }
 
   async function loadBallot() {
@@ -579,6 +633,27 @@
 </script>
 
 <style scoped>
+  .homeowner-vote-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border-color: #cfdbd2;
+    background: #fff;
+  }
+  .homeowner-vote-copy {
+    max-width: 640px;
+  }
+  .homeowner-vote-copy h3 {
+    margin-top: 4px;
+    color: #18372d;
+    font-size: 17px;
+  }
+  .homeowner-vote-copy p {
+    margin: 4px 0 0;
+    color: #52665d;
+    font-size: 13px;
+  }
   .question-card {
     padding: 22px;
     border: 1px solid #e2e8e1;
@@ -652,6 +727,10 @@
     text-transform: uppercase;
   }
   @media (max-width: 560px) {
+    .homeowner-vote-card {
+      align-items: stretch;
+      flex-direction: column;
+    }
     .schedule-grid {
       grid-template-columns: 1fr;
     }
