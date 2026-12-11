@@ -21,7 +21,7 @@
       >
         <div class="eyebrow mb-3">YOUR OPTIONS</div>
         <div
-          v-if="selectedProperty"
+          v-if="selectedProperty && currentAssignment"
           class="code-selected-property"
         >
           <span class="eyebrow">YOUR PROPERTY</span>
@@ -71,8 +71,8 @@
           variant="outlined"
           class="proxy-choice-card pa-4"
         >
-          <div class="eyebrow">CAN'T ATTEND?</div>
-          <h3 class="mt-1">Choose how your property will take part</h3>
+          <div class="eyebrow">VOTING OPTIONS</div>
+          <h3 class="mt-1">How will your property take part?</h3>
           <p
             v-if="election.proxies_enabled === 1"
             class="muted mt-2"

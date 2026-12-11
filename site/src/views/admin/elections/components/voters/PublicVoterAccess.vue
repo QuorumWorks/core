@@ -1,5 +1,8 @@
 <template>
-  <section class="voter-access mb-8">
+  <section
+    v-if="!authorized || loading || error"
+    class="voter-access mb-8"
+  >
     <div class="section-heading mb-4">
       <div>
         <div class="eyebrow">VOTER ACCESS</div>
@@ -76,6 +79,15 @@
       </v-alert>
     </v-card>
   </section>
+  <v-alert
+    v-else
+    type="success"
+    variant="tonal"
+    class="voter-confirmation mb-8"
+    role="status"
+  >
+    Address confirmed. Open ballots will be available below when voting begins.
+  </v-alert>
 </template>
 
 <script setup lang="ts">
@@ -192,5 +204,11 @@
   }
   .selected-address small {
     color: #76827b;
+  }
+  .voter-confirmation {
+    border: 1px solid #cfe1d1;
+    border-radius: 12px;
+    background: #f5faf5;
+    color: #28583d;
   }
 </style>

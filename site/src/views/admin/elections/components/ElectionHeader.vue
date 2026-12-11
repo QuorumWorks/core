@@ -130,17 +130,24 @@
       </div>
     </div>
   </v-card>
-  <v-alert
+  <v-card
     v-if="
       !isAdmin && (election?.meeting_link || election?.meeting_at || election?.meeting_location)
     "
-    type="info"
-    variant="tonal"
-    class="mb-8"
+    variant="outlined"
+    class="meeting-details-card pa-4 pa-md-5 mb-8"
   >
     <div class="d-flex flex-wrap align-center justify-space-between ga-4">
-      <div>
-        <strong>Meeting details</strong>
+      <div class="meeting-details-copy">
+        <div class="meeting-details-title">
+          <v-icon
+            color="primary"
+            size="20"
+          >
+            mdi-calendar-clock
+          </v-icon>
+          <strong>Meeting details</strong>
+        </div>
         <div
           v-if="election.meeting_at"
           class="muted meeting-detail"
@@ -167,7 +174,7 @@
         Join online
       </v-btn>
     </div>
-  </v-alert>
+  </v-card>
 </template>
 
 <script setup lang="ts">
@@ -373,5 +380,21 @@
   .meeting-detail {
     font-size: 1.05rem;
     line-height: 1.5;
+  }
+  .meeting-details-card {
+    border-color: #dce6dc;
+    border-radius: 14px;
+    background: #fff;
+  }
+  .meeting-details-copy {
+    display: grid;
+    gap: 7px;
+  }
+  .meeting-details-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #304238;
+    font-size: 16px;
   }
 </style>

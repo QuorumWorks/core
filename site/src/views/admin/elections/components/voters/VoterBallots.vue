@@ -15,15 +15,6 @@
       {{ error }}
     </v-alert>
     <v-alert
-      v-if="ballotsWaitingToOpen"
-      type="info"
-      variant="tonal"
-      class="mb-4"
-    >
-      This election is active, but voting has not started yet. Ballots will appear here when the
-      HOA opens them. Check the election homepage for updates.
-    </v-alert>
-    <v-alert
       v-if="!verified && openBallots.length"
       type="warning"
       variant="tonal"
@@ -37,18 +28,36 @@
       color="primary"
       class="mb-4"
     />
+    <v-card
+      v-else-if="!error && !openBallots.length"
+      variant="outlined"
+      class="ballot-opening-card pa-5 pa-md-6"
+    >
+      <div class="ballot-opening-content">
+        <v-avatar
+          color="primary"
+          variant="tonal"
+          size="44"
+          rounded="lg"
+        >
+          <v-icon>mdi-ballot-outline</v-icon>
+        </v-avatar>
+        <div>
+          <h3>Ballots will appear here when voting opens</h3>
+          <p>
+            For a meeting election, ballots may open during the meeting. For an asynchronous
+            election, they will open when the voting window begins. Come back to this page then to
+            cast your vote.
+          </p>
+        </div>
+      </div>
+    </v-card>
     <BallotList
-      v-else
+      v-else-if="openBallots.length"
       :ballots="openBallots"
       :property-code="propertyCode"
       :property-id="propertyId"
       :disabled="!verified"
-      empty-title="No ballots are open yet"
-      :empty-description="
-        ballotsWaitingToOpen
-          ? 'Check the election homepage for updates.'
-          : 'Open ballots will appear here when they are ready for voting.'
-      "
     />
   </section>
 </template>
@@ -64,30 +73,18 @@
     propertyId?: string
     verified: boolean
   }>()
-  const electionStatus = ref('')
   const ballots = ref<Ballot[]>([])
   const loading = ref(false)
   const error = ref('')
   const openBallots = computed(() => ballots.value.filter((ballot) => ballot.status === 'open'))
-  const ballotsWaitingToOpen = computed(
-    () =>
-      electionStatus.value === 'active' &&
-      openBallots.value.length === 0 &&
-      ballots.value.some((ballot) => ballot.status === 'draft'),
-  )
-
   watch(() => props.electionId, load, { immediate: true })
 
   async function load() {
     loading.value = true
     error.value = ''
-    electionStatus.value = ''
     ballots.value = []
     try {
-      const result = await api<{ election: { status: string }; ballots: Ballot[] }>(
-        `/public/elections/${props.electionId}`,
-      )
-      electionStatus.value = result.election.status
+      const result = await api<{ ballots: Ballot[] }>(`/public/elections/${props.electionId}`)
       ballots.value = result.ballots
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Could not load open ballots.'

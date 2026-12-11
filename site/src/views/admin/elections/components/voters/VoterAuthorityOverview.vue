@@ -1,10 +1,16 @@
 <template>
-  <section class="authority-overview">
+  <section
+    v-if="loading || proxies.length || error"
+    class="authority-overview"
+  >
     <v-card
       variant="outlined"
       class="authority-card"
     >
-      <div class="authority-address">
+      <div
+        v-if="proxies.length"
+        class="authority-address"
+      >
         <div class="eyebrow">YOUR ACTIVE ADDRESS</div>
         <strong v-if="activeAddress">{{ activeAddress }}</strong>
         <span

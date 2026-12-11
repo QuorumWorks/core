@@ -167,23 +167,24 @@
         class="section-heading"
       >
         <div>
-          <div class="eyebrow">IF YOU CAN'T ATTEND</div>
+          <div class="eyebrow">VOTING OPTIONS</div>
           <h2>Choose how your property will take part</h2>
         </div>
       </div>
       <VoterAuthorityOverview
-        v-if="proxiesEnabled !== false"
+        v-if="proxiesEnabled !== false && voterAddressAuthorized"
         :election-id="electionId"
         :property-id="rememberedPropertyId"
       />
       <VoterProxyForm
         v-if="
           selfServiceProxiesEnabled !== false &&
-          (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false)
+          (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false) &&
+          rememberedPropertyId
         "
         :election-id="electionId"
         :property-code="propertyCode"
-        :property-id="rememberedPropertyId || undefined"
+        :property-id="rememberedPropertyId"
         :verified="voterAddressAuthorized"
       />
       <v-alert
