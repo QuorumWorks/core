@@ -2,6 +2,7 @@
   <v-card
     variant="outlined"
     class="meeting-details-settings pa-5"
+    id="election-meeting-details"
   >
     <div class="card-heading">
       <div class="section-icon">
@@ -86,6 +87,9 @@
   import { api } from '../../../../../api'
 
   const props = defineProps<{ electionId: string; locked: boolean }>()
+  const emit = defineEmits<{
+    (event: 'event-details-configured', configured: boolean): void
+  }>()
   const meetingLocation = ref('')
   const savedMeetingLocation = ref('')
   const meetingLink = ref('')
@@ -194,6 +198,10 @@
         savedMeetingAtInput.value = meetingAtInput.value
       }
       message.value = 'Meeting details saved.'
+      emit(
+        'event-details-configured',
+        Boolean(meetingAtInput.value || meetingLocation.value.trim() || meetingLink.value.trim()),
+      )
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Could not save meeting details.'
     } finally {
@@ -212,6 +220,7 @@
   .meeting-details-settings {
     margin-top: 18px;
     border-color: #dce6dc;
+    scroll-margin-top: 84px;
     border-radius: 14px;
   }
   .card-heading {

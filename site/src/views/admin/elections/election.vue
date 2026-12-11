@@ -12,11 +12,26 @@
     <ElectionHeader
       :election-id="electionId"
       :is-admin="isAdmin"
+      :homeowner-count="homeownerCount"
+      :event-details-configured="eventDetailsConfigured"
       @check-in-enabled="setCheckInEnabled"
       @proxies-enabled="setProxiesEnabled"
       @quorum-only-proxies-enabled="setQuorumOnlyProxiesEnabled"
       @self-service-proxies-enabled="setSelfServiceProxiesEnabled"
-    />
+      @navigate-to-tab="selectAdminTab"
+      @open-event-settings="openEventSettings"
+      @open-election-settings="openElectionSettings"
+      @event-details-configured="setEventDetailsConfigured"
+    >
+      <template #setup-checkoffs="{ election: setupElection, navigateToTab }">
+        <slot
+          name="setup-checkoffs"
+          :election-id="electionId"
+          :election="setupElection"
+          :navigate-to-tab="navigateToTab"
+        />
+      </template>
+    </ElectionHeader>
     <slot
       name="election-actions"
       :election-id="electionId"
@@ -42,6 +57,7 @@
         value="addresses"
         prepend-icon="mdi-home-city-outline"
       >
+
         Addresses
         <v-chip
           v-if="homeownerCount === 0"
@@ -54,7 +70,6 @@
         </v-chip>
       </v-tab>
       <v-tab
-        v-if="proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false"
         value="proxies"
         prepend-icon="mdi-account-switch-outline"
       >
@@ -108,11 +123,7 @@
       </AddressesTab>
     </section>
     <section
-      v-if="
-        isAdmin &&
-        adminTab === 'proxies' &&
-        (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false)
-      "
+      v-if="isAdmin && adminTab === 'proxies'"
       class="properties-panel mt-9"
     >
       <div class="section-heading">
@@ -126,6 +137,7 @@
         :voting-enabled="proxiesEnabled !== false"
         :quorum-only-enabled="quorumOnlyProxiesEnabled !== false"
         @edit-addresses="selectAdminTab('addresses')"
+        @edit-settings="selectAdminTab('settings')"
       >
         <template #actions>
           <slot
@@ -200,6 +212,8 @@
       @proxies-enabled="setProxiesEnabled"
       @quorum-only-proxies-enabled="setQuorumOnlyProxiesEnabled"
       @self-service-proxies-enabled="setSelfServiceProxiesEnabled"
+      @event-details-configured="setEventDetailsConfigured"
+      @settings-loaded="scrollToPendingSettings"
     />
     <slot
       v-if="isAdmin"
@@ -211,7 +225,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import AddressesTab from './components/addresses/AddressesTab.vue'
   import BallotsTab from './components/ballots/BallotsTab.vue'
@@ -240,6 +254,8 @@
   const quorumOnlyProxiesEnabled = ref<boolean | null>(null)
   const selfServiceProxiesEnabled = ref<boolean | null>(null)
   const homeownerCount = ref<number | null>(null)
+  const eventDetailsConfigured = ref<boolean | null>(null)
+  const pendingSettingsScroll = ref<string | null>(null)
   const rememberedPropertyId = ref(getRememberedPropertyId(electionId.value))
   const voterAddressAuthorized = ref(false)
 
@@ -252,11 +268,17 @@
     homeownerCount.value = count
   }
 
+  function setEventDetailsConfigured(configured: boolean) {
+    eventDetailsConfigured.value = configured
+  }
+
   async function loadHomeownerCount() {
     homeownerCount.value = null
     if (!isAdmin.value) return
     try {
-      const result = await api<{ properties: unknown[] }>(`/elections/${electionId.value}/properties`)
+      const result = await api<{ properties: unknown[] }>(
+        `/elections/${electionId.value}/properties`,
+      )
       homeownerCount.value = result.properties.length
     } catch {
       homeownerCount.value = null
@@ -271,15 +293,32 @@
     if (typeof value !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(value)) return
     const tab = value as AdminTab
     if (tab === 'check-in' && checkInEnabled.value === false) return
-    if (
-      tab === 'proxies' &&
-      proxiesEnabled.value === false &&
-      quorumOnlyProxiesEnabled.value === false
-    )
-      return
     adminTab.value = tab
     if (isAdmin.value && route.params.tab !== tab)
       void router.push(`/admin/elections/${electionId.value}/${tab}`)
+  }
+
+  function openEventSettings() {
+    openSettingsSection('election-meeting-details')
+  }
+
+  function openElectionSettings() {
+    openSettingsSection('election-lifecycle')
+  }
+
+  async function openSettingsSection(targetId: string) {
+    pendingSettingsScroll.value = targetId
+    selectAdminTab('settings')
+    await nextTick()
+    scrollToPendingSettings()
+  }
+
+  function scrollToPendingSettings() {
+    if (!pendingSettingsScroll.value) return
+    const target = document.getElementById(pendingSettingsScroll.value)
+    if (!target) return
+    pendingSettingsScroll.value = null
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   function setSelfServiceProxiesEnabled(enabled: boolean) {

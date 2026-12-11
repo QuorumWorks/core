@@ -1,6 +1,25 @@
 <template>
   <div>
     <v-alert
+      v-if="!votingEnabled && !quorumOnlyEnabled"
+      type="info"
+      variant="tonal"
+      class="mb-4"
+    >
+
+      Proxy options are disabled. Turn on voting proxies or quorum-only proxies in Settings before
+      assigning proxies.
+      <template #append>
+        <v-btn
+          variant="outlined"
+          size="small"
+          @click="emit('edit-settings')"
+        >
+          Go to Settings
+        </v-btn>
+      </template>
+    </v-alert>
+    <v-alert
       v-if="message"
       :type="messageIsError ? 'error' : 'success'"
       variant="tonal"
@@ -371,7 +390,10 @@
     votingEnabled: boolean
     quorumOnlyEnabled: boolean
   }>()
-  const emit = defineEmits<{ (event: 'edit-addresses'): void }>()
+  const emit = defineEmits<{
+    (event: 'edit-addresses'): void
+    (event: 'edit-settings'): void
+  }>()
   const election = ref<Election | null>(null)
   const properties = ref<HomeownerProperty[]>([])
   const assignments = ref<ProxyAssignment[]>([])

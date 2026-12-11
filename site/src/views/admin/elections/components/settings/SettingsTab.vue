@@ -100,6 +100,7 @@
       <MeetingDetailsSettings
         :election-id="electionId"
         :locked="election.status === 'closed'"
+        @event-details-configured="emit('event-details-configured', $event)"
       />
 
       <v-card
@@ -204,6 +205,7 @@
       <v-card
         variant="outlined"
         class="settings-card lifecycle-card mt-5 pa-5"
+        id="election-lifecycle"
       >
         <div class="d-flex flex-wrap align-start justify-space-between ga-4">
           <div class="lifecycle-copy">
@@ -356,6 +358,8 @@
     (event: 'proxies-enabled', enabled: boolean): void
     (event: 'quorum-only-proxies-enabled', enabled: boolean): void
     (event: 'self-service-proxies-enabled', enabled: boolean): void
+    (event: 'event-details-configured', configured: boolean): void
+    (event: 'settings-loaded'): void
   }>()
   const election = ref<Election | null>(null)
   const propertyCount = ref(0)
@@ -391,6 +395,7 @@
       propertyCount.value = (
         await api<{ properties: HomeownerProperty[] }>(`/elections/${props.electionId}/properties`)
       ).properties.length
+      emit('settings-loaded')
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Could not load election settings.'
     } finally {
@@ -671,6 +676,7 @@
   }
   .lifecycle-card {
     margin-top: 18px;
+    scroll-margin-top: 84px;
   }
   .lifecycle-copy {
     max-width: 640px;
