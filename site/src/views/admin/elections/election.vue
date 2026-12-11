@@ -49,6 +49,7 @@
       @update:model-value="selectAdminTab"
     >
       <v-tab
+        v-if="ballotsAvailable"
         value="ballots"
         prepend-icon="mdi-ballot-outline"
       >
@@ -96,9 +97,20 @@
     </v-tabs>
 
     <BallotsTab
-      v-if="isAdmin && adminTab === 'ballots'"
+      v-if="isAdmin && adminTab === 'ballots' && ballotsAvailable"
       :election-id="electionId"
     />
+    <v-alert
+      v-else-if="isAdmin && adminTab === 'ballots'"
+      :type="homeownerCountError ? 'error' : 'info'"
+      variant="tonal"
+      class="mb-5"
+    >
+      <template v-if="homeownerCountError">
+        {{ homeownerCountError }}
+      </template>
+      <template v-else> Checking homeowner addresses before showing ballots. </template>
+    </v-alert>
     <section
       v-if="isAdmin && adminTab === 'addresses'"
       class="properties-panel mt-9"
@@ -256,6 +268,8 @@
   const quorumOnlyProxiesEnabled = ref<boolean | null>(null)
   const selfServiceProxiesEnabled = ref<boolean | null>(null)
   const homeownerCount = ref<number | null>(null)
+  const homeownerCountError = ref('')
+  const ballotsAvailable = computed(() => (homeownerCount.value ?? 0) > 0)
   const eventDetailsConfigured = ref<boolean | null>(null)
   const pendingSettingsScroll = ref<string | null>(null)
   const rememberedPropertyId = ref(getRememberedPropertyId(electionId.value))
@@ -268,6 +282,7 @@
 
   function setHomeownerCount(count: number) {
     homeownerCount.value = count
+    if (count === 0 && adminTab.value === 'ballots') selectAdminTab('addresses')
   }
 
   function setEventDetailsConfigured(configured: boolean) {
@@ -276,14 +291,18 @@
 
   async function loadHomeownerCount() {
     homeownerCount.value = null
+    homeownerCountError.value = ''
     if (!isAdmin.value) return
     try {
       const result = await api<{ properties: unknown[] }>(
         `/elections/${electionId.value}/properties`,
       )
       homeownerCount.value = result.properties.length
+      if (!homeownerCount.value && adminTab.value === 'ballots') selectAdminTab('addresses')
     } catch {
       homeownerCount.value = null
+      homeownerCountError.value =
+        'Homeowner addresses could not be checked. Reload this page to try again.'
     }
   }
 
@@ -293,7 +312,8 @@
   }
   function selectAdminTab(value: unknown) {
     if (typeof value !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(value)) return
-    const tab = value as AdminTab
+    let tab = value as AdminTab
+    if (tab === 'ballots' && homeownerCount.value === 0) tab = 'addresses'
     if (tab === 'check-in' && checkInEnabled.value === false) return
     adminTab.value = tab
     if (isAdmin.value && route.params.tab !== tab)
@@ -359,6 +379,7 @@
     () => route.params.tab,
     () => {
       adminTab.value = routeAdminTab()
+      if (adminTab.value === 'ballots' && homeownerCount.value === 0) selectAdminTab('addresses')
     },
   )
   watch([electionId, isAdmin], loadHomeownerCount, { immediate: true })
