@@ -1,6 +1,6 @@
 {
   "name": "@quorumworks/api",
-  "version": "0.1.0",
+  "version": "0.1.0-build-12",
   "license": "MIT",
   "private": false,
   "type": "module",
@@ -21,7 +21,9 @@
     },
     "./migrations/*": "./dist/migrations/*"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "dev": "npm run build && npm run db:migrate && node dist/node/server.js",
     "debug": "nodemon --watch src --ext ts --ignore src/build-info.generated.ts --delay 250ms --exec \"npm run build && node dist/node/server.js\"",

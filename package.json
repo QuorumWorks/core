@@ -1,6 +1,6 @@
 {
   "name": "quorumworks-online",
-  "version": "0.1.0",
+  "version": "0.1.0-build-12",
   "private": true,
   "license": "MIT",
   "workspaces": [
