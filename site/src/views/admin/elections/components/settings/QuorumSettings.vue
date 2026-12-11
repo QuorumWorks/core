@@ -1,5 +1,6 @@
 <template>
   <v-card
+    id="election-quorum-settings"
     variant="outlined"
     class="quorum-settings mt-8 pa-5"
   >

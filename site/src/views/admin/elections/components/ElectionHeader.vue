@@ -94,6 +94,18 @@
         <button
           type="button"
           class="setup-step"
+          :class="{ 'is-complete': quorumRequirementConfigured }"
+          @click="emit('open-quorum-settings')"
+        >
+          <v-icon>{{
+            quorumRequirementConfigured ? 'mdi-check-circle' : 'mdi-circle-outline'
+          }}</v-icon>
+          <span>Set quorum requirement</span>
+          <v-icon class="step-action">mdi-arrow-right</v-icon>
+        </button>
+        <button
+          type="button"
+          class="setup-step"
           :class="{ 'is-complete': proxyRequirementsConfigured }"
           @click="navigateToTab('proxies')"
         >
@@ -196,6 +208,7 @@
     (event: 'self-service-proxies-enabled', enabled: boolean): void
     (event: 'navigate-to-tab', tab: string): void
     (event: 'open-event-settings'): void
+    (event: 'open-quorum-settings'): void
     (event: 'open-election-settings'): void
     (event: 'event-details-configured', configured: boolean): void
   }>()
@@ -212,6 +225,11 @@
       !!election.value &&
       (election.value.proxies_enabled === 1 || election.value.quorum_only_proxies_enabled === 1) &&
       election.value.self_service_proxies_enabled !== 0,
+  )
+  const quorumRequirementConfigured = computed(
+    () =>
+      Number.isInteger(election.value?.quorum_percentage) &&
+      (election.value?.quorum_percentage ?? 0) >= 1,
   )
   const eventDetailsConfigured = computed(
     () =>

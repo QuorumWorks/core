@@ -20,6 +20,7 @@
       @self-service-proxies-enabled="setSelfServiceProxiesEnabled"
       @navigate-to-tab="selectAdminTab"
       @open-event-settings="openEventSettings"
+      @open-quorum-settings="openQuorumSettings"
       @open-election-settings="openElectionSettings"
       @event-details-configured="setEventDetailsConfigured"
     >
@@ -301,6 +302,10 @@
 
   function openEventSettings() {
     openSettingsSection('election-meeting-details')
+  }
+
+  function openQuorumSettings() {
+    openSettingsSection('election-quorum-settings')
   }
 
   function openElectionSettings() {

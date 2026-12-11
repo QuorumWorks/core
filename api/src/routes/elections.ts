@@ -100,7 +100,7 @@ export function makeElectionRoutes(
     const election = {
       id: crypto.randomUUID(), name, description,
       entry_code: makeCode(), status: 'draft' as const,
-      president_property_id: null, quorum_percentage: 50,
+      president_property_id: null, quorum_percentage: 100,
       check_in_enabled: hosted ? (body.checkInEnabled === undefined ? 1 : Number(body.checkInEnabled)) : 0,
       proxies_enabled: hosted ? (body.proxiesEnabled === undefined ? 1 : Number(body.proxiesEnabled)) : 0,
       quorum_only_proxies_enabled: hosted ? (body.quorumOnlyProxiesEnabled === undefined ? 1 : Number(body.quorumOnlyProxiesEnabled)) : 0,
