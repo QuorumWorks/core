@@ -61,6 +61,7 @@ export function renderBrandedEmail(options: {
 </html>`
 }
 import { buildInfo as defaultBuildInfo, type BuildInfo } from '../build-info.generated.js'
+export { defaultBuildInfo as coreBuildInfo }
 export type EmailConfig = {
   provider?: string
   from?: string
@@ -97,7 +98,7 @@ function escapeHtml(value: string): string {
   )
 }
 
-function addBuildInfoFooter(message: EmailMessage, info: BuildInfo): EmailMessage {
+export function addBuildInfoFooter(message: EmailMessage, info: BuildInfo): EmailMessage {
   const commitUrl = (hash: string) =>
     /^[\da-f]{7,40}$/i.test(hash)
       ? `https://github.com/QuorumWorks/quorum-works-core/commit/${hash}`
