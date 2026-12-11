@@ -91,7 +91,6 @@
           label="Access code"
           placeholder="EABC-EFGH-7K2M"
           maxlength="14"
-          variant="outlined"
           density="comfortable"
           hide-details
           @update:model-value="formatEntryCode"
@@ -197,14 +196,12 @@
           v-model="name"
           label="Election name"
           placeholder="2026 Annual HOA Election"
-          variant="outlined"
           autofocus
         />
         <v-textarea
           v-model="description"
           label="Description (optional)"
           rows="3"
-          variant="outlined"
         />
         <v-alert
           v-if="createError"

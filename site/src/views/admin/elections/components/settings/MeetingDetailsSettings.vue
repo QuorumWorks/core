@@ -20,7 +20,6 @@
       v-model="meetingAtInput"
       label="Voting date and time"
       type="datetime-local"
-      variant="outlined"
       clearable
       :hint="`Shown in the local time zone of the computer used to print the handouts (${localTimeZone}).`"
       persistent-hint
@@ -33,7 +32,6 @@
       class="mt-2"
       label="Meeting location (optional)"
       placeholder="Community clubhouse, 123 Main Street"
-      variant="outlined"
       maxlength="500"
       hint="Printed on homeowner handouts and shown on the election page."
       persistent-hint
@@ -46,7 +44,6 @@
       placeholder="https://meet.example.com/your-meeting"
       type="url"
       autocomplete="url"
-      variant="outlined"
       maxlength="2048"
       hint="Homeowners see this link on the election page after entering the election code."
       persistent-hint

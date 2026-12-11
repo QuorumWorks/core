@@ -141,7 +141,6 @@
               item-title="address"
               item-value="id"
               label="Who would you like to vote for you?"
-              variant="outlined"
               density="comfortable"
               hide-details
               class="mb-3"

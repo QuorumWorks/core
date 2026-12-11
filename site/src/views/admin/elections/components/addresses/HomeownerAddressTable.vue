@@ -6,7 +6,6 @@
         label="Filter addresses"
         placeholder="Search addresses or contacts"
         prepend-inner-icon="mdi-magnify"
-        variant="outlined"
         density="compact"
         clearable
         hide-details
@@ -149,7 +148,6 @@
               aria-label="Filter by property address"
               placeholder="Filter address"
               density="compact"
-              variant="outlined"
               clearable
               hide-details
             />
@@ -160,7 +158,6 @@
               aria-label="Filter by mailing address"
               placeholder="Filter mailing"
               density="compact"
-              variant="outlined"
               clearable
               hide-details
             />
@@ -171,7 +168,6 @@
               aria-label="Filter by entry code"
               placeholder="Filter code"
               density="compact"
-              variant="outlined"
               clearable
               hide-details
             />
@@ -182,7 +178,6 @@
               aria-label="Filter by email"
               placeholder="Filter email"
               density="compact"
-              variant="outlined"
               clearable
               hide-details
             />
@@ -193,7 +188,6 @@
               aria-label="Filter by phone number"
               placeholder="Filter phone"
               density="compact"
-              variant="outlined"
               clearable
               hide-details
             />
@@ -207,7 +201,6 @@
               item-value="value"
               placeholder="Any status"
               density="compact"
-              variant="outlined"
               clearable
               hide-details
             />

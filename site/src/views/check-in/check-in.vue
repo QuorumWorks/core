@@ -26,7 +26,6 @@
             v-model="helperName"
             label="Your name"
             autocomplete="name"
-            variant="outlined"
             maxlength="120"
           />
           <v-text-field
@@ -36,7 +35,6 @@
             autocomplete="off"
             inputmode="text"
             maxlength="9"
-            variant="outlined"
             @update:model-value="formatHelperCode"
           />
           <v-btn
@@ -85,7 +83,6 @@
             v-model="helperName"
             label="Your name (shown in the check-in list)"
             autocomplete="name"
-            variant="outlined"
             maxlength="120"
           />
           <v-autocomplete
@@ -97,7 +94,6 @@
             return-object
             label="Search property address"
             placeholder="Start typing an address"
-            variant="outlined"
             no-filter
             :loading="searching"
             :disabled="!codeVerified"

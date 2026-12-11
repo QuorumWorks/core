@@ -50,7 +50,6 @@
                 label="Election name"
                 placeholder="2026 Annual HOA Election"
                 maxlength="160"
-                variant="outlined"
                 autofocus
               />
               <v-textarea
@@ -59,7 +58,6 @@
                 placeholder="Annual meeting and board election"
                 rows="3"
                 maxlength="2000"
-                variant="outlined"
               />
             </div>
           </v-stepper-window-item>
@@ -115,7 +113,6 @@
                 label="Meeting location"
                 placeholder="Community clubhouse, 123 Main Street"
                 maxlength="500"
-                variant="outlined"
                 hint="Homeowners will see this on the election page and printed materials."
                 persistent-hint
               />
@@ -126,7 +123,6 @@
                 placeholder="https://meet.example.com/your-meeting"
                 type="url"
                 maxlength="2048"
-                variant="outlined"
                 hint="You can add or change the link later in Settings."
                 persistent-hint
               />
@@ -144,7 +140,6 @@
                 v-model="meetingAt"
                 label="Meeting date and time"
                 type="datetime-local"
-                variant="outlined"
               />
             </div>
           </v-stepper-window-item>

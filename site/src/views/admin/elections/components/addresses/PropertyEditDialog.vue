@@ -22,32 +22,27 @@
       <v-text-field
         v-model="editAddress"
         label="Property address"
-        variant="outlined"
         class="mt-5"
       />
       <v-text-field
         v-model="editMailingAddress"
         label="Mailing address (optional)"
         placeholder="Leave blank if same as property address"
-        variant="outlined"
         maxlength="500"
       />
       <v-text-field
         v-model="editOwnerName"
         label="Homeowner name (optional)"
-        variant="outlined"
       />
       <v-textarea
         v-model="editEmails"
         label="Email addresses (comma-separated)"
         rows="2"
-        variant="outlined"
       />
       <v-textarea
         v-model="editPhoneNumbers"
         label="Phone numbers (comma-separated)"
         rows="2"
-        variant="outlined"
       />
       <v-switch
         v-model="editInGoodStanding"

@@ -45,7 +45,6 @@
         min="1"
         max="100"
         suffix="%"
-        variant="outlined"
         :disabled="locked || loading || saving"
       />
       <v-btn

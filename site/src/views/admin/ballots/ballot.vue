@@ -55,7 +55,6 @@
           <v-text-field
             v-model="question.prompt"
             label="Question"
-            variant="outlined"
             class="mt-3"
           />
           <OptionListEditor v-model="question.options" />
@@ -64,7 +63,6 @@
             label="Maximum selections"
             type="number"
             min="1"
-            variant="outlined"
           />
         </div>
         <div class="d-flex ga-2">
@@ -95,13 +93,11 @@
               v-model="closeAt"
               label="Close at"
               type="datetime-local"
-              variant="outlined"
             />
             <v-text-field
               v-model="timezone"
               label="IANA timezone"
               placeholder="America/Denver"
-              variant="outlined"
             />
           </div>
           <div class="d-flex justify-end">

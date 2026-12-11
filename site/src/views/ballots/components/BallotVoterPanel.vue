@@ -31,7 +31,6 @@
         item-title="address"
         item-value="id"
         label="Select your property address"
-        variant="outlined"
         density="comfortable"
         hide-details
         class="mt-3"

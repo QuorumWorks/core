@@ -60,42 +60,36 @@
             v-model="addressColumn"
             :items="columnChoices"
             label="Property address column (required)"
-            variant="outlined"
             density="comfortable"
           />
           <v-select
             v-model="mailingAddressColumn"
             :items="columnChoices"
             label="Mailing address column (optional)"
-            variant="outlined"
             density="comfortable"
           />
           <v-select
             v-model="ownerNameColumn"
             :items="columnChoices"
             label="Homeowner name column (optional)"
-            variant="outlined"
             density="comfortable"
           />
           <v-select
             v-model="emailColumn"
             :items="columnChoices"
             label="Email addresses column (optional)"
-            variant="outlined"
             density="comfortable"
           />
           <v-select
             v-model="phoneColumn"
             :items="columnChoices"
             label="Phone numbers column (optional)"
-            variant="outlined"
             density="comfortable"
           />
           <v-select
             v-model="standingColumn"
             :items="columnChoices"
             label="Good-standing column (optional)"
-            variant="outlined"
             density="comfortable"
           />
           <div
@@ -106,7 +100,6 @@
               v-model="standingMeaning"
               :items="standingMeanings"
               label="This column’s values indicate"
-              variant="outlined"
               density="comfortable"
             />
             <v-expand-transition>
@@ -121,7 +114,6 @@
                   prefix="≥"
                   aria-label="Minimum good-standing value"
                   placeholder="Min"
-                  variant="outlined"
                   density="compact"
                   hide-details
                 />
@@ -132,7 +124,6 @@
                   prefix="≤"
                   aria-label="Maximum good-standing value"
                   placeholder="Max"
-                  variant="outlined"
                   density="compact"
                   hide-details
                 />
@@ -214,7 +205,6 @@
             v-model="previewRowLimit"
             :items="[5, 10, 25, 50, 100]"
             label="Rows shown"
-            variant="outlined"
             density="compact"
             hide-details
             class="preview-row-limit"

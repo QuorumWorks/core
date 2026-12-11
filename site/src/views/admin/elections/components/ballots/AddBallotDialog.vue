@@ -22,7 +22,6 @@
         v-model="ballotName"
         label="Ballot name"
         placeholder="Board of Directors"
-        variant="outlined"
         autofocus
       />
       <v-alert

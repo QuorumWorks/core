@@ -17,7 +17,6 @@
       return-object
       label="Search property address"
       placeholder="Start typing an address"
-      variant="outlined"
       no-filter
       :loading="searching"
       clearable

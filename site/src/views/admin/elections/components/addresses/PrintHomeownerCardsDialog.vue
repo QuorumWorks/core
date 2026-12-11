@@ -26,7 +26,6 @@
         v-model="paperSize"
         :items="paperSizes"
         label="Paper size"
-        variant="outlined"
         class="mt-4"
       />
       <v-switch

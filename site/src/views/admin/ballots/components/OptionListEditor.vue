@@ -46,7 +46,6 @@
         <v-text-field
           v-model="row.value"
           :label="`Option ${index + 1}`"
-          variant="outlined"
           density="comfortable"
           hide-details="auto"
           :disabled="disabled"

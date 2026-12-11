@@ -22,7 +22,6 @@
         v-model="address"
         label="Property address"
         placeholder="12 Cedar Lane"
-        variant="outlined"
         autofocus
         class="mt-5"
         @keyup.enter="$emit('add-address')"
@@ -31,27 +30,23 @@
         v-model="mailingAddress"
         label="Mailing address (optional)"
         placeholder="Leave blank if same as property address"
-        variant="outlined"
         maxlength="500"
       />
       <v-text-field
         v-model="ownerName"
         label="Homeowner name (optional)"
-        variant="outlined"
       />
       <v-text-field
         v-model="email"
         label="Email (optional)"
         type="email"
         autocomplete="email"
-        variant="outlined"
       />
       <v-text-field
         v-model="phoneNumber"
         label="Phone (optional)"
         type="tel"
         autocomplete="tel"
-        variant="outlined"
       />
       <v-alert
         v-if="propertyError && propertyMessage"

@@ -30,7 +30,6 @@
         v-model.trim="contact"
         label="Email address or phone number"
         autocomplete="off"
-        variant="outlined"
         :disabled="loading || verified"
         @keyup.enter="verify"
       />

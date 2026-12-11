@@ -38,7 +38,6 @@
         item-title="address"
         item-value="id"
         label="Select your property address"
-        variant="outlined"
         autocomplete="off"
         :disabled="loading || !properties.length"
       />

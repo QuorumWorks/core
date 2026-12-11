@@ -12,7 +12,6 @@
         label="Email address"
         type="email"
         autocomplete="email"
-        variant="outlined"
         @keyup.enter="submit"
       />
       <v-alert
@@ -52,7 +51,6 @@
           autocomplete="one-time-code"
           maxlength="9"
           placeholder="1234-5678"
-          variant="outlined"
           @update:model-value="formatCode"
           @keyup.enter="verifyCode"
         />
