@@ -199,6 +199,11 @@
         >
           {{ resultError }}
         </v-alert>
+        <ElectionOfficialCodeEntry
+          v-if="ballot.result_official_code_available"
+          :ballot-id="ballot.id"
+          class="mb-5"
+        />
         <div
           v-for="result in results"
           :key="result.question"
@@ -231,13 +236,18 @@
   import BallotVoterPanel from './components/BallotVoterPanel.vue'
   import VoterAddressVerification from '../../components/VoterAddressVerification.vue'
   import BallotResultsChart from '../../components/BallotResultsChart.vue'
+  import ElectionOfficialCodeEntry from './components/ElectionOfficialCodeEntry.vue'
   import { buildInfo } from '../../buildInfo'
   import { getVoterVerification, saveVoterVerification } from '../../utils/voterVerification'
 
   type Option = { id: string; label: string; position: number }
   type Question = { id: string; prompt: string; max_selections: number; options: Option[] }
   type Property = { id: string; address: string }
-  type BallotDetails = Ballot & { election_id: string; timezone: string | null }
+  type BallotDetails = Ballot & {
+    election_id: string
+    timezone: string | null
+    result_official_code_available: boolean
+  }
   type Result = {
     question: string
     maxSelections: number

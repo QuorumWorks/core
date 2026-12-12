@@ -526,9 +526,12 @@ export function makePublicRoutes(
     const ballot = await db.selectFrom('ballots').select(['id', 'election_id', 'name', 'status', 'close_at', 'timezone']).where('id', '=', c.req.param('id')).executeTakeFirst()
     if (!ballot) return c.json({ error: 'ballot_not_found' }, 404)
     if (ballot.status !== 'open' && ballot.status !== 'closed') return c.json({ error: 'ballot_not_open' }, 409)
+    const resultOfficialCode = ballot.status === 'closed'
+      ? await db.selectFrom('result_official_codes').select('id').where('ballot_id', '=', ballot.id).executeTakeFirst()
+      : null
     const questions = await db.selectFrom('questions').selectAll().where('ballot_id', '=', ballot.id).orderBy('position').execute()
     const result = await Promise.all(questions.map(async (question) => ({ ...question, options: await db.selectFrom('options').select(['id', 'label', 'position']).where('question_id', '=', question.id).orderBy('position').execute() })))
-    return c.json({ ballot, questions: result })
+    return c.json({ ballot: { ...ballot, result_official_code_available: Boolean(resultOfficialCode) }, questions: result })
   })
 
   routes.get('/ballots/:id/status', async (c) => {
