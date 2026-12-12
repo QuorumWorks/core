@@ -390,7 +390,13 @@
     syncVoterTimers,
     { immediate: true },
   )
-  onUnmounted(stopVoterTimers)
+  document.addEventListener('visibilitychange', refreshStatusWhenVisible)
+  window.addEventListener('focus', refreshStatusWhenVisible)
+  onUnmounted(() => {
+    stopVoterTimers()
+    document.removeEventListener('visibilitychange', refreshStatusWhenVisible)
+    window.removeEventListener('focus', refreshStatusWhenVisible)
+  })
 
   async function loadBallot() {
     const id = String(route.params.id)
@@ -531,6 +537,11 @@
       window.removeEventListener(eventName, resetInactivityTimer)
   }
 
+  function refreshStatusWhenVisible() {
+    if (document.visibilityState === 'visible' && ballot.value?.status === 'closed')
+      void pollStatus()
+  }
+
   function resetInactivityTimer() {
     if (inactivityTimer) clearTimeout(inactivityTimer)
     inactivityTimer = setTimeout(() => {
@@ -549,7 +560,7 @@
           close_at: string | null
           result_official_code_available: boolean
         }
-      }>(`/public/ballots/${ballot.value.id}/status`)
+      }>(`/public/ballots/${ballot.value.id}/status`, { cache: 'no-store' })
       const wasOpen = ballot.value.status === 'open'
       ballot.value = {
         ...ballot.value,

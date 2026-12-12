@@ -535,6 +535,7 @@ export function makePublicRoutes(
   })
 
   routes.get('/ballots/:id/status', async (c) => {
+    c.header('Cache-Control', 'no-store, max-age=0')
     const db = c.get('db')
     const ballotId = c.req.param('id')
     let ballot = await db.selectFrom('ballots').select(['id', 'status', 'close_at'])
