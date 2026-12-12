@@ -60,7 +60,7 @@ jobs:
     needs:
       - validate
       - commit-build-version
-    uses: QuorumWorks/SaSS/.github/workflows/build-hosted.yml@master
+    uses: ./.github/workflows/build-hosted.yml
     with:
       core_ref: master
     secrets:

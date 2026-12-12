@@ -1,0 +1,94 @@
+name: Build Hosted application
+
+on:
+  workflow_call:
+    inputs:
+      core_ref:
+        description: Core branch, tag, or commit to build against
+        required: false
+        default: master
+        type: string
+    secrets:
+      saas_checkout_token:
+        description: Read-only token for checking out the private Hosted repository
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-hosted:
+    name: Build Hosted application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Hosted checkout access
+        env:
+          SAAS_BUILD_READ_TOKEN: ${{ secrets.saas_checkout_token }}
+        run: |
+          if [ -z "$SAAS_BUILD_READ_TOKEN" ]; then
+            echo "::error::Set the Core repository secret SAAS_BUILD_READ_TOKEN to a token with read-only Contents access to QuorumWorks/SaSS."
+            exit 1
+          fi
+
+      - name: Check out Core
+        uses: actions/checkout@v7
+        with:
+          repository: QuorumWorks/core
+          ref: ${{ inputs.core_ref }}
+          path: quorumworks.online/core
+
+      - name: Check out Hosted
+        uses: actions/checkout@v7
+        with:
+          repository: QuorumWorks/SaSS
+          ref: master
+          path: quorumworks.online/saas
+          token: ${{ secrets.saas_checkout_token }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            quorumworks.online/core/package-lock.json
+            quorumworks.online/saas/package-lock.json
+
+      - name: Install Core dependencies
+        working-directory: quorumworks.online/core
+        run: npm ci
+
+      - name: Build Core API package
+        working-directory: quorumworks.online/core
+        run: npm run build --workspace @quorumworks/api
+
+      - name: Install Hosted dependencies
+        working-directory: quorumworks.online/saas
+        run: npm ci
+
+      - name: Sync Core migrations
+        working-directory: quorumworks.online/saas
+        run: npm run sync:core-migrations
+
+      - name: Capture Hosted revision
+        id: hosted-revision
+        working-directory: quorumworks.online/saas
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Hosted build information
+        working-directory: quorumworks.online/saas
+        env:
+          SAAS_GIT_SHA: ${{ steps.hosted-revision.outputs.sha }}
+        run: npm run build:hosted-info --workspace @quorumworks/saas-backend
+
+      - name: Check Vue formatting
+        working-directory: quorumworks.online/saas
+        run: npm run format:vue:check
+
+      - name: Check types
+        working-directory: quorumworks.online/saas
+        run: npm run check
+
+      - name: Build Hosted Worker and frontend
+        working-directory: quorumworks.online/saas
+        run: npm run build
