@@ -385,7 +385,11 @@
   watch(() => [route.params.id, route.query.propertyCode, route.query.propertyId], loadBallot, {
     immediate: true,
   })
-  watch(() => [ballot.value?.id, ballot.value?.status], syncVoterTimers, { immediate: true })
+  watch(
+    () => [ballot.value?.id, ballot.value?.status, ballot.value?.result_official_code_available],
+    syncVoterTimers,
+    { immediate: true },
+  )
   onUnmounted(stopVoterTimers)
 
   async function loadBallot() {
@@ -435,8 +439,7 @@
             await api<{ results: Result[] }>(`/public/ballots/${id}/results`)
           ).results
         } catch (cause) {
-          resultError.value =
-            cause instanceof Error ? cause.message : 'Sign in as a representative to view results.'
+          resultError.value = isAuthorizationError(cause) ? '' : 'Could not load ballot results.'
         }
       }
     } catch (cause) {
@@ -487,6 +490,12 @@
     saveVoterVerification(ballot.value.election_id, propertyId.value, value)
   }
 
+  function isAuthorizationError(cause: unknown) {
+    return (
+      cause instanceof Error && /unauthori[sz]ed|forbidden|\b(?:401|403)\b/i.test(cause.message)
+    )
+  }
+
   function returnToAdmin() {
     window.close()
     window.setTimeout(() => {
@@ -496,6 +505,11 @@
 
   function syncVoterTimers() {
     stopVoterTimers()
+    if (ballot.value?.status === 'closed') {
+      if (!ballot.value.result_official_code_available)
+        statusPollTimer = setInterval(() => void pollStatus(), 5_000)
+      return
+    }
     if (ballot.value?.status !== 'open') return
     countdownTimer = setInterval(() => {
       clockNow.value = Date.now()
@@ -530,21 +544,26 @@
     statusPolling = true
     try {
       const response = await api<{
-        ballot: { status: 'open' | 'closed'; close_at: string | null }
+        ballot: {
+          status: 'open' | 'closed'
+          close_at: string | null
+          result_official_code_available: boolean
+        }
       }>(`/public/ballots/${ballot.value.id}/status`)
+      const wasOpen = ballot.value.status === 'open'
       ballot.value = {
         ...ballot.value,
         status: response.ballot.status,
         close_at: response.ballot.close_at,
+        result_official_code_available: response.ballot.result_official_code_available,
       }
-      if (response.ballot.status === 'closed') {
+      if (wasOpen && response.ballot.status === 'closed') {
         try {
           results.value = (
             await api<{ results: Result[] }>(`/public/ballots/${ballot.value.id}/results`)
           ).results
         } catch (cause) {
-          resultError.value =
-            cause instanceof Error ? cause.message : 'Sign in as a representative to view results.'
+          resultError.value = isAuthorizationError(cause) ? '' : 'Could not load ballot results.'
         }
       }
     } catch {

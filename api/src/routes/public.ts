@@ -549,7 +549,10 @@ export function makePublicRoutes(
       ballot = await db.selectFrom('ballots').select(['id', 'status', 'close_at'])
         .where('id', '=', ballotId).executeTakeFirstOrThrow()
     }
-    return c.json({ ballot })
+    const resultOfficialCode = ballot.status === 'closed'
+      ? await db.selectFrom('result_official_codes').select('id').where('ballot_id', '=', ballotId).executeTakeFirst()
+      : null
+    return c.json({ ballot: { ...ballot, result_official_code_available: Boolean(resultOfficialCode) } })
   })
 
   routes.get('/ballots/:id/voter-status/:propertyId', async (c) => {

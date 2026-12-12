@@ -54,3 +54,14 @@ jobs:
           git add package.json package-lock.json api/package.json site/package.json
           git commit -m "chore: stamp master build version ${{ github.run_number }}"
           git push
+
+  build-hosted:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs:
+      - validate
+      - commit-build-version
+    uses: QuorumWorks/SaSS/.github/workflows/build-hosted.yml@master
+    with:
+      core_ref: master
+    secrets:
+      saas_checkout_token: ${{ secrets.SAAS_BUILD_READ_TOKEN }}
