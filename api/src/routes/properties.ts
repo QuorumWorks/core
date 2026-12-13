@@ -72,8 +72,13 @@ export function makePropertyRoutes(binding?: D1Database) {
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     if (election.status === 'closed') return c.json({ error: 'election_closed', message: 'Addresses cannot be added to a closed election.' }, 409)
     const body = await c.req.json<{ address?: string; mailingAddress?: string; ownerName?: string; emails?: string[]; phoneNumbers?: string[] }>().catch(() => ({} as { address?: string; mailingAddress?: string; ownerName?: string; emails?: string[]; phoneNumbers?: string[] }))
-    const address = body.address?.trim()
+    const address = typeof body.address === 'string' ? cleanAddress(body.address) : ''
     if (!address || address.length > 255) return c.json({ error: 'invalid_address' }, 400)
+    const existingAddresses = await db.selectFrom('properties').select('address')
+      .where('election_id', '=', electionId).execute()
+    if (existingAddresses.some((property) => addressKey(property.address) === addressKey(address))) {
+      return c.json({ error: 'duplicate_address', message: 'That address is already listed for this election.' }, 409)
+    }
     const ownerName = body.ownerName?.trim() || null
     if (ownerName && ownerName.length > 255) return c.json({ error: 'invalid_owner_name' }, 400)
     const mailingAddress = body.mailingAddress?.trim() || null

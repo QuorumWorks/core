@@ -431,7 +431,7 @@ export function makeElectionRoutes(
     const election = await db.selectFrom('elections').select(['id', 'check_in_enabled']).where('id', '=', electionId).executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     if (election.check_in_enabled !== 1) return c.json({ error: 'check_in_disabled', message: 'Check-in is disabled for this election.' }, 409)
-    const properties = await db.selectFrom('properties').select(['id', 'address', 'owner_name', 'emails', 'phone_numbers'])
+    const properties = await db.selectFrom('properties').select(['id', 'election_id', 'address', 'owner_name', 'emails', 'phone_numbers'])
       .where('election_id', '=', electionId).where('in_good_standing', '=', 1)
       .where(sql<boolean>`${Number(query.length === 0)} OR LOWER(address) LIKE ${`%${query.toLowerCase()}%`}`).orderBy('address').limit(25).execute()
     const checkedIns = properties.length ? await db.selectFrom('election_checkins').select('property_id')

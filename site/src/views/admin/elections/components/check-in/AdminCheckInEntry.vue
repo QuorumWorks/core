@@ -79,12 +79,18 @@
   const error = ref('')
   const confirmError = ref('')
   let searchTimer: ReturnType<typeof setTimeout> | undefined
+  let searchSequence = 0
 
   watch(
     () => props.electionId,
     () => {
+      searchSequence++
+      if (searchTimer) clearTimeout(searchTimer)
       matches.value = []
       query.value = ''
+      selectedProperty.value = null
+      confirmOpen.value = false
+      searching.value = false
     },
   )
   watch(query, (value) => {
@@ -101,21 +107,25 @@
   }
 
   async function searchAddresses(value: string) {
+    const electionId = props.electionId
+    const sequence = ++searchSequence
     searching.value = true
     error.value = ''
     try {
       const response = await api<{ properties: CheckInProperty[] }>(
-        `/elections/${props.electionId}/check-in/search`,
+        `/elections/${electionId}/check-in/search`,
         {
           method: 'POST',
           body: JSON.stringify({ query: value }),
         },
       )
-      matches.value = response.properties
+      if (sequence !== searchSequence || electionId !== props.electionId) return
+      matches.value = response.properties.filter((property) => property.election_id === electionId)
     } catch (cause) {
+      if (sequence !== searchSequence || electionId !== props.electionId) return
       error.value = cause instanceof Error ? cause.message : 'Could not search addresses.'
     } finally {
-      searching.value = false
+      if (sequence === searchSequence) searching.value = false
     }
   }
 

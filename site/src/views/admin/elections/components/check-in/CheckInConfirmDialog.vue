@@ -66,6 +66,7 @@
 <script setup lang="ts">
   export type CheckInProperty = {
     id: string
+    election_id: string
     address: string
     owner_name: string | null
     emails: string | null
