@@ -203,6 +203,7 @@
   }>()
   const emit = defineEmits<{
     (event: 'check-in-enabled', enabled: boolean): void
+    (event: 'election-state', value: { status: string; meetingAt: string | null }): void
     (event: 'proxies-enabled', enabled: boolean): void
     (event: 'quorum-only-proxies-enabled', enabled: boolean): void
     (event: 'self-service-proxies-enabled', enabled: boolean): void
@@ -253,6 +254,10 @@
     try {
       const result = await api<{ election: Election }>(`/public/elections/${props.electionId}`)
       election.value = result.election
+      emit('election-state', {
+        status: result.election.status,
+        meetingAt: result.election.meeting_at ?? null,
+      })
       emit('check-in-enabled', result.election.check_in_enabled === 1)
       emit('proxies-enabled', result.election.proxies_enabled === 1)
       emit('quorum-only-proxies-enabled', result.election.quorum_only_proxies_enabled === 1)

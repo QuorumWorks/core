@@ -6,8 +6,8 @@
     <div class="eyebrow">VERIFY YOUR ADDRESS</div>
     <h3 class="mt-1">Confirm the contact information on file</h3>
     <p class="muted mt-2">
-      Enter an email address or phone number already listed for {{ propertyAddress }}. It will be
-      checked against the election records.
+      Enter an email address or phone number already listed for this property. It will be checked
+      against the election records.
     </p>
     <v-alert
       v-if="error"
@@ -93,6 +93,7 @@
   .address-verification-card {
     margin-bottom: 18px;
     border-color: #dbe5dc;
+    background: #fff;
   }
   .verification-controls {
     display: flex;

@@ -15,6 +15,7 @@
       :homeowner-count="homeownerCount"
       :event-details-configured="eventDetailsConfigured"
       @check-in-enabled="setCheckInEnabled"
+      @election-state="setElectionState"
       @proxies-enabled="setProxiesEnabled"
       @quorum-only-proxies-enabled="setQuorumOnlyProxiesEnabled"
       @self-service-proxies-enabled="setSelfServiceProxiesEnabled"
@@ -33,6 +34,17 @@
         />
       </template>
     </ElectionHeader>
+    <v-card
+      v-if="!isAdmin && voterAddress"
+      variant="outlined"
+      class="verified-address-banner mb-6 pa-4"
+      role="status"
+    >
+      <span class="eyebrow">{{
+        voterAddressAuthorized ? 'YOUR VERIFIED ADDRESS' : 'SELECTED ADDRESS'
+      }}</span>
+      <strong>{{ voterAddress }}</strong>
+    </v-card>
     <slot
       name="election-actions"
       :election-id="electionId"
@@ -81,8 +93,20 @@
         v-if="checkInEnabled !== false"
         value="check-in"
         prepend-icon="mdi-account-check-outline"
+        :disabled="electionStatus !== 'active'"
       >
-        Check-in
+        <v-tooltip
+          :text="
+            electionStatus !== 'active'
+              ? 'Open the election in Settings to enable check-in.'
+              : 'Check-in'
+          "
+          location="bottom"
+        >
+          <template #activator="{ props: tooltipProps }">
+            <span v-bind="tooltipProps">Check-in</span>
+          </template>
+        </v-tooltip>
       </v-tab>
       <v-tab
         value="settings"
@@ -176,7 +200,9 @@
         @access-change="setVoterAccess"
       />
       <div
-        v-if="proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false"
+        v-if="
+          voterAddressAuthorized && (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false)
+        "
         class="section-heading"
       >
         <div>
@@ -185,12 +211,13 @@
         </div>
       </div>
       <VoterAuthorityOverview
-        v-if="proxiesEnabled !== false && voterAddressAuthorized"
+        v-if="voterAddressAuthorized && proxiesEnabled !== false"
         :election-id="electionId"
         :property-id="rememberedPropertyId"
       />
       <VoterProxyForm
         v-if="
+          voterAddressAuthorized &&
           selfServiceProxiesEnabled !== false &&
           (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false) &&
           rememberedPropertyId
@@ -202,6 +229,7 @@
       />
       <v-alert
         v-if="
+          voterAddressAuthorized &&
           selfServiceProxiesEnabled === false &&
           (proxiesEnabled !== false || quorumOnlyProxiesEnabled !== false)
         "
@@ -212,10 +240,12 @@
         administrator if you need to update your proxy.
       </v-alert>
       <VoterBallots
+        v-if="voterAddressAuthorized"
         :election-id="electionId"
         :property-code="propertyCode"
         :property-id="rememberedPropertyId"
         :verified="voterAddressAuthorized"
+        :polling-enabled="sameDayHostedEvent"
       />
     </section>
     <SettingsTab
@@ -263,6 +293,8 @@
   const isAdmin = computed(() => route.path.startsWith('/admin/elections/'))
   const adminTab = ref(routeAdminTab())
   const checkInEnabled = ref<boolean | null>(null)
+  const electionStatus = ref('')
+  const meetingAt = ref<string | null>(null)
   const proxiesEnabled = ref<boolean | null>(null)
   const quorumOnlyProxiesEnabled = ref<boolean | null>(null)
   const selfServiceProxiesEnabled = ref<boolean | null>(null)
@@ -273,10 +305,24 @@
   const pendingSettingsScroll = ref<string | null>(null)
   const rememberedPropertyId = ref(getRememberedPropertyId(electionId.value))
   const voterAddressAuthorized = ref(false)
+  const voterAddress = ref('')
+  const sameDayHostedEvent = computed(() => {
+    if (!meetingAt.value) return false
+    const meeting = new Date(meetingAt.value)
+    const now = new Date()
+    return Number.isFinite(meeting.getTime()) && meeting.toDateString() === now.toDateString()
+  })
 
-  function setVoterAccess(value: { propertyId: string; authorized: boolean }) {
+  function setVoterAccess(value: { propertyId: string; address: string; authorized: boolean }) {
     rememberedPropertyId.value = value.propertyId
     voterAddressAuthorized.value = value.authorized
+    voterAddress.value = value.address
+  }
+
+  function setElectionState(value: { status: string; meetingAt: string | null }) {
+    electionStatus.value = value.status
+    meetingAt.value = value.meetingAt
+    if (value.status !== 'active' && adminTab.value === 'check-in') selectAdminTab('settings')
   }
 
   function setHomeownerCount(count: number) {
@@ -313,7 +359,8 @@
     if (typeof value !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(value)) return
     let tab = value as AdminTab
     if (tab === 'ballots' && homeownerCount.value === 0) tab = 'addresses'
-    if (tab === 'check-in' && checkInEnabled.value === false) return
+    if (tab === 'check-in' && (checkInEnabled.value === false || electionStatus.value !== 'active'))
+      return
     adminTab.value = tab
     if (isAdmin.value && route.params.tab !== tab)
       void router.push(`/admin/elections/${electionId.value}/${tab}`)
@@ -391,5 +438,15 @@
 <style scoped>
   .admin-election-tabs {
     border-bottom: 1px solid #e2e8e1;
+  }
+  .verified-address-banner {
+    display: grid;
+    gap: 4px;
+    border-color: #dce5dc;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .verified-address-banner strong {
+    color: #304238;
   }
 </style>

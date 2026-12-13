@@ -21,16 +21,6 @@
       >
         <div class="eyebrow mb-3">YOUR OPTIONS</div>
         <div
-          v-if="selectedProperty && currentAssignment"
-          class="code-selected-property"
-        >
-          <span class="eyebrow">YOUR PROPERTY</span>
-          <strong>{{ selectedProperty.address }}</strong>
-          <small>
-            {{ propertyCode ? 'Selected from your homeowner code' : 'Locked for this election' }}
-          </small>
-        </div>
-        <div
           v-else
           class="muted"
         >
@@ -242,7 +232,10 @@
     () => election.value?.status === 'active' && ballots.value.every((ballot) => !ballot.opened_at),
   )
   const proxyOptions = computed(() =>
-    properties.value.filter((property) => property.id !== props.propertyId),
+    properties.value.filter(
+      (property) =>
+        property.id !== props.propertyId && property.id !== election.value?.president_property_id,
+    ),
   )
   const submitLabel = computed(() =>
     proxyIntent.value === 'quorum_only' ? 'Count me toward quorum' : 'Assign proxy',

@@ -7,19 +7,6 @@
       variant="outlined"
       class="authority-card"
     >
-      <div
-        v-if="proxies.length"
-        class="authority-address"
-      >
-        <div class="eyebrow">YOUR ACTIVE ADDRESS</div>
-        <strong v-if="activeAddress">{{ activeAddress }}</strong>
-        <span
-          v-else
-          class="muted"
-        >
-          Enter your homeowner code or choose an address on a ballot.
-        </span>
-      </div>
       <v-progress-linear
         v-if="loading"
         indeterminate
@@ -80,7 +67,6 @@
   type Property = { id: string; address: string }
 
   const props = defineProps<{ electionId: string; propertyId: string }>()
-  const activeAddress = ref('')
   const proxies = ref<Property[]>([])
   const loading = ref(false)
   const error = ref('')
@@ -90,7 +76,6 @@
 
   async function load() {
     const sequence = ++loadSequence
-    activeAddress.value = ''
     proxies.value = []
     error.value = ''
     if (!props.propertyId) {
@@ -104,9 +89,10 @@
         `/public/elections/${props.electionId}`,
       )
       if (sequence !== loadSequence) return
-      activeAddress.value =
-        election.properties.find((property) => property.id === props.propertyId)?.address ?? ''
-      if (!activeAddress.value) return
+      const activeAddress = election.properties.find(
+        (property) => property.id === props.propertyId,
+      )?.address
+      if (!activeAddress) return
       const response = await api<{ proxies: Property[] }>(
         `/public/elections/${props.electionId}/proxy-voters/${props.propertyId}`,
       )

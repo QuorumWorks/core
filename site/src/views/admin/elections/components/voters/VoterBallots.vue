@@ -63,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue'
+  import { computed, onUnmounted, ref, watch } from 'vue'
   import { api, type Ballot } from '../../../../../api'
   import BallotList from '../ballots/BallotList.vue'
 
@@ -72,14 +72,29 @@
     propertyCode?: string
     propertyId?: string
     verified: boolean
+    pollingEnabled?: boolean
   }>()
   const ballots = ref<Ballot[]>([])
   const loading = ref(false)
   const error = ref('')
   const openBallots = computed(() => ballots.value.filter((ballot) => ballot.status === 'open'))
-  watch(() => props.electionId, load, { immediate: true })
+  let pollTimer: ReturnType<typeof setInterval> | undefined
+  watch(() => [props.electionId, props.pollingEnabled], configurePolling, { immediate: true })
+  onUnmounted(stopPolling)
+
+  function configurePolling() {
+    stopPolling()
+    void load()
+    if (props.pollingEnabled) pollTimer = setInterval(() => void load(), 10_000)
+  }
+
+  function stopPolling() {
+    if (pollTimer) clearInterval(pollTimer)
+    pollTimer = undefined
+  }
 
   async function load() {
+    if (loading.value) return
     loading.value = true
     error.value = ''
     ballots.value = []

@@ -41,14 +41,6 @@
         autocomplete="off"
         :disabled="loading || !properties.length"
       />
-      <div
-        v-else
-        class="selected-address"
-      >
-        <span class="eyebrow">YOUR PROPERTY</span>
-        <strong>{{ selectedProperty?.address }}</strong>
-        <small>Locked for this election</small>
-      </div>
       <v-alert
         v-if="registrationMismatchAddress"
         type="error"
@@ -106,7 +98,9 @@
   type Property = { id: string; address: string }
 
   const props = defineProps<{ electionId: string; propertyCode?: string }>()
-  const emit = defineEmits<{ accessChange: [value: { propertyId: string; authorized: boolean }] }>()
+  const emit = defineEmits<{
+    accessChange: [value: { propertyId: string; address: string; authorized: boolean }]
+  }>()
   const properties = ref<Property[]>([])
   const selectedPropertyId = ref('')
   const codePropertyId = ref('')
@@ -185,24 +179,17 @@
   }
 
   function emitAccessChange() {
-    emit('accessChange', { propertyId: selectedPropertyId.value, authorized: authorized.value })
+    emit('accessChange', {
+      propertyId: selectedPropertyId.value,
+      address: selectedProperty.value?.address ?? '',
+      authorized: authorized.value,
+    })
   }
 </script>
 
 <style scoped>
   .access-card {
     border-color: #dbe5dc;
-  }
-  .selected-address {
-    display: grid;
-    gap: 3px;
-    margin: 8px 0 16px;
-  }
-  .selected-address strong {
-    color: #30453b;
-  }
-  .selected-address small {
-    color: #76827b;
   }
   .voter-confirmation {
     border: 1px solid #cfe1d1;
