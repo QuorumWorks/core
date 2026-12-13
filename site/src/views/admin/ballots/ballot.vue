@@ -292,6 +292,34 @@
         </div>
       </template>
     </template>
+    <v-dialog
+      v-model="confirmNoAttendance"
+      max-width="520"
+    >
+      <v-card>
+        <v-card-title>Open ballot without check-ins?</v-card-title>
+        <v-card-text>
+          No homeowners are checked in for this Hosted event. Opening the ballot still makes it
+          available to every eligible homeowner. Do you want to continue?
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn
+            variant="text"
+            @click="confirmNoAttendance = false"
+          >
+            Go back
+          </v-btn>
+          <v-btn
+            color="primary"
+            :loading="saving"
+            @click="performOpenBallot"
+          >
+            Open ballot
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -330,6 +358,7 @@
   const route = useRoute()
   const ballot = ref<BallotDetails | null>(null)
   const homeownerTabBlocked = ref(false)
+  const confirmNoAttendance = ref(false)
   const editableQuestions = ref<Editable[]>([])
   const closeAt = ref('')
   const timezone = ref(Intl.DateTimeFormat().resolvedOptions().timeZone)
@@ -488,6 +517,40 @@
 
   async function openBallot() {
     if (!ballot.value || !validQuestions.value || !validSchedule.value) return
+    try {
+      const { election } = await api<{
+        election: {
+          check_in_enabled?: number
+          meeting_at?: string | null
+          meeting_location?: string | null
+          meeting_link?: string | null
+        }
+      }>(`/public/elections/${ballot.value.election_id}`)
+      const isHostedEvent =
+        election.check_in_enabled === 1 &&
+        Boolean(election.meeting_at || election.meeting_location || election.meeting_link)
+      if (isHostedEvent) {
+        const { summary } = await api<{ summary: { entries: Array<{ source: string }> } }>(
+          `/elections/${ballot.value.election_id}/check-in-summary`,
+        )
+        const hasPhysicalCheckIn = summary.entries.some(
+          (entry) => entry.source === 'check-in' || entry.source === 'both',
+        )
+        if (!hasPhysicalCheckIn) {
+          confirmNoAttendance.value = true
+          return
+        }
+      }
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : 'Could not check event attendance.'
+      return
+    }
+    await performOpenBallot()
+  }
+
+  async function performOpenBallot() {
+    if (!ballot.value || !validQuestions.value || !validSchedule.value) return
+    confirmNoAttendance.value = false
     saving.value = true
     try {
       await api(`/ballots/${ballot.value.id}/open`, { method: 'POST' })
