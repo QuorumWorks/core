@@ -20,12 +20,6 @@
         class="voter-proxy-form"
       >
         <div class="eyebrow mb-3">YOUR OPTIONS</div>
-        <div
-          v-else
-          class="muted"
-        >
-          Select your property address above to view or submit its proxy.
-        </div>
         <v-progress-linear
           v-if="assignmentLoading"
           indeterminate
