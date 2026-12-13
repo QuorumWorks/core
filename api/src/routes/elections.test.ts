@@ -351,9 +351,18 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     }),
   })
   assert.equal(invalidZone.status, 400)
+  const genericPresidentChoice = await app.request(
+    `/api/v1/public/elections/${election.id}/proxies/${owner.id}`,
+    {
+      method: 'PUT',
+      headers: adminHeaders,
+      body: JSON.stringify({ proxyPropertyId: proxy.id }),
+    },
+  )
+  assert.equal(genericPresidentChoice.status, 409)
   const assignment = await app.request(
     `/api/v1/public/elections/${election.id}/proxies/${owner.id}`,
-    { method: 'PUT', headers: adminHeaders, body: JSON.stringify({ proxyPropertyId: proxy.id }) },
+    { method: 'PUT', headers: adminHeaders, body: JSON.stringify({ president: true }) },
   )
   assert.equal(assignment.status, 200)
   const availableProxiesResponse = await app.request(
@@ -375,10 +384,10 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   assert.equal(homeownerChange.status, 409)
   const unchangedAssignment = await db
     .selectFrom('proxy_assignments')
-    .select('proxy_property_id')
+    .select(['proxy_property_id', 'is_president'])
     .where('principal_property_id', '=', owner.id)
     .executeTakeFirstOrThrow()
-  assert.equal(unchangedAssignment.proxy_property_id, proxy.id)
+  assert.deepEqual(unchangedAssignment, { proxy_property_id: null, is_president: 1 })
   const adminSelfAssignment = await app.request(
     `/api/v1/public/elections/${election.id}/proxies/${owner.id}`,
     { method: 'PUT', headers: adminHeaders, body: JSON.stringify({ proxyPropertyId: owner.id }) },
@@ -395,7 +404,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   assert.equal(adminChange.status, 200)
   const adminRestore = await app.request(
     `/api/v1/public/elections/${election.id}/proxies/${owner.id}`,
-    { method: 'PUT', headers: adminHeaders, body: JSON.stringify({ proxyPropertyId: proxy.id }) },
+    { method: 'PUT', headers: adminHeaders, body: JSON.stringify({ president: true }) },
   )
   assert.equal(adminRestore.status, 200)
 
@@ -542,7 +551,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ proxyPropertyId: proxy.id }),
+      body: JSON.stringify({ president: true }),
     },
   )
   assert.equal(missingHomeownerCode.status, 403)
@@ -552,7 +561,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        proxyPropertyId: proxy.id,
+        president: true,
         homeownerCode: preBallotOwner.access_code,
       }),
     },
