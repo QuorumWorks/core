@@ -108,7 +108,11 @@
               </div>
               <PropertyAddressAutocomplete
                 :model-value="target"
-                :items="properties.filter((property) => property.id !== principal)"
+                :items="
+                  properties.filter(
+                    (property) => property.id !== principal && property.id !== presidentPropertyId,
+                  )
+                "
                 label="Proxy property address"
                 @update:model-value="emit('update:target', $event)"
               />

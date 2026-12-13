@@ -505,9 +505,15 @@ export function makeElectionRoutes(
   routes.delete('/:electionId/proxies/:propertyId', async (c) => {
     const db = c.get('db')
     const { electionId, propertyId } = c.req.param()
-    const election = await db.selectFrom('elections').select(['id', 'status', 'proxies_enabled']).where('id', '=', electionId).executeTakeFirst()
+    const election = await db.selectFrom('elections').select(['id', 'status', 'proxies_enabled', 'president_property_id']).where('id', '=', electionId).executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
-    if (election.status !== 'draft') return c.json({ error: 'proxy_assignment_locked' }, 409)
+    if (election.status !== 'draft') {
+      const openedBallot = await db.selectFrom('ballots').select('id')
+        .where('election_id', '=', electionId).where('opened_at', 'is not', null).executeTakeFirst()
+      if (election.status !== 'active' || election.president_property_id || openedBallot) {
+        return c.json({ error: 'proxy_assignment_locked' }, 409)
+      }
+    }
     const principal = await db.selectFrom('properties').select(['id', 'address'])
       .where('id', '=', propertyId).where('election_id', '=', electionId).executeTakeFirst()
     if (!principal) return c.json({ error: 'proxy_assignment_not_found' }, 404)

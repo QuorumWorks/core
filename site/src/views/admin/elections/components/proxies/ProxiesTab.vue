@@ -236,7 +236,7 @@
           </div>
           <ProxyAssignmentsTable
             :assignments="assignments"
-            :can-edit="election.status === 'draft'"
+            :can-edit="canEditAssignments"
             :saving="saving"
             :voting-enabled="votingEnabled"
             :quorum-only-enabled="quorumOnlyEnabled"
@@ -244,7 +244,7 @@
             @delete="requestDelete"
           />
           <p
-            v-if="election.status !== 'draft'"
+            v-if="election.status !== 'draft' && !canEditAssignments"
             class="proxy-hint"
           >
             <v-icon size="16">mdi-lock-outline</v-icon> Proxy assignments are locked after the
@@ -317,9 +317,7 @@
       @confirm="deleteProxy"
     />
     <v-btn
-      v-if="
-        election?.status === 'draft' && properties.length && (votingEnabled || quorumOnlyEnabled)
-      "
+      v-if="canEditAssignments && properties.length && (votingEnabled || quorumOnlyEnabled)"
       class="proxy-add-fab"
       color="primary"
       icon="mdi-plus"
@@ -397,6 +395,7 @@
   const properties = ref<HomeownerProperty[]>([])
   const assignments = ref<ProxyAssignment[]>([])
   const auditEvents = ref<ProxyAuditEvent[]>([])
+  const ballots = ref<Array<{ opened_at: string | null }>>([])
   const saving = ref(false)
   const loading = ref(false)
   const error = ref('')
@@ -419,6 +418,13 @@
       properties.value.find((property) => property.id === election.value?.president_property_id)
         ?.address,
   )
+  const canEditAssignments = computed(
+    () =>
+      election.value?.status === 'draft' ||
+      (election.value?.status === 'active' &&
+        !election.value.president_property_id &&
+        ballots.value.every((ballot) => !ballot.opened_at)),
+  )
   const validPresidentProxy = computed(() =>
     properties.value.some((property) => property.id === proxyPrincipal.value),
   )
@@ -426,6 +432,7 @@
     () =>
       validPresidentProxy.value &&
       properties.value.some((property) => property.id === proxyTarget.value) &&
+      proxyTarget.value !== election.value?.president_property_id &&
       proxyPrincipal.value !== proxyTarget.value,
   )
   const validSelectedProxy = computed(() =>
@@ -451,8 +458,12 @@
     loading.value = true
     error.value = ''
     try {
-      const result = await api<{ election: Election }>(`/public/elections/${props.electionId}`)
+      const result = await api<{
+        election: Election
+        ballots: Array<{ opened_at: string | null }>
+      }>(`/public/elections/${props.electionId}`)
       election.value = result.election
+      ballots.value = result.ballots
       properties.value = (
         await api<{ properties: HomeownerProperty[] }>(`/elections/${props.electionId}/properties`)
       ).properties
@@ -630,6 +641,7 @@
     }
   }
   function editAssignment(assignment: ProxyAssignment) {
+    if (!canEditAssignments.value) return
     editingPrincipal.value = assignment.principal_property_id
     proxyPrincipal.value = assignment.principal_property_id
     proxyScope.value = assignment.proxy_scope
@@ -638,6 +650,7 @@
     assignmentDialogOpen.value = true
   }
   function openNewAssignment() {
+    if (!canEditAssignments.value) return
     cancelEdit()
     proxyScope.value = props.votingEnabled ? 'voting' : 'quorum_only'
     assignmentDialogOpen.value = true
@@ -658,7 +671,7 @@
   }
   async function deleteProxy() {
     const assignment = deleteAssignment.value
-    if (!assignment || election.value?.status !== 'draft') return
+    if (!assignment || !canEditAssignments.value) return
     deleting.value = true
     message.value = ''
     messageIsError.value = false

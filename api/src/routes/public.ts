@@ -389,7 +389,13 @@ export function makePublicRoutes(
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     if (!actor && election.self_service_proxies_enabled !== 1) return c.json({ error: 'self_service_proxies_disabled', message: 'Online self-service proxy submissions are disabled for this election.' }, 409)
     if (actor) {
-      if (election.status !== 'draft') return c.json({ error: 'proxy_assignment_locked', message: 'Admin proxy assignments can only be changed while the election is in draft.' }, 409)
+      if (election.status !== 'draft') {
+        const openedBallot = await db.selectFrom('ballots').select('id')
+          .where('election_id', '=', electionId).where('opened_at', 'is not', null).executeTakeFirst()
+        if (election.status !== 'active' || election.president_property_id || openedBallot) {
+          return c.json({ error: 'proxy_assignment_locked', message: 'Admin proxy assignments can be changed while the election is in draft, or while it is active with no president assigned and no ballots open.' }, 409)
+        }
+      }
     } else {
       if (election.status !== 'active') return c.json({ error: 'proxy_assignment_locked', message: 'Proxy assignments are available after the election opens and before the first ballot opens.' }, 409)
       const openedBallot = await db.selectFrom('ballots').select('id')
@@ -410,6 +416,9 @@ export function makePublicRoutes(
     }
     if (proxyScope === 'voting' && body.proxyPropertyId === propertyId) {
       return c.json({ error: 'proxy_self_assignment', message: 'You cannot assign yourself as the proxy for your own property.' }, 409)
+    }
+    if (proxyScope === 'voting' && !isPresident && body.proxyPropertyId === election.president_property_id) {
+      return c.json({ error: 'president_proxy_choice_required', message: 'Select the HOA president option to assign the president as proxy.' }, 409)
     }
     let proxyAddress: string | null = null
     if (proxyScope === 'voting' && !isPresident && body.proxyPropertyId) {
