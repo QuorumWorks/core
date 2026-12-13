@@ -50,10 +50,7 @@
   "compounds": [
     {
       "name": "QuorumWorks full stack",
-      "configurations": [
-        "QuorumWorks API (Node)",
-        "QuorumWorks site (Vite)"
-      ],
+      "configurations": ["QuorumWorks API (Node)", "QuorumWorks site (Vite)"],
       "stopAll": true
     }
   ]

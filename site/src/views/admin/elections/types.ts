@@ -24,8 +24,18 @@ export type ImportPreviewRow = {
   goodStanding: boolean | null
 }
 
-export type ImportFieldChange = { field: string; current: string; imported: string; originalValue?: string }
-export type ImportChange = { line: number; address: string; action: 'Create' | 'Update'; changes: ImportFieldChange[] }
+export type ImportFieldChange = {
+  field: string
+  current: string
+  imported: string
+  originalValue?: string
+}
+export type ImportChange = {
+  line: number
+  address: string
+  action: 'Create' | 'Update'
+  changes: ImportFieldChange[]
+}
 
 export type HomeownerImportDialogModel = {
   open: Ref<boolean>

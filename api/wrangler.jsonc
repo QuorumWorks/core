@@ -9,10 +9,10 @@
       "binding": "DB",
       "database_name": "quorumworks",
       "database_id": "REPLACE_WITH_D1_DATABASE_ID",
-      "migrations_dir": "../migrations"
-    }
+      "migrations_dir": "../migrations",
+    },
   ],
   "send_email": [{ "name": "EMAIL" }],
   "triggers": { "crons": ["* * * * *"] },
-  "vars": { "API_BASE_PATH": "/api/v1", "LOG_LEVEL": "info" }
+  "vars": { "API_BASE_PATH": "/api/v1", "LOG_LEVEL": "info" },
 }

@@ -39,4 +39,3 @@ The site build also builds the VitePress docs into the site output under `/docs/
 The app version and 12-character backend/frontend Git revisions appear in the site footer, emails, and printable reports. Build scripts use `GITHUB_SHA`, Cloudflare Pages' `CF_PAGES_COMMIT_SHA`, or the current Git checkout. Set `SERVER_GIT_SHA` and/or `FRONTEND_GIT_SHA` when the API and site come from different revisions. Release builds require valid revision identifiers; `deploy:worker` rejects missing hashes.
 
 For local builds without Git metadata, supply valid hashes only when you want to inspect build output. Use the actual source revisions for a release. See [Build and election transparency](/getting-started/features#build-and-election-transparency).
-

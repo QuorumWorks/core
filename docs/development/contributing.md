@@ -25,4 +25,3 @@ Contributions to code and documentation are welcome. For a larger change, open a
    Include the exact checks run and their results in the pull request. If a check could not run, say why.
 
 4. Open a pull request against the QuorumWorks repository. Describe the user-visible behavior, any migration or configuration changes, and how the change was checked.
-

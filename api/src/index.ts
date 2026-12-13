@@ -9,5 +9,8 @@ export {
   validateTenantTablePrefix,
 } from './db/tenant-prefix.js'
 export type { CoreTableName } from './db/tenant-prefix.js'
-export { rewriteTenantMigrationStatement, splitMigrationStatements } from './db/tenant-migrations.js'
+export {
+  rewriteTenantMigrationStatement,
+  splitMigrationStatements,
+} from './db/tenant-migrations.js'
 export type { Database, Election, Ballot } from './db/types.js'

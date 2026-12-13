@@ -9,4 +9,3 @@ The import preview lists new or changed records and the values that will change.
 For good standing, recognized text includes `yes/no`, `true/false`, `1/0`, `good`, `current`, `eligible`, `delinquent`, and `blocked`. You can also map a numeric range; blank, non-numeric, and out-of-range values are ineligible. For a column that describes delinquency, choose the option that treats the values as a voting block. Review flagged unrecognized values before importing.
 
 Direct address selection on an open ballot asks the voter for an email or phone already stored for that property. A homeowner-specific code can preselect the property instead. Keep contact information current if homeowners will use direct selection.
-

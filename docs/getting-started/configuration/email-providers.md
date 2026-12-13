@@ -26,4 +26,3 @@ Cloudflare Workers use the native Email Service binding by default. Onboard a se
 The API can use Cloudflare Email's REST API from a container or Worker. Set `EMAIL_PROVIDER=cloudflare-api`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_EMAIL_API_TOKEN`. Provide the account ID as a normal environment value and the token as a secret. The token needs Email Sending permission.
 
 Keep credentials in untracked environment files or platform secrets. Never commit real credentials.
-

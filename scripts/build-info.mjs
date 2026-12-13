@@ -14,7 +14,13 @@ function discoverGitHash(root, env) {
   const supplied = env.GITHUB_SHA || env.CF_PAGES_COMMIT_SHA || env.VERCEL_GIT_COMMIT_SHA
   if (supplied) return shortHash(supplied)
   try {
-    return shortHash(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
+    return shortHash(
+      execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }),
+    )
   } catch {
     return 'unknown'
   }
@@ -43,9 +49,16 @@ export function writeApiBuildInfo(root = projectRoot, env = process.env) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const info = resolveBuildInfo()
-  if (process.argv.includes('--strict') && (info.serverGitHash === 'unknown' || info.frontendGitHash === 'unknown')) {
-    throw new Error('Git metadata is required. Build from a Git checkout or set SERVER_GIT_SHA and FRONTEND_GIT_SHA.')
+  if (
+    process.argv.includes('--strict') &&
+    (info.serverGitHash === 'unknown' || info.frontendGitHash === 'unknown')
+  ) {
+    throw new Error(
+      'Git metadata is required. Build from a Git checkout or set SERVER_GIT_SHA and FRONTEND_GIT_SHA.',
+    )
   }
   if (process.argv.includes('--write-api')) writeApiBuildInfo()
-  process.stdout.write(`QuorumWorks ${info.version} | backend ${info.serverVersion} (${info.serverGitHash}) | frontend ${info.frontendVersion} (${info.frontendGitHash})\n`)
+  process.stdout.write(
+    `QuorumWorks ${info.version} | backend ${info.serverVersion} (${info.serverGitHash}) | frontend ${info.frontendVersion} (${info.frontendGitHash})\n`,
+  )
 }

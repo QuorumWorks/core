@@ -24,11 +24,11 @@ const router = createRouter({
     { path: '/admin/sign-in', component: SignInView },
     { path: '/admin/auth/verify', component: AuthVerifyView },
     { path: '/sign-in', redirect: '/admin/sign-in' },
-    { path: '/auth/verify', redirect: to => ({ path: '/admin/auth/verify', query: to.query }) },
+    { path: '/auth/verify', redirect: (to) => ({ path: '/admin/auth/verify', query: to.query }) },
   ],
 })
 
-router.beforeEach(async to => {
+router.beforeEach(async (to) => {
   if (!/^\/admin\/(?:elections\/[^/]+(?:\/|$)|ballots\/[^/]+$)/.test(to.path)) return true
   try {
     const session = await api<{ user: { role: string } | null }>('/auth/me')

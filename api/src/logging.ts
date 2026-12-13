@@ -16,7 +16,8 @@ function write(
     request_rejected: 'Request was rejected',
     unhandled_error: 'Unhandled request error',
   }
-  const message = typeof fields.message === 'string' ? fields.message : defaultMessages[event] ?? event
+  const message =
+    typeof fields.message === 'string' ? fields.message : (defaultMessages[event] ?? event)
   const record = { ...fields, message, event }
   const output = structured ? record : JSON.stringify(record)
   if (level === 'error') console.error(output)
@@ -37,15 +38,19 @@ export function safeRouteName(c: Parameters<MiddlewareHandler<AppBindings>>[0]):
   try {
     const matched = routePath(c, -1)
     if (matched && matched !== '*') return matched
-  } catch { /* Use a safe route group for unmatched paths. */ }
+  } catch {
+    /* Use a safe route group for unmatched paths. */
+  }
   return c.req.path.split('/').slice(0, 3).join('/') || '/'
 }
 
 async function responseErrorCode(response: Response): Promise<string | undefined> {
   if (!response.headers.get('content-type')?.includes('application/json')) return undefined
   try {
-    const body = await response.clone().json() as { error?: unknown }
-    return typeof body.error === 'string' && /^[a-z0-9_]{1,64}$/i.test(body.error) ? body.error : undefined
+    const body = (await response.clone().json()) as { error?: unknown }
+    return typeof body.error === 'string' && /^[a-z0-9_]{1,64}$/i.test(body.error)
+      ? body.error
+      : undefined
   } catch {
     return undefined
   }
@@ -78,13 +83,18 @@ export function requestLoggingMiddleware(
         structured,
       )
     } else if (logLevel === 'debug') {
-      write('info', 'request_completed', {
-        requestId,
-        method: c.req.method,
-        route: safeRouteName(c),
-        status,
-        durationMs: Date.now() - startedAt,
-      }, structured)
+      write(
+        'info',
+        'request_completed',
+        {
+          requestId,
+          method: c.req.method,
+          route: safeRouteName(c),
+          status,
+          durationMs: Date.now() - startedAt,
+        },
+        structured,
+      )
     }
   }
 }
@@ -115,24 +125,33 @@ export function logRequestError(
   structured = false,
 ): void {
   const exception = error instanceof Error ? error : new Error('Unknown error')
-  const code = typeof (error as { code?: unknown } | null)?.code === 'string'
-    ? (error as { code: string }).code.slice(0, 64)
-    : undefined
-  const databaseError = /^(SQLITE_|ER_|23\d{3}|42\d{3})/i.test(code ?? '')
-    || /sqlite|postgres|mysql|kysely|databaseerror/i.test(exception.name)
+  const code =
+    typeof (error as { code?: unknown } | null)?.code === 'string'
+      ? (error as { code: string }).code.slice(0, 64)
+      : undefined
+  const databaseError =
+    /^(SQLITE_|ER_|23\d{3}|42\d{3})/i.test(code ?? '') ||
+    /sqlite|postgres|mysql|kysely|databaseerror/i.test(exception.name)
   const fields: Record<string, unknown> = {
     ...context,
-    message: databaseError ? 'Unhandled database error' : `Unhandled request error: ${safeErrorMessage(exception.message)}`,
+    message: databaseError
+      ? 'Unhandled database error'
+      : `Unhandled request error: ${safeErrorMessage(exception.message)}`,
     errorName: exception.name.slice(0, 80),
     ...(code ? { errorCode: code } : {}),
     ...(!databaseError ? { errorMessage: safeErrorMessage(exception.message) } : {}),
   }
   if (logLevel === 'debug' && !databaseError) {
-    if (exception.stack) fields.stack = exception.stack.split('\n').slice(1, 7).map(safeErrorMessage)
+    if (exception.stack)
+      fields.stack = exception.stack.split('\n').slice(1, 7).map(safeErrorMessage)
   }
   write('error', 'unhandled_error', fields, structured)
 }
 
-export function logBackgroundError(event: string, error: unknown, logLevel: LogLevel = 'info'): void {
+export function logBackgroundError(
+  event: string,
+  error: unknown,
+  logLevel: LogLevel = 'info',
+): void {
   logRequestError(error, { requestId: 'background', method: 'SYSTEM', route: event }, logLevel)
 }

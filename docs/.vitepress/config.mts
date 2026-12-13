@@ -24,15 +24,24 @@ export default defineConfig({
             items: [
               { text: 'Docker', link: '/getting-started/self-hosting/docker' },
               { text: 'Linode', link: '/getting-started/self-hosting/linode' },
-              { text: 'Cloudflare Workers', link: '/getting-started/self-hosting/cloudflare-workers' },
+              {
+                text: 'Cloudflare Workers',
+                link: '/getting-started/self-hosting/cloudflare-workers',
+              },
             ],
           },
           {
             text: 'Configuration',
             items: [
               { text: 'Email Providers', link: '/getting-started/configuration/email-providers' },
-              { text: 'Supported Databases', link: '/getting-started/configuration/supported-databases' },
-              { text: 'Environment Variables', link: '/getting-started/configuration/environment-variables' },
+              {
+                text: 'Supported Databases',
+                link: '/getting-started/configuration/supported-databases',
+              },
+              {
+                text: 'Environment Variables',
+                link: '/getting-started/configuration/environment-variables',
+              },
             ],
           },
         ],
@@ -70,15 +79,24 @@ export default defineConfig({
             items: [
               { text: 'Docker', link: '/getting-started/self-hosting/docker' },
               { text: 'Linode', link: '/getting-started/self-hosting/linode' },
-              { text: 'Cloudflare Workers', link: '/getting-started/self-hosting/cloudflare-workers' },
+              {
+                text: 'Cloudflare Workers',
+                link: '/getting-started/self-hosting/cloudflare-workers',
+              },
             ],
           },
           {
             text: 'Configuration',
             items: [
               { text: 'Email Providers', link: '/getting-started/configuration/email-providers' },
-              { text: 'Supported Databases', link: '/getting-started/configuration/supported-databases' },
-              { text: 'Environment Variables', link: '/getting-started/configuration/environment-variables' },
+              {
+                text: 'Supported Databases',
+                link: '/getting-started/configuration/supported-databases',
+              },
+              {
+                text: 'Environment Variables',
+                link: '/getting-started/configuration/environment-variables',
+              },
             ],
           },
         ],
@@ -112,7 +130,8 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/QuorumWorks/quorum-works-core' }],
     footer: {
-      message: 'QuorumWorks is open source software. Support development on <a href="https://ko-fi.com/marcellobachechi">Ko-fi</a>.',
+      message:
+        'QuorumWorks is open source software. Support development on <a href="https://ko-fi.com/marcellobachechi">Ko-fi</a>.',
       copyright: 'Released under the MIT License.',
     },
   },

@@ -7,4 +7,3 @@ The app records at most one physical check-in per eligible address. Admin and he
 Turn check-in off in **Settings** when you are not using it. This disables helper links, code generation, and admin check-in entry, and revokes the current helper code. Existing attendance records remain stored and continue to count toward quorum. If you need quorum to be calculated without attendance records, account for that before turning check-in off; disabling it does not erase prior records.
 
 For an asynchronous online voting window, turn off **Check-in**, **Voting proxies**, and **Quorum-only proxies** in **Settings**; see [Offline / Mail In Votes](/examples/offline-mail-in-votes).
-

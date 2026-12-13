@@ -27,7 +27,7 @@ services:
     volumes:
       - quorumworks-data:/app/data
     expose:
-      - "8788"
+      - '8788'
     restart: unless-stopped
 
   site:
@@ -40,15 +40,15 @@ services:
     depends_on:
       - api
     ports:
-      - "${SITE_PORT:-8080}:80"
+      - '${SITE_PORT:-8080}:80'
     restart: unless-stopped
 
   mailpit:
     image: axllent/mailpit:latest
     profiles: [email]
     ports:
-      - "127.0.0.1:1025:1025"
-      - "127.0.0.1:8025:8025"
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
     restart: unless-stopped
 
   mysql:
@@ -62,9 +62,18 @@ services:
     volumes:
       - quorumworks-mysql:/var/lib/mysql
     ports:
-      - "127.0.0.1:3307:3306"
+      - '127.0.0.1:3307:3306'
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uquorumworks", "-p${MYSQL_PASSWORD:-change-this-local-password}"]
+      test:
+        [
+          'CMD',
+          'mysqladmin',
+          'ping',
+          '-h',
+          'localhost',
+          '-uquorumworks',
+          '-p${MYSQL_PASSWORD:-change-this-local-password}',
+        ]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -80,9 +89,9 @@ services:
     volumes:
       - quorumworks-postgres:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:5433:5432"
+      - '127.0.0.1:5433:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U quorumworks -d quorumworks"]
+      test: ['CMD-SHELL', 'pg_isready -U quorumworks -d quorumworks']
       interval: 5s
       timeout: 5s
       retries: 20

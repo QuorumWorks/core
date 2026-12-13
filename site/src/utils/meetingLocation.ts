@@ -14,7 +14,7 @@ export function inferMeetingLocation(meetingLink: string | null | undefined): st
   try {
     const hostname = new URL(meetingLink).hostname.toLowerCase().replace(/^www\./, '')
     for (const [domains, provider] of meetingProviders) {
-      if (domains.some(domain => hostname === domain || hostname.endsWith(`.${domain}`))) {
+      if (domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`))) {
         return `Online meeting (${provider})`
       }
     }

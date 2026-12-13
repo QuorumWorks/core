@@ -8,14 +8,14 @@
     "directory": "../site/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/health"]
+    "run_worker_first": ["/api/*", "/health"],
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "quorumworks",
-      "migrations_dir": "../migrations"
-    }
+      "migrations_dir": "../migrations",
+    },
   ],
   "send_email": [{ "name": "EMAIL" }],
   "triggers": { "crons": ["* * * * *"] },
@@ -23,6 +23,6 @@
     "API_BASE_PATH": "/api/v1",
     "LOG_LEVEL": "info",
     "EMAIL_PROVIDER": "cloudflare-binding",
-    "PUBLIC_URL": "https://quorumworks-core.<your-subdomain>.workers.dev"
-  }
+    "PUBLIC_URL": "https://quorumworks-core.<your-subdomain>.workers.dev",
+  },
 }

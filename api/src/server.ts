@@ -18,10 +18,13 @@ const app = createApp(db, {
     cloudflareAccountId: process.env.CLOUDFLARE_ACCOUNT_ID,
     cloudflareApiToken: process.env.CLOUDFLARE_EMAIL_API_TOKEN,
   },
-  smtpSender: (message, from) => sendSmtpEmail(message, from, {
-    smtpHost: process.env.SMTP_HOST, smtpPort: process.env.SMTP_PORT,
-    smtpUser: process.env.SMTP_USER, smtpPassword: process.env.SMTP_PASSWORD,
-  }),
+  smtpSender: (message, from) =>
+    sendSmtpEmail(message, from, {
+      smtpHost: process.env.SMTP_HOST,
+      smtpPort: process.env.SMTP_PORT,
+      smtpUser: process.env.SMTP_USER,
+      smtpPassword: process.env.SMTP_PASSWORD,
+    }),
   adminEmails: process.env.ADMIN_EMAILS,
   representativeEmails: process.env.REPRESENTATIVE_EMAILS,
   publicUrl: process.env.PUBLIC_URL,
@@ -29,6 +32,23 @@ const app = createApp(db, {
 })
 const port = Number(process.env.PORT ?? 8789)
 serve({ fetch: app.fetch, port, hostname: '0.0.0.0' }, (info) => {
-  console.info(JSON.stringify({ timestamp: new Date().toISOString(), level: 'info', event: 'server_started', port: info.port }))
+  console.info(
+    JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: 'info',
+      event: 'server_started',
+      port: info.port,
+    }),
+  )
 })
-setInterval(() => closeExpiredBallots(db).catch((error) => logBackgroundError('scheduled_ballot_close_failed', error, process.env.LOG_LEVEL === 'debug' ? 'debug' : 'info')), 60_000).unref()
+setInterval(
+  () =>
+    closeExpiredBallots(db).catch((error) =>
+      logBackgroundError(
+        'scheduled_ballot_close_failed',
+        error,
+        process.env.LOG_LEVEL === 'debug' ? 'debug' : 'info',
+      ),
+    ),
+  60_000,
+).unref()

@@ -13,8 +13,8 @@ export async function parseXlsx(file: File): Promise<string[][]> {
     raw: false,
     defval: '',
   })
-  const stringRows = rows.map(row => row.map(value => String(value ?? '')))
-  if (!stringRows.some(row => row.some(value => value.trim()))) {
+  const stringRows = rows.map((row) => row.map((value) => String(value ?? '')))
+  if (!stringRows.some((row) => row.some((value) => value.trim()))) {
     throw new Error('The first worksheet is empty.')
   }
   return stringRows

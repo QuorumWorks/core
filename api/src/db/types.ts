@@ -53,7 +53,7 @@ export interface PropertiesTable {
   id: string
   election_id: string
   address: string
-    mailing_address: Generated<string | null>
+  mailing_address: Generated<string | null>
   owner_name: Generated<string | null>
   raw_import_data: Generated<string | null>
   access_code: Generated<string | null>

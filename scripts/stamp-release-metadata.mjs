@@ -15,7 +15,10 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(releaseVersion)) {
 }
 
 const rootManifest = JSON.parse(await readFile('package.json', 'utf8'))
-if (!Array.isArray(rootManifest.workspaces) || rootManifest.workspaces.some((path) => path.includes('*'))) {
+if (
+  !Array.isArray(rootManifest.workspaces) ||
+  rootManifest.workspaces.some((path) => path.includes('*'))
+) {
   throw new Error('Release stamping requires explicit workspace paths in the root package.json')
 }
 

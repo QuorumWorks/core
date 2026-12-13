@@ -1,11 +1,16 @@
 export type VoteTotal = { votes: number }
 
-export function getTopVoteGroups<T extends VoteTotal>(options: T[], places: number): { winners: Set<T>; ties: Set<T> } {
+export function getTopVoteGroups<T extends VoteTotal>(
+  options: T[],
+  places: number,
+): { winners: Set<T>; ties: Set<T> } {
   const winners = new Set<T>()
   const ties = new Set<T>()
   if (!Number.isInteger(places) || places < 1) return { winners, ties }
 
-  const ranked = [...options].filter(option => option.votes > 0).sort((left, right) => right.votes - left.votes)
+  const ranked = [...options]
+    .filter((option) => option.votes > 0)
+    .sort((left, right) => right.votes - left.votes)
   let filledPlaces = 0
   for (let index = 0; index < ranked.length;) {
     let end = index + 1

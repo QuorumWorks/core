@@ -9,4 +9,3 @@ QuorumWorks uses a shared TypeScript API and Vue site, with database adapters fo
 - [License](./license): read the plain-language summary of the repository's MIT license.
 
 For app setup and deployment, see [Getting Started](/getting-started/features). The repository guidance files are [root `AGENTS.md`](https://github.com/QuorumWorks/quorum-works-core/blob/main/AGENTS.md), [`api/AGENTS.md`](https://github.com/QuorumWorks/quorum-works-core/blob/main/api/AGENTS.md), and [`site/AGENTS.md`](https://github.com/QuorumWorks/quorum-works-core/blob/main/site/AGENTS.md).
-

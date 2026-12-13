@@ -21,4 +21,3 @@ The API writes structured, one-line JSON logs to stdout. Rejected requests (4xx)
 Logs omit request bodies, query strings, email addresses, session cookies, magic-link tokens, credentials, and vote selections. SQL error messages are also omitted. Use the request ID and stable `errorCode` to investigate a failure.
 
 The sign-in endpoint is `POST /api/v1/auth/request`. Entering that URL in a browser address bar sends `GET`, not the required `POST`. If the API is unreachable through Vite, the proxy logs `api_proxy_error` and returns a `502` with its own request ID.
-

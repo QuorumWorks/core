@@ -8,4 +8,3 @@
 6. When the ballot is ready and voting should begin, open it. Its questions and choices are then frozen for that ballot.
 
 An election can be accessible to homeowners while an individual ballot remains unopened. Ballots open and close separately. For ways to share access, see [Sharing election codes](/elections/sharing-election-codes).
-

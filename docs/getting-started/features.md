@@ -91,4 +91,3 @@ These identifiers provide source-version provenance; they are not a cryptographi
 - Configure SMTP or Cloudflare Email. See [Email providers](/getting-started/configuration/email-providers).
 
 For step-by-step tasks, start with [Creating an election](/elections/creating-an-election), [Setting up proxies](/elections/setting-up-proxies), or the [meeting examples](/examples/in-person-meetings).
-

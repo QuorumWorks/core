@@ -77,12 +77,12 @@ The Docker Compose file in the repository is for local development and testing. 
 
 ## Project layout
 
-| Path | Purpose |
-| --- | --- |
-| `api/` | Hono API, Kysely database layer, Node and Cloudflare Worker entrypoints |
-| `site/` | Vue 3 application and election management interface |
-| `migrations/` | SQL schema migrations |
-| `docs/` | VitePress user and developer guides |
+| Path          | Purpose                                                                 |
+| ------------- | ----------------------------------------------------------------------- |
+| `api/`        | Hono API, Kysely database layer, Node and Cloudflare Worker entrypoints |
+| `site/`       | Vue 3 application and election management interface                     |
+| `migrations/` | SQL schema migrations                                                   |
+| `docs/`       | VitePress user and developer guides                                     |
 
 ## Project status
 

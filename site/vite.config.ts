@@ -5,8 +5,13 @@ import { resolveBuildInfo } from '../scripts/build-info.mjs'
 
 export default defineConfig(({ command }) => {
   const buildInfo = resolveBuildInfo()
-  if (command === 'build' && (buildInfo.serverGitHash === 'unknown' || buildInfo.frontendGitHash === 'unknown')) {
-    throw new Error('Git metadata is required for a production site build. Build from a Git checkout or set SERVER_GIT_SHA and FRONTEND_GIT_SHA.')
+  if (
+    command === 'build' &&
+    (buildInfo.serverGitHash === 'unknown' || buildInfo.frontendGitHash === 'unknown')
+  ) {
+    throw new Error(
+      'Git metadata is required for a production site build. Build from a Git checkout or set SERVER_GIT_SHA and FRONTEND_GIT_SHA.',
+    )
   }
   return {
     define: {
@@ -22,16 +27,18 @@ export default defineConfig(({ command }) => {
               const requestId = crypto.randomUUID()
               const route = request.url?.split('?')[0]?.split('/').slice(0, 3).join('/') ?? '/api'
               const errorCode = (error as NodeJS.ErrnoException).code
-              console.error(JSON.stringify({
-                timestamp: new Date().toISOString(),
-                level: 'error',
-                event: 'api_proxy_error',
-                requestId,
-                method: request.method,
-                route,
-                errorName: error.name,
-                ...(errorCode ? { errorCode } : {}),
-              }))
+              console.error(
+                JSON.stringify({
+                  timestamp: new Date().toISOString(),
+                  level: 'error',
+                  event: 'api_proxy_error',
+                  requestId,
+                  method: request.method,
+                  route,
+                  errorName: error.name,
+                  ...(errorCode ? { errorCode } : {}),
+                }),
+              )
 
               if ('writeHead' in response && !response.headersSent) {
                 const body = JSON.stringify({

@@ -9,5 +9,8 @@ test('timezone input converts a Denver wall time to UTC and back', () => {
 })
 
 test('timezone input rejects a wall time skipped by daylight saving', () => {
-  assert.throws(() => zonedInputToIso('2026-03-08T02:30', 'America/Denver'), /daylight-saving transition/)
+  assert.throws(
+    () => zonedInputToIso('2026-03-08T02:30', 'America/Denver'),
+    /daylight-saving transition/,
+  )
 })

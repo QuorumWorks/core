@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { parse } from '@vue/compiler-sfc'
@@ -61,11 +69,13 @@ function checkFormattingPipeline() {
       compactClosingTags(file)
       trimTrailingWhitespace(file)
     }
-    const differences = files.filter((file, index) =>
-      readFileSync(file, 'utf8') !== readFileSync(temporaryFiles[index], 'utf8'),
+    const differences = files.filter(
+      (file, index) => readFileSync(file, 'utf8') !== readFileSync(temporaryFiles[index], 'utf8'),
     )
     if (differences.length) {
-      throw new Error(`Vue formatting issues found:\n${differences.map((file) => path.relative(process.cwd(), file)).join('\n')}`)
+      throw new Error(
+        `Vue formatting issues found:\n${differences.map((file) => path.relative(process.cwd(), file)).join('\n')}`,
+      )
     }
   } finally {
     rmSync(temporaryRoot, { recursive: true, force: true })
@@ -99,7 +109,11 @@ function collectLayoutEdits(node, source, edits) {
     const openingEnd = findOpeningTagEnd(source, node.loc.start.offset)
     const firstChildStart = node.children[0].loc?.start.offset
     const lastChildEnd = node.children[node.children.length - 1].loc?.end.offset
-    if (openingEnd >= 0 && typeof firstChildStart === 'number' && typeof lastChildEnd === 'number') {
+    if (
+      openingEnd >= 0 &&
+      typeof firstChildStart === 'number' &&
+      typeof lastChildEnd === 'number'
+    ) {
       const openingTag = source.slice(node.loc.start.offset, openingEnd + 1)
       const openingIsMultiline = openingTag.includes('\n')
       const onlyTextChild = node.children.length === 1 && node.children[0].type === 2
@@ -116,11 +130,18 @@ function collectLayoutEdits(node, source, edits) {
         }
       } else if (openingIsMultiline) {
         const afterOpeningTag = source.slice(openingEnd + 1, firstChildStart)
-        if (!afterOpeningTag.includes('\n')) edits.push({ start: openingEnd + 1, end: firstChildStart })
+        if (!afterOpeningTag.includes('\n'))
+          edits.push({ start: openingEnd + 1, end: firstChildStart })
 
-        if (openingIsMultiline || source.slice(node.loc.start.offset, lastChildEnd).includes('\n')) {
+        if (
+          openingIsMultiline ||
+          source.slice(node.loc.start.offset, lastChildEnd).includes('\n')
+        ) {
           const closingStart = source.lastIndexOf(`</${node.tag}`, node.loc.end.offset)
-          if (closingStart >= lastChildEnd && !source.slice(lastChildEnd, closingStart).includes('\n')) {
+          if (
+            closingStart >= lastChildEnd &&
+            !source.slice(lastChildEnd, closingStart).includes('\n')
+          ) {
             edits.push({ start: lastChildEnd, end: closingStart })
           }
         }
@@ -133,7 +154,8 @@ function collectLayoutEdits(node, source, edits) {
 
 function getLayoutEdits(source, filename) {
   const { descriptor, errors } = parse(source, { filename })
-  if (errors.length) throw new Error(`${filename}: ${errors.map((error) => error.message).join('; ')}`)
+  if (errors.length)
+    throw new Error(`${filename}: ${errors.map((error) => error.message).join('; ')}`)
   const edits = []
   if (descriptor.template?.ast) collectLayoutEdits(descriptor.template.ast, source, edits)
   return [...new Map(edits.map((edit) => [`${edit.start}:${edit.end}`, edit])).values()]
@@ -165,9 +187,16 @@ function assertNoInlineMultilineTags() {
   const inlineChildTag = /^[ \t]*></m
   for (const file of files) {
     const source = readFileSync(file, 'utf8')
-    if (brokenClosingTag.test(source) || inlineAngleContent.test(source) || inlineChildTag.test(source)) {
+    if (
+      brokenClosingTag.test(source) ||
+      inlineAngleContent.test(source) ||
+      inlineChildTag.test(source)
+    ) {
       violations.push(path.relative(process.cwd(), file))
     }
   }
-  if (violations.length) throw new Error(`Vue tags need a separate content line after multiline attributes:\n${violations.join('\n')}`)
+  if (violations.length)
+    throw new Error(
+      `Vue tags need a separate content line after multiline attributes:\n${violations.join('\n')}`,
+    )
 }

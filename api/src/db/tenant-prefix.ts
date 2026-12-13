@@ -10,12 +10,24 @@ import type { ReferenceNode } from 'kysely'
 
 /** Logical application tables whose physical names can be tenant-prefixed. */
 export const CORE_TABLE_NAMES = [
-  'elections', 'ballots', 'questions', 'options', 'properties', 'proxy_assignments',
-  'proxy_audit_log', 'votes', 'admins', 'magic_links', 'sessions', 'voter_verifications',
-  'result_official_codes', 'election_checkins', 'qw_migrations',
+  'elections',
+  'ballots',
+  'questions',
+  'options',
+  'properties',
+  'proxy_assignments',
+  'proxy_audit_log',
+  'votes',
+  'admins',
+  'magic_links',
+  'sessions',
+  'voter_verifications',
+  'result_official_codes',
+  'election_checkins',
+  'qw_migrations',
 ] as const
 
-export type CoreTableName = typeof CORE_TABLE_NAMES[number]
+export type CoreTableName = (typeof CORE_TABLE_NAMES)[number]
 
 const coreTableNameSet: ReadonlySet<string> = new Set(CORE_TABLE_NAMES)
 
@@ -41,7 +53,10 @@ class TenantTableNameTransformer extends OperationNodeTransformer {
     super()
   }
 
-  protected override transformTable(node: TableNode, queryId?: Parameters<OperationNodeTransformer['transformNode']>[1]): TableNode {
+  protected override transformTable(
+    node: TableNode,
+    queryId?: Parameters<OperationNodeTransformer['transformNode']>[1],
+  ): TableNode {
     const transformed = super.transformTable(node, queryId)
     const name = transformed.table.identifier.name
     if (!coreTableNameSet.has(name)) return transformed
@@ -55,7 +70,10 @@ class TenantTableNameTransformer extends OperationNodeTransformer {
     }
   }
 
-  protected override transformReference(node: ReferenceNode, queryId?: Parameters<OperationNodeTransformer['transformNode']>[1]): ReferenceNode {
+  protected override transformReference(
+    node: ReferenceNode,
+    queryId?: Parameters<OperationNodeTransformer['transformNode']>[1],
+  ): ReferenceNode {
     // `super` transforms the reference's TableNode as well, ensuring qualified
     // columns in joins compile against the physical prefixed table name.
     return super.transformReference(node, queryId)
@@ -74,7 +92,10 @@ export function createTenantTablePrefixPlugin(prefix: string): KyselyPlugin {
     transformQuery(args): RootOperationNode {
       // OperationNodeTransformer maintains a traversal stack, so keep it
       // request/query-local instead of sharing mutable state across queries.
-      return new TenantTableNameTransformer(safePrefix).transformNode(args.node, args.queryId) as RootOperationNode
+      return new TenantTableNameTransformer(safePrefix).transformNode(
+        args.node,
+        args.queryId,
+      ) as RootOperationNode
     },
     async transformResult(args): Promise<QueryResult<UnknownRow>> {
       return args.result

@@ -9,4 +9,3 @@ For a meeting held over video conference:
 5. Close ballots at the end of the voting period. Authorized representatives can view anonymous results after the ballot closes.
 
 See [Sharing election codes](/elections/sharing-election-codes) and [Check-in process](/elections/check-in-process) for those workflows.
-

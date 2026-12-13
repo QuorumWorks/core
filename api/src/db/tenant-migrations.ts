@@ -31,7 +31,10 @@ function tokenizeSql(sql: string): Token[] {
       index++
       while (index < sql.length) {
         if (sql[index] === closing) {
-          if (sql[index + 1] === closing && closing !== ']') { index += 2; continue }
+          if (sql[index + 1] === closing && closing !== ']') {
+            index += 2
+            continue
+          }
           index++
           break
         }
@@ -101,8 +104,11 @@ export function rewriteTenantMigrationStatement(statement: string, prefix: strin
     const token = tokens[i]!
     if (token.kind !== 'trivia') sig.push(i)
   }
-  const at = (position: number) => sig[position] === undefined ? undefined : tokens[sig[position]!]!
-  const word = (position: number, expected: string) => at(position)?.kind === 'word' && statement.slice(at(position)!.start, at(position)!.end).toUpperCase() === expected
+  const at = (position: number) =>
+    sig[position] === undefined ? undefined : tokens[sig[position]!]!
+  const word = (position: number, expected: string) =>
+    at(position)?.kind === 'word' &&
+    statement.slice(at(position)!.start, at(position)!.end).toUpperCase() === expected
   const afterOptionalExists = (position: number) => {
     if (!word(position, 'IF')) return position
     if (word(position + 1, 'NOT') && word(position + 2, 'EXISTS')) return position + 3
@@ -135,7 +141,13 @@ export function rewriteTenantMigrationStatement(statement: string, prefix: strin
       if (word(objectPosition, 'INDEX')) {
         const namePosition = afterOptionalExists(objectPosition + 1)
         indexAt(namePosition)
-        const onPosition = sig.findIndex((tokenIndex, position) => position > namePosition && tokens[tokenIndex]!.kind === 'word' && statement.slice(tokens[tokenIndex]!.start, tokens[tokenIndex]!.end).toUpperCase() === 'ON')
+        const onPosition = sig.findIndex(
+          (tokenIndex, position) =>
+            position > namePosition &&
+            tokens[tokenIndex]!.kind === 'word' &&
+            statement.slice(tokens[tokenIndex]!.start, tokens[tokenIndex]!.end).toUpperCase() ===
+              'ON',
+        )
         if (onPosition >= 0) tableAt(onPosition + 1)
       }
     }

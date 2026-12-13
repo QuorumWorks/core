@@ -1,13 +1,13 @@
 {
   "name": "@quorumworks/site",
   "version": "0.1.0-build-17",
-  "license": "MIT",
   "private": false,
-  "type": "module",
+  "license": "MIT",
   "files": [
     "src",
     "dist"
   ],
+  "type": "module",
   "exports": {
     ".": "./src/public.ts",
     "./shell": "./src/App.vue",

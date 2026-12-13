@@ -14,6 +14,7 @@
     "docs:preview": "vitepress preview docs --port 4174",
     "dev:api": "npm run dev --workspace @quorumworks/api",
     "dev:site": "npm run dev --workspace @quorumworks/site",
+    "format": "oxfmt --write . && npm run format:vue",
     "format:vue": "node scripts/format-vue.mjs",
     "format:vue:check": "node scripts/format-vue.mjs --check",
     "check": "npm run check --workspace @quorumworks/api && npm run check --workspace @quorumworks/site",
@@ -21,6 +22,12 @@
     "build": "npm run build --workspace @quorumworks/api && npm run build --workspace @quorumworks/site",
     "db:migrate": "npm run build --workspace @quorumworks/api && npm run db:migrate --workspace @quorumworks/api",
     "deploy": "npm run build && npx wrangler d1 migrations apply DB --remote --config api/wrangler.cloudflare.jsonc && npx wrangler deploy --config api/wrangler.cloudflare.jsonc"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "oxfmt": "0.81.0",
+    "typescript": "^5.7.3",
+    "vitepress": "^1.6.4"
   },
   "cloudflare": {
     "bindings": {
@@ -40,11 +47,5 @@
         "description": "Public HTTPS URL voters and administrators use to reach this QuorumWorks instance."
       }
     }
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2",
-    "oxfmt": "0.81.0",
-    "typescript": "^5.7.3",
-    "vitepress": "^1.6.4"
   }
 }

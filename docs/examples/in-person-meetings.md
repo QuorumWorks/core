@@ -9,4 +9,3 @@ For a meeting where homeowners vote in person:
 5. Close ballots when voting ends, review the anonymous results, then close the election after all ballots have closed.
 
 If homeowners should vote over several days without a shared voting session, follow [Offline / Mail In Votes](/examples/offline-mail-in-votes) to set up an asynchronous online voting window.
-

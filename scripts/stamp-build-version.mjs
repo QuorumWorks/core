@@ -12,7 +12,10 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(baseVersion)) {
 }
 
 const version = `${baseVersion}-build-${runNumber}`
-if (!Array.isArray(rootManifest.workspaces) || rootManifest.workspaces.some((path) => path.includes('*'))) {
+if (
+  !Array.isArray(rootManifest.workspaces) ||
+  rootManifest.workspaces.some((path) => path.includes('*'))
+) {
   throw new Error('Build stamping requires explicit workspace paths in the root package.json')
 }
 
@@ -32,4 +35,6 @@ for (const path of ['', ...rootManifest.workspaces]) {
 }
 await writeFile('package-lock.json', `${JSON.stringify(lockfile, null, 2)}\n`)
 
-console.log(`Stamped ${manifests.length} package manifests and package-lock.json with version ${version}.`)
+console.log(
+  `Stamped ${manifests.length} package manifests and package-lock.json with version ${version}.`,
+)

@@ -4,7 +4,8 @@ import './custom.css'
 
 export default {
   extends: DefaultTheme,
-  Layout: () => h(DefaultTheme.Layout, null, {
-    'nav-bar-title-after': () => h('span', { class: 'docs-brand-subtitle' }, 'open source core'),
-  }),
+  Layout: () =>
+    h(DefaultTheme.Layout, null, {
+      'nav-bar-title-after': () => h('span', { class: 'docs-brand-subtitle' }, 'open source core'),
+    }),
 }

@@ -4,7 +4,10 @@ function storageKey(electionId: string, propertyId: string) {
   return `quorumworks.voter-verification.${electionId}.${propertyId}`
 }
 
-export function getVoterVerification(electionId: string, propertyId: string): StoredVerification | null {
+export function getVoterVerification(
+  electionId: string,
+  propertyId: string,
+): StoredVerification | null {
   try {
     const key = storageKey(electionId, propertyId)
     const value = localStorage.getItem(key)
@@ -20,7 +23,11 @@ export function getVoterVerification(electionId: string, propertyId: string): St
   }
 }
 
-export function saveVoterVerification(electionId: string, propertyId: string, verification: StoredVerification) {
+export function saveVoterVerification(
+  electionId: string,
+  propertyId: string,
+  verification: StoredVerification,
+) {
   try {
     localStorage.setItem(storageKey(electionId, propertyId), JSON.stringify(verification))
   } catch {

@@ -10,12 +10,12 @@ The current migration set is a single `0001_base.sql` for a fresh database. It r
 
 ## Built-in database targets
 
-| Target | Configuration | Runtime |
-| --- | --- | --- |
-| SQLite | `DATABASE_DRIVER=sqlite`; `DATABASE_URL` is a file path | Node and Docker |
-| MySQL 8 | `DATABASE_DRIVER=mysql`; `DATABASE_URL` is a `mysql://` URL | Node and Docker |
-| PostgreSQL | `DATABASE_DRIVER=postgres`; `DATABASE_URL` is a `postgres://` URL | Node and Docker |
-| Cloudflare D1 | `DB` binding in `api/wrangler.jsonc` | Cloudflare Workers |
+| Target        | Configuration                                                     | Runtime            |
+| ------------- | ----------------------------------------------------------------- | ------------------ |
+| SQLite        | `DATABASE_DRIVER=sqlite`; `DATABASE_URL` is a file path           | Node and Docker    |
+| MySQL 8       | `DATABASE_DRIVER=mysql`; `DATABASE_URL` is a `mysql://` URL       | Node and Docker    |
+| PostgreSQL    | `DATABASE_DRIVER=postgres`; `DATABASE_URL` is a `postgres://` URL | Node and Docker    |
+| Cloudflare D1 | `DB` binding in `api/wrangler.jsonc`                              | Cloudflare Workers |
 
 The core migration and integration flow has been run against SQLite, MySQL 8, PostgreSQL, and local D1. See `IMPLEMENTATION_PLAN.md` for recorded coverage. Changing `DATABASE_DRIVER` does not copy existing data; plan a separate data migration when switching engines.
 
@@ -57,4 +57,3 @@ npm test --workspace @quorumworks/api
 ```
 
 The test creates schema from the migration files, then runs the shared election flow. D1 uses Wrangler's local D1 migration and Worker workflows; it does not use `TEST_DATABASE_DRIVER`. Record actual migration and workflow coverage in `IMPLEMENTATION_PLAN.md` before describing an engine as verified.
-

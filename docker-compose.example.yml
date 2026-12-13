@@ -23,7 +23,7 @@ services:
     volumes:
       - quorumworks-data:/app/data
     expose:
-      - "8788"
+      - '8788'
     restart: unless-stopped
 
   site:
@@ -31,7 +31,7 @@ services:
     depends_on:
       - api
     ports:
-      - "127.0.0.1:${SITE_PORT:-8080}:80"
+      - '127.0.0.1:${SITE_PORT:-8080}:80'
     restart: unless-stopped
 
 volumes:

@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict'
-import { classifyEntryCode, formatCheckInCode, formatLoginCode, isValidEntryCode, normalizeEntryCode } from './entryCode.mjs'
+import {
+  classifyEntryCode,
+  formatCheckInCode,
+  formatLoginCode,
+  isValidEntryCode,
+  normalizeEntryCode,
+} from './entryCode.mjs'
 
 assert.equal(normalizeEntryCode('eab0-ef00-7k2m'), 'EABO-EFOO-7K2M')
 assert.equal(normalizeEntryCode('EABC-EFGH-7K2M'), 'EABC-EFGH-7K2M')

@@ -8,4 +8,7 @@ export type BuildInfo = Readonly<{
 
 export const projectRoot: string
 export function resolveBuildInfo(root?: string, env?: Record<string, string | undefined>): BuildInfo
-export function writeApiBuildInfo(root?: string, env?: Record<string, string | undefined>): BuildInfo
+export function writeApiBuildInfo(
+  root?: string,
+  env?: Record<string, string | undefined>,
+): BuildInfo

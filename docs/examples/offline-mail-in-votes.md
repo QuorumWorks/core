@@ -23,4 +23,3 @@ Quorum-only proxies count an address toward quorum without a vote being submitte
 Disable **Check-in** in **Settings**. Check-in records meeting attendance; there is no meeting attendance to record in an asynchronous vote. Check-ins also count toward quorum, so leaving them enabled could make quorum progress include people who have not submitted a ballot.
 
 Turning check-in off prevents new attendance records but does not remove existing ones. Review any existing check-ins before the voting window so they do not unexpectedly contribute to the quorum total.
-
