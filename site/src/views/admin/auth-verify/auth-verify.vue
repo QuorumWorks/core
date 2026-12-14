@@ -11,18 +11,26 @@
           :color="error ? 'error' : 'success'"
           size="40"
         >
-          {{ error ? 'mdi-alert-circle-outline' : 'mdi-check-circle-outline' }}
+          {{ error ? 'mdi-alert-circle-outline' : 'mdi-email-check-outline' }}
         </v-icon>
-        <h1>{{ error ? 'Link could not be used' : 'You’re signed in' }}</h1>
+        <h1>{{ error ? 'Link could not be used' : 'Your sign-in link is ready' }}</h1>
         <p class="muted">
           {{
             error
               ? `${error} You can also sign in with the code in your email.`
-              : 'Taking you to the admin dashboard…'
+              : 'Continue within 15 minutes to sign in. Opening this page does not use the link.'
           }}
         </p>
         <v-btn
-          v-if="error"
+          v-if="!error"
+          color="primary"
+          :loading="loading"
+          @click="verifyLink"
+        >
+          Continue to admin
+        </v-btn>
+        <v-btn
+          v-else
           to="/admin/sign-in"
           color="primary"
         >
@@ -39,11 +47,18 @@
   import { api } from '../../../api'
   const route = useRoute()
   const router = useRouter()
-  const loading = ref(true)
+  const loading = ref(false)
   const error = ref('')
-  onMounted(async () => {
+  const token = typeof route.query.token === 'string' ? route.query.token : ''
+
+  onMounted(() => {
+    if (!token) error.value = 'This sign-in link is missing its token.'
+  })
+
+  async function verifyLink() {
+    if (!token) return
+    loading.value = true
     try {
-      const token = typeof route.query.token === 'string' ? route.query.token : ''
       await api('/auth/verify', { method: 'POST', body: JSON.stringify({ token }) })
       await router.replace('/admin')
     } catch (err) {
@@ -51,7 +66,7 @@
     } finally {
       loading.value = false
     }
-  })
+  }
 </script>
 
 <style scoped>
