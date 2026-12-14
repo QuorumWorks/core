@@ -28,7 +28,7 @@
       <div class="proxy-select-stack mt-5">
         <PropertyAddressAutocomplete
           :model-value="principal"
-          :items="properties"
+          :items="principalProperties"
           label="Owner’s property address"
           @update:model-value="emit('update:principal', $event)"
         />
@@ -150,6 +150,7 @@
   defineProps<{
     open: boolean
     properties: HomeownerProperty[]
+    principalProperties: HomeownerProperty[]
     presidentPropertyId: string | null
     votingEnabled: boolean
     quorumOnlyEnabled: boolean

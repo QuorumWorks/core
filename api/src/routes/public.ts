@@ -809,24 +809,29 @@ export function makePublicRoutes(
         },
         409,
       )
+    let ballotHasOpened = false
+    if (election.status !== 'draft') {
+      const openedBallot = await db
+        .selectFrom('ballots')
+        .select('id')
+        .where('election_id', '=', electionId)
+        .where('opened_at', 'is not', null)
+        .executeTakeFirst()
+      ballotHasOpened = Boolean(openedBallot)
+    }
     if (actor) {
-      if (election.status !== 'draft') {
-        const openedBallot = await db
-          .selectFrom('ballots')
-          .select('id')
-          .where('election_id', '=', electionId)
-          .where('opened_at', 'is not', null)
-          .executeTakeFirst()
-        if (election.status !== 'active' || election.president_property_id || openedBallot) {
-          return c.json(
-            {
-              error: 'proxy_assignment_locked',
-              message:
-                'Admin proxy assignments can be changed while the election is in draft, or while it is active with no president assigned and no ballots open.',
-            },
-            409,
-          )
-        }
+      if (
+        election.status !== 'draft' &&
+        (election.status !== 'active' || (election.president_property_id && !ballotHasOpened))
+      ) {
+        return c.json(
+          {
+            error: 'proxy_assignment_locked',
+            message:
+              'Admin proxy assignments can be changed in draft, or while active before a president property is set. After a ballot opens, admins can add new assignments but cannot change existing ones.',
+          },
+          409,
+        )
       }
     } else {
       if (election.status !== 'active')
@@ -838,13 +843,7 @@ export function makePublicRoutes(
           },
           409,
         )
-      const openedBallot = await db
-        .selectFrom('ballots')
-        .select('id')
-        .where('election_id', '=', electionId)
-        .where('opened_at', 'is not', null)
-        .executeTakeFirst()
-      if (openedBallot)
+      if (ballotHasOpened)
         return c.json(
           {
             error: 'proxy_assignment_locked',
@@ -1033,6 +1032,23 @@ export function makePublicRoutes(
       .where('proxy_assignments.election_id', '=', electionId)
       .where('proxy_assignments.principal_property_id', '=', propertyId)
       .executeTakeFirst()
+    if (actor && election.status === 'active' && ballotHasOpened && actor.role !== 'admin')
+      return c.json(
+        {
+          error: 'admin_proxy_assignment_required',
+          message: 'Only election administrators can add proxy assignments after a ballot opens.',
+        },
+        403,
+      )
+    if (actor && election.status === 'active' && ballotHasOpened && existing)
+      return c.json(
+        {
+          error: 'proxy_assignment_locked',
+          message:
+            'After a ballot opens, managers can add assignments only for homeowners without an existing proxy.',
+        },
+        409,
+      )
     const nextProxy =
       proxyScope === 'quorum_only'
         ? 'Quorum only (no voting rights)'

@@ -99,6 +99,14 @@
             </p>
           </div>
         </div>
+        <v-alert
+          v-if="election.status === 'active' && hasOpenedBallot"
+          type="info"
+          variant="tonal"
+        >
+          Managers can add a proxy for an unassigned homeowner while voting is underway. Existing
+          assignments remain locked.
+        </v-alert>
         <div class="proxy-card-grid">
           <v-expansion-panels
             v-if="votingEnabled"
@@ -244,11 +252,19 @@
             @delete="requestDelete"
           />
           <p
-            v-if="election.status !== 'draft' && !canEditAssignments"
+            v-if="
+              election.status !== 'draft' &&
+              !canEditAssignments &&
+              !(election.status === 'active' && hasOpenedBallot)
+            "
             class="proxy-hint"
           >
-            <v-icon size="16">mdi-lock-outline</v-icon> Proxy assignments are locked after the
-            election opens.
+            <v-icon size="16">mdi-lock-outline</v-icon>
+            {{
+              election.status === 'closed'
+                ? 'This election is closed. Proxy assignments cannot be changed.'
+                : 'Proxy assignments cannot be added or changed while the active election has a president property set.'
+            }}
 
 </p>
         </section>
@@ -317,7 +333,7 @@
       @confirm="deleteProxy"
     />
     <v-btn
-      v-if="canEditAssignments && properties.length && (votingEnabled || quorumOnlyEnabled)"
+      v-if="canAddAssignments && assignableProperties.length && (votingEnabled || quorumOnlyEnabled)"
       class="proxy-add-fab"
       color="primary"
       icon="mdi-plus"
@@ -330,6 +346,7 @@
       v-if="election?.status !== 'closed'"
       :open="assignmentDialogOpen"
       :properties="properties"
+      :principal-properties="editingPrincipal ? properties : assignableProperties"
       :voting-enabled="votingEnabled"
       :quorum-only-enabled="quorumOnlyEnabled"
       :president-property-id="election?.president_property_id ?? null"
@@ -418,12 +435,28 @@
       properties.value.find((property) => property.id === election.value?.president_property_id)
         ?.address,
   )
+  const hasOpenedBallot = computed(() => ballots.value.some((ballot) => ballot.opened_at))
   const canEditAssignments = computed(
     () =>
       election.value?.status === 'draft' ||
       (election.value?.status === 'active' &&
         !election.value.president_property_id &&
         ballots.value.every((ballot) => !ballot.opened_at)),
+  )
+  const canAddAssignments = computed(
+    () =>
+      canEditAssignments.value ||
+      (election.value?.status === 'active' && hasOpenedBallot.value),
+  )
+  const assignableProperties = computed(() =>
+    hasOpenedBallot.value
+      ? properties.value.filter(
+          (property) =>
+            !assignments.value.some(
+              (assignment) => assignment.principal_property_id === property.id,
+            ),
+        )
+      : properties.value,
   )
   const validPresidentProxy = computed(() =>
     properties.value.some((property) => property.id === proxyPrincipal.value),
@@ -650,7 +683,7 @@
     assignmentDialogOpen.value = true
   }
   function openNewAssignment() {
-    if (!canEditAssignments.value) return
+    if (!canAddAssignments.value) return
     cancelEdit()
     proxyScope.value = props.votingEnabled ? 'voting' : 'quorum_only'
     assignmentDialogOpen.value = true

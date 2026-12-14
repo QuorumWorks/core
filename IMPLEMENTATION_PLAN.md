@@ -167,6 +167,7 @@ Statuses: `not started`, `in progress`, `implemented`, `verified`, `blocked`.
 
 ## Implementation notes
 
+- During an active election after a ballot has opened, an authenticated manager may add proxy assignments for homeowners without an existing assignment. Existing assignments remain locked and the API records each addition in proxy audit history. Type checks and browser verification were not run for this change.
 - Admin magic-link landing now waits for an explicit “Continue to admin” click before posting the token to the API. Opening the link leaves it available for its existing 15-minute lifetime, preventing Outlook link scanning from consuming it. Type checks and browser verification were not run for this change.
 - Admins and representatives are controlled by configured email allowlists. Voters can enter the regular election code and select a property, or use a combined homeowner code to preselect a property; ownership is not independently verified by this version.
 - Closed results hide property/address identifiers in representative responses. The system still retains internal vote-to-property associations to enforce owner-over-proxy precedence; this is not cryptographic end-to-end ballot secrecy.
