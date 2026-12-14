@@ -265,8 +265,7 @@
                 ? 'This election is closed. Proxy assignments cannot be changed.'
                 : 'Proxy assignments cannot be added or changed while the active election has a president property set.'
             }}
-
-</p>
+          </p>
         </section>
         <section
           v-if="auditEvents.length"
@@ -333,7 +332,9 @@
       @confirm="deleteProxy"
     />
     <v-btn
-      v-if="canAddAssignments && assignableProperties.length && (votingEnabled || quorumOnlyEnabled)"
+      v-if="
+        canAddAssignments && assignableProperties.length && (votingEnabled || quorumOnlyEnabled)
+      "
       class="proxy-add-fab"
       color="primary"
       icon="mdi-plus"
@@ -445,8 +446,7 @@
   )
   const canAddAssignments = computed(
     () =>
-      canEditAssignments.value ||
-      (election.value?.status === 'active' && hasOpenedBallot.value),
+      canEditAssignments.value || (election.value?.status === 'active' && hasOpenedBallot.value),
   )
   const assignableProperties = computed(() =>
     hasOpenedBallot.value
