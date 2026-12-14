@@ -131,6 +131,15 @@
               :disabled="submitting"
             />
           </template>
+          <v-checkbox
+            v-if="proxyIntent !== 'none'"
+            v-model="electronicSignatureAccepted"
+            :disabled="submitting"
+            color="primary"
+            density="compact"
+            hide-details
+            label="I intend this electronic submission to serve as my signature for this proxy choice."
+          />
           <div
             v-if="proxyIntent !== 'none'"
             class="d-flex justify-end mt-3"
@@ -217,6 +226,7 @@
   const proxyIntent = ref<'none' | 'voting' | 'quorum_only'>('none')
   const usePresident = ref(false)
   const proxyPropertyId = ref('')
+  const electronicSignatureAccepted = ref(false)
   const submitting = ref(false)
   const success = ref('')
   const selectedProperty = computed(() =>
@@ -240,6 +250,7 @@
       selectedProperty.value &&
       props.verified &&
       proxyIntent.value !== 'none' &&
+      electronicSignatureAccepted.value &&
       !currentAssignment.value &&
       !submitting.value &&
       (proxyIntent.value === 'quorum_only' ||
@@ -260,6 +271,7 @@
       proxyIntent.value = 'none'
       proxyPropertyId.value = ''
       usePresident.value = false
+      electronicSignatureAccepted.value = false
       success.value = ''
       error.value = ''
       void loadCurrentProxy(propertyId ?? '')
@@ -300,6 +312,7 @@
           president: proxyIntent.value === 'voting' && usePresident.value,
           proxyPropertyId:
             proxyIntent.value === 'voting' && !usePresident.value ? proxyPropertyId.value : null,
+          electronicSignatureAccepted: electronicSignatureAccepted.value,
           homeownerCode: props.propertyCode,
           verificationToken: getVoterVerification(props.electionId, selectedProperty.value.id)
             ?.token,

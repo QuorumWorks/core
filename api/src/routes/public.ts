@@ -859,6 +859,7 @@ export function makePublicRoutes(
         proxyScope?: 'voting' | 'quorum_only'
         homeownerCode?: string
         verificationToken?: string
+        electronicSignatureAccepted?: boolean
       }>()
       .catch(
         () =>
@@ -868,6 +869,7 @@ export function makePublicRoutes(
             proxyScope?: 'voting' | 'quorum_only'
             homeownerCode?: string
             verificationToken?: string
+            electronicSignatureAccepted?: boolean
           },
       )
     if (body.president !== undefined && typeof body.president !== 'boolean')
@@ -974,6 +976,14 @@ export function makePublicRoutes(
         403,
       )
     }
+    if (!actor && body.electronicSignatureAccepted !== true)
+      return c.json(
+        {
+          error: 'electronic_signature_required',
+          message: 'Confirm the electronic signature acknowledgment before submitting a proxy.',
+        },
+        400,
+      )
     const proxyChoice =
       proxyScope === 'quorum_only'
         ? 'Quorum only (no voting rights)'

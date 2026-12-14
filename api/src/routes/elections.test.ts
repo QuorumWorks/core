@@ -563,6 +563,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
       body: JSON.stringify({
         president: true,
         homeownerCode: preBallotOwner.access_code,
+        electronicSignatureAccepted: true,
       }),
     },
   )
