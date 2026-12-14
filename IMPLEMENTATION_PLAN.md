@@ -167,6 +167,8 @@ Statuses: `not started`, `in progress`, `implemented`, `verified`, `blocked`.
 
 ## Implementation notes
 
+- The admin Check-in summary has a printable attendance roster with every eligible homeowner, existing digital check-ins and proxy assignments, and a checkbox for recording in-person attendance. Tests and browser printing were not run for this change.
+- Build metadata now includes one `coreGitHash` from the root repository revision, alongside the existing service-specific hashes used for vote provenance. Checks were not run for this change.
 - During an active election after a ballot has opened, an authenticated manager may add proxy assignments for homeowners without an existing assignment. Existing assignments remain locked and the API records each addition in proxy audit history. Type checks and browser verification were not run for this change.
 - Admin magic-link landing now waits for an explicit “Continue to admin” click before posting the token to the API. Opening the link leaves it available for its existing 15-minute lifetime, preventing Outlook link scanning from consuming it. Type checks and browser verification were not run for this change.
 - Admins and representatives are controlled by configured email allowlists. Voters can enter the regular election code and select a property, or use a combined homeowner code to preselect a property; ownership is not independently verified by this version.

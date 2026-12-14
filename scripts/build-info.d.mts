@@ -2,6 +2,7 @@ export type BuildInfo = Readonly<{
   version: string
   serverVersion: string
   frontendVersion: string
+  coreGitHash: string
   serverGitHash: string
   frontendGitHash: string
 }>
