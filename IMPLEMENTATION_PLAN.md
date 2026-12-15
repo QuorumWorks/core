@@ -167,6 +167,8 @@ Statuses: `not started`, `in progress`, `implemented`, `verified`, `blocked`.
 
 ## Implementation notes
 
+- Election settings extension: Core exposes and forwards a generic `after-self-service-proxies` slot directly below the online self-service proxy control. Site type check and diff check pass; Vue formatting reports a pre-existing issue in untouched `site/src/views/admin/elections/components/proxies/ProxiesTab.vue`. No tests or browser walkthrough were run.
+
 - The admin Check-in summary has a printable attendance roster with every eligible homeowner, existing digital check-ins and proxy assignments, and a checkbox for recording in-person attendance. Tests and browser printing were not run for this change.
 - Build metadata now includes one `coreGitHash` from the root repository revision, alongside the existing service-specific hashes used for vote provenance. Checks were not run for this change.
 - During an active election after a ballot has opened, an authenticated manager may add proxy assignments for homeowners without an existing assignment. Existing assignments remain locked and the API records each addition in proxy audit history. Type checks and browser verification were not run for this change.

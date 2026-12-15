@@ -257,7 +257,14 @@
       @self-service-proxies-enabled="setSelfServiceProxiesEnabled"
       @event-details-configured="setEventDetailsConfigured"
       @settings-loaded="scrollToPendingSettings"
-    />
+    >
+      <template #after-self-service-proxies="slotProps">
+        <slot
+          name="after-self-service-proxies"
+          v-bind="slotProps"
+        />
+      </template>
+    </SettingsTab>
     <slot
       v-if="isAdmin"
       name="admin-tab-content"

@@ -200,6 +200,11 @@
             @update:model-value="updateSelfServiceProxiesEnabled"
           />
         </div>
+        <slot
+          name="after-self-service-proxies"
+          :election-id="election.id"
+          :enabled="election.self_service_proxies_enabled !== 0"
+        />
       </v-card>
 
       <v-card
