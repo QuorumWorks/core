@@ -28,8 +28,7 @@ for (const name of migrationNames) {
     const assignments = tables.find((table) => table.name === 'proxy_assignments')
     if (assignments?.columns.some((column) => column.name === 'proxy_scope')) statements = []
   }
-  for (const statement of statements)
-    await sql.raw(statement).execute(db)
+  for (const statement of statements) await sql.raw(statement).execute(db)
   await db
     .insertInto('qw_migrations')
     .values({ name, applied_at: new Date().toISOString() })
