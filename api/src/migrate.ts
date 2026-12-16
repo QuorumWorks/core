@@ -19,10 +19,16 @@ let appliedAny = false
 for (const name of migrationNames) {
   if (applied.has(name)) continue
   const contents = await readFile(new URL(`../../../migrations/${name}`, import.meta.url), 'utf8')
-  for (const statement of contents
+  let statements = contents
     .split(';')
     .map((part) => part.trim())
-    .filter(Boolean))
+    .filter(Boolean)
+  if (name === '0004_proxy_assignment_scope.sql') {
+    const tables = await db.introspection.getTables()
+    const assignments = tables.find((table) => table.name === 'proxy_assignments')
+    if (assignments?.columns.some((column) => column.name === 'proxy_scope')) statements = []
+  }
+  for (const statement of statements)
     await sql.raw(statement).execute(db)
   await db
     .insertInto('qw_migrations')
