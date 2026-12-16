@@ -396,18 +396,49 @@
   } | null>(null)
   const entries = ref<CheckInEntry[]>([])
   let searchTimer: ReturnType<typeof setTimeout> | undefined
+  let electionRequestVersion = 0
 
-  watch(electionId, loadCheckInSettings, { immediate: true })
+  watch(
+    electionId,
+    (id) => {
+      electionRequestVersion += 1
+      code.value = readCheckInCode(id)
+      helperName.value = readCheckInHelperName(id)
+      checkInEnabled.value = null
+      checkInSettingsError.value = ''
+      codeVerified.value = false
+      checkingCode.value = false
+      query.value = ''
+      matches.value = []
+      selectedProperty.value = null
+      searching.value = false
+      submitting.value = false
+      confirmOpen.value = false
+      error.value = ''
+      searchError.value = ''
+      confirmError.value = ''
+      success.value = ''
+      loadingStatus.value = false
+      proxySubmittedCount.value = 0
+      quorum.value = null
+      entries.value = []
+      if (searchTimer) clearTimeout(searchTimer)
+      void loadCheckInSettings(id, electionRequestVersion)
+    },
+    { immediate: true },
+  )
 
-  async function loadCheckInSettings() {
+  async function loadCheckInSettings(id: string, requestVersion: number) {
     checkInEnabled.value = null
     checkInSettingsError.value = ''
     try {
       const result = await api<{ election: { check_in_enabled: number } }>(
-        `/public/elections/${electionId.value}/check-in/settings`,
+        `/public/elections/${id}/check-in/settings`,
       )
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       checkInEnabled.value = result.election.check_in_enabled === 1
     } catch (cause) {
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       checkInSettingsError.value =
         cause instanceof Error ? cause.message : 'Could not load check-in settings.'
       checkInEnabled.value = false
@@ -415,25 +446,35 @@
   }
 
   async function verifyCode() {
+    const id = electionId.value
+    const submittedCode = code.value
+    const requestVersion = electionRequestVersion
     checkingCode.value = true
     error.value = ''
     try {
-      await api<{ valid: boolean }>(`/public/elections/${electionId.value}/check-in/verify`, {
+      await api<{ valid: boolean }>(`/public/elections/${id}/check-in/verify`, {
         method: 'POST',
-        body: JSON.stringify({ code: code.value }),
+        body: JSON.stringify({ code: submittedCode }),
       })
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       codeVerified.value = true
-      storeCheckInCode(electionId.value, code.value)
-      storeCheckInHelperName(electionId.value, helperName.value.trim())
-      await loadCheckins()
+      storeCheckInCode(id, submittedCode)
+      storeCheckInHelperName(id, helperName.value.trim())
+      await loadCheckins(id, submittedCode, requestVersion)
     } catch (cause) {
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       error.value = cause instanceof Error ? cause.message : 'Could not verify the helper code.'
     } finally {
-      checkingCode.value = false
+      if (id === electionId.value && requestVersion === electionRequestVersion)
+        checkingCode.value = false
     }
   }
 
-  async function loadCheckins() {
+  async function loadCheckins(
+    id = electionId.value,
+    submittedCode = code.value,
+    requestVersion = electionRequestVersion,
+  ) {
     loadingStatus.value = true
     searchError.value = ''
     try {
@@ -441,19 +482,23 @@
         proxySubmittedCount: number
         entries: CheckInEntry[]
         quorum: NonNullable<typeof quorum.value>
-      }>(`/public/elections/${electionId.value}/check-in/status`, {
+      }>(`/public/elections/${id}/check-in/status`, {
         method: 'POST',
-        body: JSON.stringify({ code: code.value }),
+        body: JSON.stringify({ code: submittedCode }),
       })
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       proxySubmittedCount.value = result.proxySubmittedCount
       quorum.value = result.quorum
       entries.value = result.entries
     } catch (cause) {
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       searchError.value = cause instanceof Error ? cause.message : 'Could not load check-in status.'
       quorum.value = null
+      entries.value = []
       codeVerified.value = false
     } finally {
-      loadingStatus.value = false
+      if (id === electionId.value && requestVersion === electionRequestVersion)
+        loadingStatus.value = false
     }
   }
 
@@ -475,22 +520,28 @@
   }
 
   async function searchAddresses(value: string) {
+    const id = electionId.value
+    const submittedCode = code.value
+    const requestVersion = electionRequestVersion
     searching.value = true
     searchError.value = ''
     try {
       const result = await api<{ properties: CheckInProperty[] }>(
-        `/public/elections/${electionId.value}/check-in/search`,
+        `/public/elections/${id}/check-in/search`,
         {
           method: 'POST',
-          body: JSON.stringify({ code: code.value, query: value }),
+          body: JSON.stringify({ code: submittedCode, query: value }),
         },
       )
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       matches.value = result.properties
     } catch (cause) {
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       searchError.value = cause instanceof Error ? cause.message : 'Could not search addresses.'
       if (searchError.value.toLowerCase().includes('code is invalid')) codeVerified.value = false
     } finally {
-      searching.value = false
+      if (id === electionId.value && requestVersion === electionRequestVersion)
+        searching.value = false
     }
   }
 
@@ -503,36 +554,44 @@
 
   async function confirmCheckIn() {
     if (!selectedProperty.value || selectedProperty.value.checkedIn) return
+    const id = electionId.value
+    const submittedCode = code.value
+    const submittedProperty = selectedProperty.value
+    const submittedHelper = helperName.value.trim()
+    const requestVersion = electionRequestVersion
     submitting.value = true
     confirmError.value = ''
     try {
-      await api(`/public/elections/${electionId.value}/check-in`, {
+      await api(`/public/elections/${id}/check-in`, {
         method: 'POST',
         body: JSON.stringify({
-          code: code.value,
-          propertyId: selectedProperty.value.id,
-          helperName: helperName.value.trim(),
+          code: submittedCode,
+          propertyId: submittedProperty.id,
+          helperName: submittedHelper,
         }),
       })
-      storeCheckInHelperName(electionId.value, helperName.value.trim())
-      selectedProperty.value.checkedIn = true
-      const match = matches.value.find((item) => item.id === selectedProperty.value?.id)
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
+      storeCheckInHelperName(id, submittedHelper)
+      submittedProperty.checkedIn = true
+      const match = matches.value.find((item) => item.id === submittedProperty.id)
       if (match) match.checkedIn = true
       confirmOpen.value = false
-      success.value = `${selectedProperty.value.address} checked in successfully.`
+      success.value = `${submittedProperty.address} checked in successfully.`
       query.value = ''
-      await loadCheckins()
+      await loadCheckins(id, submittedCode, requestVersion)
     } catch (cause) {
+      if (id !== electionId.value || requestVersion !== electionRequestVersion) return
       confirmError.value =
         cause instanceof Error ? cause.message : 'Could not check in this address.'
       if (confirmError.value.toLowerCase().includes('already been checked in')) {
-        selectedProperty.value.checkedIn = true
-        const match = matches.value.find((item) => item.id === selectedProperty.value?.id)
+        submittedProperty.checkedIn = true
+        const match = matches.value.find((item) => item.id === submittedProperty.id)
         if (match) match.checkedIn = true
-        await loadCheckins()
+        await loadCheckins(id, submittedCode, requestVersion)
       }
     } finally {
-      submitting.value = false
+      if (id === electionId.value && requestVersion === electionRequestVersion)
+        submitting.value = false
     }
   }
 

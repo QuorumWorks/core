@@ -206,6 +206,7 @@ export function makePublicRoutes(
   })
 
   routes.get('/elections/:electionId/check-in/settings', async (c) => {
+    c.header('Cache-Control', 'private, no-store, max-age=0')
     const election = await c
       .get('db')
       .selectFrom('elections')
@@ -217,6 +218,7 @@ export function makePublicRoutes(
   })
 
   routes.post('/elections/:electionId/check-in/verify', async (c) => {
+    c.header('Cache-Control', 'private, no-store, max-age=0')
     const db = c.get('db')
     const body = await c.req.json<{ code?: string }>().catch(() => ({}) as { code?: string })
     const code = normalizeCheckInCode(body.code)
@@ -256,6 +258,7 @@ export function makePublicRoutes(
   })
 
   routes.post('/elections/:electionId/check-in/status', async (c) => {
+    c.header('Cache-Control', 'private, no-store, max-age=0')
     const db = c.get('db')
     const electionId = c.req.param('electionId')
     const body = await c.req.json<{ code?: string }>().catch(() => ({}) as { code?: string })
@@ -389,6 +392,7 @@ export function makePublicRoutes(
   })
 
   routes.post('/elections/:electionId/check-in/search', async (c) => {
+    c.header('Cache-Control', 'private, no-store, max-age=0')
     const db = c.get('db')
     const electionId = c.req.param('electionId')
     const body = await c.req
@@ -465,6 +469,7 @@ export function makePublicRoutes(
   })
 
   routes.post('/elections/:electionId/check-in', async (c) => {
+    c.header('Cache-Control', 'private, no-store, max-age=0')
     const db = c.get('db')
     const electionId = c.req.param('electionId')
     const body = await c.req

@@ -160,19 +160,25 @@
   const error = ref('')
   const printing = ref(false)
   let timer: ReturnType<typeof setInterval> | undefined
+  let loadVersion = 0
 
   async function load() {
+    const electionId = props.electionId
+    const requestVersion = ++loadVersion
     try {
       const [checkInResponse, quorumResponse] = await Promise.all([
         api<{ summary: NonNullable<typeof summary.value> }>(
-          `/elections/${props.electionId}/check-in-summary`,
+          `/elections/${electionId}/check-in-summary`,
         ),
-        api<{ quorum: NonNullable<typeof quorum.value> }>(`/elections/${props.electionId}/quorum`),
+        api<{ quorum: NonNullable<typeof quorum.value> }>(`/elections/${electionId}/quorum`),
       ])
+      if (electionId !== props.electionId || requestVersion !== loadVersion) return
       summary.value = checkInResponse.summary
       quorum.value = quorumResponse.quorum
       error.value = ''
     } catch (cause) {
+      if (electionId !== props.electionId || requestVersion !== loadVersion) return
+      summary.value = null
       quorum.value = null
       error.value = cause instanceof Error ? cause.message : 'Could not load check-in status.'
     }
@@ -290,11 +296,21 @@
   }
 
   watch(
-    () => [props.electionId, props.refreshKey],
+    () => props.electionId,
+    () => {
+      loadVersion += 1
+      summary.value = null
+      quorum.value = null
+      error.value = ''
+      void load()
+    },
+    { immediate: true },
+  )
+  watch(
+    () => props.refreshKey,
     () => void load(),
   )
   onMounted(() => {
-    void load()
     timer = setInterval(() => void load(), 20_000)
   })
   onUnmounted(() => {
