@@ -40,6 +40,11 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     .filter((name) => /^\d+_[a-z0-9_-]+\.sql$/i.test(name))
     .sort()
   for (const migrationName of migrationNames) {
+    if (migrationName === '0004_proxy_assignment_scope.sql') {
+      const tables = await db.introspection.getTables()
+      const assignments = tables.find((table) => table.name === 'proxy_assignments')
+      if (assignments?.columns.some((column) => column.name === 'proxy_scope')) continue
+    }
     const migration = await readFile(new URL(migrationName, migrationsUrl), 'utf8')
     for (const statement of migration
       .split(';')
