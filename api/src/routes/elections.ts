@@ -728,6 +728,7 @@ export function makeElectionRoutes(
   })
 
   routes.get('/:id/quorum', async (c) => {
+    c.header('Cache-Control', 'private, no-store, max-age=0')
     const db = c.get('db')
     const electionId = c.req.param('id')
     const election = await db

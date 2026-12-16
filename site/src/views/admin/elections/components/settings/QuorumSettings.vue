@@ -93,7 +93,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue'
+  import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
   import { api } from '../../../../../api'
 
   type QuorumStatus = {
@@ -117,6 +117,7 @@
   const saving = ref(false)
   const error = ref('')
   const message = ref('')
+  let refreshTimer: ReturnType<typeof setInterval> | undefined
   const validPercentage = computed(
     () =>
       Number.isInteger(percentage.value) &&
@@ -129,14 +130,26 @@
   watch(() => props.quorumOnlyEnabled, load)
   watch(() => props.ineligibleCountTowardQuorumEnabled, load)
 
+  onMounted(() => {
+    refreshTimer = setInterval(() => void load(), 20_000)
+  })
+  onUnmounted(() => {
+    if (refreshTimer) clearInterval(refreshTimer)
+  })
+
   async function load() {
     loading.value = true
     error.value = ''
     message.value = ''
     try {
-      const result = await api<{ quorum: QuorumStatus }>(`/elections/${props.electionId}/quorum`)
+      const result = await api<{ quorum: QuorumStatus }>(
+        `/elections/${props.electionId}/quorum`,
+        { cache: 'no-store' },
+      )
+      const hasUnsavedPercentage =
+        percentage.value !== null && percentage.value !== quorum.value?.percentage
       quorum.value = result.quorum
-      percentage.value = result.quorum.percentage
+      if (!hasUnsavedPercentage) percentage.value = result.quorum.percentage
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Could not load quorum status.'
     } finally {
