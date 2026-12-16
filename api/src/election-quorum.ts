@@ -42,7 +42,10 @@ export async function getElectionQuorum(
     .where('ballots.election_id', '=', electionId)
     .where('properties.election_id', '=', electionId)
     .execute()
-  const proxyRepresentedProperties = await db
+  const enabledProxyScopes: ('voting' | 'quorum_only')[] = []
+  if (election.proxies_enabled === 1) enabledProxyScopes.push('voting')
+  if (election.quorum_only_proxies_enabled === 1) enabledProxyScopes.push('quorum_only')
+  let proxyQuery = db
     .selectFrom('proxy_assignments')
     .innerJoin('properties as principal', (join) =>
       join
@@ -57,19 +60,18 @@ export async function getElectionQuorum(
     .select('proxy_assignments.principal_property_id')
     .where('proxy_assignments.election_id', '=', electionId)
     .where('principal.election_id', '=', electionId)
-    .where(
-      sql<boolean>`(proxy_assignments.proxy_property_id IS NULL OR proxy.election_id = ${electionId})`,
+    .where((eb) =>
+      eb.or([
+        eb('proxy_assignments.proxy_property_id', 'is', null),
+        eb('proxy.election_id', '=', electionId),
+      ]),
     )
-    .where(sql<boolean>`(
-          (${Number(election.proxies_enabled === 1)} = 1
-            AND proxy_scope = 'voting')
-          OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
-            AND proxy_scope = 'quorum_only')
-        )`)
-    .where(
-      sql<boolean>`(${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1)`,
-    )
-    .execute()
+  if (election.ineligible_count_toward_quorum_enabled !== 1)
+    proxyQuery = proxyQuery.where('principal.in_good_standing', '=', 1)
+  const proxyRepresentedProperties =
+    enabledProxyScopes.length > 0
+      ? await proxyQuery.where('proxy_assignments.proxy_scope', 'in', enabledProxyScopes).execute()
+      : []
   const checkedInProperties = await db
     .selectFrom('election_checkins')
     .innerJoin(
