@@ -312,7 +312,7 @@ export function makePublicRoutes(
         ])
         .where('election_checkins.election_id', '=', electionId)
         .where(
-          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR properties.in_good_standing = 1`,
+          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
         )
         .orderBy('election_checkins.checked_in_at', 'desc')
         .execute(),

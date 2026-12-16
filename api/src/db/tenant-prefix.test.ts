@@ -66,6 +66,15 @@ test('Kysely plugin maps select, join, insert, update, and delete query trees', 
     const compiled = db.selectFrom('elections').selectAll().compile()
     assert.match(compiled.sql, /"ab12cd_elections"/)
     assert.doesNotMatch(compiled.sql, /FROM\s+"elections"/)
+
+    const tenantCheckInQuery = db
+      .selectFrom('election_checkins')
+      .innerJoin('properties', 'properties.id', 'election_checkins.property_id')
+      .select(['properties.address'])
+      .where(sql<boolean>`1 = 1 OR in_good_standing = 1`)
+      .compile()
+    assert.match(tenantCheckInQuery.sql, /inner join "ab12cd_properties"/)
+    assert.doesNotMatch(tenantCheckInQuery.sql, /properties\.in_good_standing/)
   } finally {
     await db.destroy()
   }
