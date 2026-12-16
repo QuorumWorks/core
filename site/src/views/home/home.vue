@@ -321,7 +321,11 @@
         storeCheckInCode(result.electionId, code)
         const checkInPath = `/check-in/${result.electionId}`
         const navigationFailure = await router.push(checkInPath)
-        if (navigationFailure) window.location.assign(checkInPath)
+        if (navigationFailure) {
+          noticeText.value =
+            'The helper code was accepted, but check-in mode could not be opened. Please try again.'
+          notice.value = true
+        }
         return
       }
       if (type === 'result-official') {
