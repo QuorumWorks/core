@@ -28,57 +28,62 @@ export async function getElectionQuorum(
     .executeTakeFirst()
   if (!election) return null
 
-  const [homeowners, votedProperties, proxyRepresentedProperties, checkedInProperties] =
-    await Promise.all([
-      db
-        .selectFrom('properties')
-        .select(['id', 'in_good_standing'])
-        .where('properties.election_id', '=', electionId)
-        .execute(),
-      db
-        .selectFrom('votes')
-        .innerJoin('ballots', 'ballots.id', 'votes.ballot_id')
-        .innerJoin('properties', 'properties.id', 'votes.property_id')
-        .select('votes.property_id')
-        .distinct()
-        .where('ballots.election_id', '=', electionId)
-        .where('properties.election_id', '=', electionId)
-        .execute(),
-      db
-        .selectFrom('proxy_assignments')
-        .innerJoin(
-          'properties as principal',
-          'principal.id',
-          'proxy_assignments.principal_property_id',
-        )
-        .select('proxy_assignments.principal_property_id')
-        .where('proxy_assignments.election_id', '=', electionId)
-        .where('principal.election_id', '=', electionId)
-        .where(sql<boolean>`(
+  const homeowners = await db
+    .selectFrom('properties')
+    .select(['id', 'in_good_standing'])
+    .where('properties.election_id', '=', electionId)
+    .execute()
+  const votedProperties = await db
+    .selectFrom('votes')
+    .innerJoin('ballots', 'ballots.id', 'votes.ballot_id')
+    .innerJoin('properties', 'properties.id', 'votes.property_id')
+    .select('votes.property_id')
+    .distinct()
+    .where('ballots.election_id', '=', electionId)
+    .where('properties.election_id', '=', electionId)
+    .execute()
+  const proxyRepresentedProperties = await db
+    .selectFrom('proxy_assignments')
+    .innerJoin('properties as principal', (join) =>
+      join
+        .onRef('principal.id', '=', 'proxy_assignments.principal_property_id')
+        .onRef('principal.election_id', '=', 'proxy_assignments.election_id'),
+    )
+    .leftJoin('properties as proxy', (join) =>
+      join
+        .onRef('proxy.id', '=', 'proxy_assignments.proxy_property_id')
+        .onRef('proxy.election_id', '=', 'proxy_assignments.election_id'),
+    )
+    .select('proxy_assignments.principal_property_id')
+    .where('proxy_assignments.election_id', '=', electionId)
+    .where('principal.election_id', '=', electionId)
+    .where(
+      sql<boolean>`(proxy_assignments.proxy_property_id IS NULL OR proxy.election_id = ${electionId})`,
+    )
+    .where(sql<boolean>`(
           (${Number(election.proxies_enabled === 1)} = 1
             AND proxy_scope = 'voting')
           OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
             AND proxy_scope = 'quorum_only')
         )`)
-        .where(
-          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
-        )
-        .execute(),
-      db
-        .selectFrom('election_checkins')
-        .innerJoin(
-          'properties as checked_in_property',
-          'checked_in_property.id',
-          'election_checkins.property_id',
-        )
-        .select('election_checkins.property_id')
-        .where('election_checkins.election_id', '=', electionId)
-        .where('checked_in_property.election_id', '=', electionId)
-        .where(
-          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR checked_in_property.in_good_standing = 1`,
-        )
-        .execute(),
-    ])
+    .where(
+      sql<boolean>`(${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1)`,
+    )
+    .execute()
+  const checkedInProperties = await db
+    .selectFrom('election_checkins')
+    .innerJoin(
+      'properties as checked_in_property',
+      'checked_in_property.id',
+      'election_checkins.property_id',
+    )
+    .select('election_checkins.property_id')
+    .where('election_checkins.election_id', '=', electionId)
+    .where('checked_in_property.election_id', '=', electionId)
+    .where(
+      sql<boolean>`(${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR checked_in_property.in_good_standing = 1)`,
+    )
+    .execute()
 
   const eligibleIds = new Set(
     homeowners

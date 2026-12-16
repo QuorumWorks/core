@@ -783,17 +783,21 @@ export function makeElectionRoutes(
         .where('election_checkins.election_id', '=', electionId)
         .where('properties.election_id', '=', electionId)
         .where(
-          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
+          sql<boolean>`(${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1)`,
         )
         .execute(),
       db
         .selectFrom('proxy_assignments')
-        .innerJoin(
-          'properties as principal',
-          'principal.id',
-          'proxy_assignments.principal_property_id',
+        .innerJoin('properties as principal', (join) =>
+          join
+            .onRef('principal.id', '=', 'proxy_assignments.principal_property_id')
+            .onRef('principal.election_id', '=', 'proxy_assignments.election_id'),
         )
-        .leftJoin('properties as proxy', 'proxy.id', 'proxy_assignments.proxy_property_id')
+        .leftJoin('properties as proxy', (join) =>
+          join
+            .onRef('proxy.id', '=', 'proxy_assignments.proxy_property_id')
+            .onRef('proxy.election_id', '=', 'proxy_assignments.election_id'),
+        )
         .select([
           'principal.id as propertyId',
           'principal.address',
@@ -806,9 +810,9 @@ export function makeElectionRoutes(
         ])
         .where('proxy_assignments.election_id', '=', electionId)
         .where('principal.election_id', '=', electionId)
-        .where(sql<boolean>`proxy_property_id IS NULL OR proxy.election_id = ${electionId}`)
+        .where(sql<boolean>`(proxy_property_id IS NULL OR proxy.election_id = ${electionId})`)
         .where(
-          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
+          sql<boolean>`(${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1)`,
         )
         .where(sql<boolean>`(
             (${Number(election.proxies_enabled === 1)} = 1
@@ -904,10 +908,10 @@ export function makeElectionRoutes(
       .select(['id', 'election_id', 'address', 'owner_name', 'emails', 'phone_numbers'])
       .where('election_id', '=', electionId)
       .where(
-        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
+        sql<boolean>`(${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1)`,
       )
       .where(
-        sql<boolean>`${Number(query.length === 0)} OR LOWER(address) LIKE ${`%${query.toLowerCase()}%`}`,
+        sql<boolean>`(${Number(query.length === 0)} = 1 OR LOWER(address) LIKE ${`%${query.toLowerCase()}%`})`,
       )
       .orderBy('address')
       .limit(25)
@@ -1032,12 +1036,16 @@ export function makeElectionRoutes(
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     const assignments = await db
       .selectFrom('proxy_assignments')
-      .innerJoin(
-        'properties as principal',
-        'principal.id',
-        'proxy_assignments.principal_property_id',
+      .innerJoin('properties as principal', (join) =>
+        join
+          .onRef('principal.id', '=', 'proxy_assignments.principal_property_id')
+          .onRef('principal.election_id', '=', 'proxy_assignments.election_id'),
       )
-      .leftJoin('properties as proxy', 'proxy.id', 'proxy_assignments.proxy_property_id')
+      .leftJoin('properties as proxy', (join) =>
+        join
+          .onRef('proxy.id', '=', 'proxy_assignments.proxy_property_id')
+          .onRef('proxy.election_id', '=', 'proxy_assignments.election_id'),
+      )
       .select([
         'proxy_assignments.id',
         'proxy_assignments.principal_property_id',

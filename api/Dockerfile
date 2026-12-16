@@ -9,7 +9,8 @@ COPY api api
 COPY migrations migrations
 ARG SERVER_GIT_SHA
 ARG FRONTEND_GIT_SHA
-ENV SERVER_GIT_SHA=${SERVER_GIT_SHA} FRONTEND_GIT_SHA=${FRONTEND_GIT_SHA}
+ARG GITHUB_SHA
+ENV GITHUB_SHA=${GITHUB_SHA} SERVER_GIT_SHA=${SERVER_GIT_SHA} FRONTEND_GIT_SHA=${FRONTEND_GIT_SHA}
 RUN node scripts/build-info.mjs --write-api --strict
 RUN npm run build --workspace @quorumworks/api
 

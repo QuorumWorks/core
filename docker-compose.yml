@@ -6,6 +6,7 @@ services:
       context: .
       dockerfile: api/Dockerfile
       args:
+        GITHUB_SHA: ${GITHUB_SHA:-}
         SERVER_GIT_SHA: ${SERVER_GIT_SHA:-}
         FRONTEND_GIT_SHA: ${FRONTEND_GIT_SHA:-}
     environment:

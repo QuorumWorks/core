@@ -254,14 +254,80 @@ export function makePropertyRoutes(binding?: D1Database) {
       .select('id')
       .where('election_id', '=', electionId)
       .execute()
+    const propertyIds = properties.map((property) => property.id)
+    if (propertyIds.length) {
+      const [
+        crossElectionProxy,
+        crossElectionCheckIn,
+        crossElectionVerification,
+        crossElectionVote,
+        crossElectionPresident,
+      ] = await Promise.all([
+        db
+          .selectFrom('proxy_assignments')
+          .select('id')
+          .where('election_id', '!=', electionId)
+          .where((eb) =>
+            eb.or([
+              eb('principal_property_id', 'in', propertyIds),
+              eb('proxy_property_id', 'in', propertyIds),
+            ]),
+          )
+          .executeTakeFirst(),
+        db
+          .selectFrom('election_checkins')
+          .select('id')
+          .where('election_id', '!=', electionId)
+          .where('property_id', 'in', propertyIds)
+          .executeTakeFirst(),
+        db
+          .selectFrom('voter_verifications')
+          .select('id')
+          .where('election_id', '!=', electionId)
+          .where('property_id', 'in', propertyIds)
+          .executeTakeFirst(),
+        db
+          .selectFrom('votes')
+          .innerJoin('ballots', 'ballots.id', 'votes.ballot_id')
+          .select('votes.id')
+          .where('ballots.election_id', '!=', electionId)
+          .where('votes.property_id', 'in', propertyIds)
+          .executeTakeFirst(),
+        db
+          .selectFrom('elections')
+          .select('id')
+          .where('id', '!=', electionId)
+          .where('president_property_id', 'in', propertyIds)
+          .executeTakeFirst(),
+      ])
+      if (
+        crossElectionProxy ||
+        crossElectionCheckIn ||
+        crossElectionVerification ||
+        crossElectionVote ||
+        crossElectionPresident
+      )
+        return c.json(
+          {
+            error: 'cross_election_reference_detected',
+            message:
+              'These addresses are referenced by another election. Resolve the cross-election data issue before deleting them.',
+          },
+          409,
+        )
+    }
     const assignments = await db
       .selectFrom('proxy_assignments')
-      .innerJoin(
-        'properties as principal',
-        'principal.id',
-        'proxy_assignments.principal_property_id',
+      .innerJoin('properties as principal', (join) =>
+        join
+          .onRef('principal.id', '=', 'proxy_assignments.principal_property_id')
+          .onRef('principal.election_id', '=', 'proxy_assignments.election_id'),
       )
-      .leftJoin('properties as proxy', 'proxy.id', 'proxy_assignments.proxy_property_id')
+      .leftJoin('properties as proxy', (join) =>
+        join
+          .onRef('proxy.id', '=', 'proxy_assignments.proxy_property_id')
+          .onRef('proxy.election_id', '=', 'proxy_assignments.election_id'),
+      )
       .select([
         'proxy_assignments.principal_property_id',
         'proxy_assignments.is_president',

@@ -45,7 +45,7 @@ export function makeBallotRoutes(binding?: D1Database) {
     const db = c.get('db')
     const ballot = await db
       .selectFrom('ballots')
-      .select(['id', 'status'])
+      .select(['id', 'election_id', 'status'])
       .where('id', '=', c.req.param('id'))
       .executeTakeFirst()
     if (!ballot) return c.json({ error: 'ballot_not_found' }, 404)
@@ -57,6 +57,7 @@ export function makeBallotRoutes(binding?: D1Database) {
       .innerJoin('properties', 'properties.id', 'votes.property_id')
       .select(['properties.id', 'properties.address', 'votes.submitted_by_proxy'])
       .where('votes.ballot_id', '=', ballot.id)
+      .where('properties.election_id', '=', ballot.election_id)
       .execute()
     const voters = new Map<string, { address: string; submittedByProxy: boolean }>()
     for (const row of rows)
