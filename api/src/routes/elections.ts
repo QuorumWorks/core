@@ -691,7 +691,7 @@ export function makeElectionRoutes(
     const electionId = c.req.param('id')
     const election = await db
       .selectFrom('elections')
-      .select(['id', 'quorum_percentage', 'quorum_only_proxies_enabled'])
+      .select(['id', 'quorum_percentage', 'proxies_enabled', 'quorum_only_proxies_enabled'])
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
@@ -709,7 +709,7 @@ export function makeElectionRoutes(
       .distinct()
       .where('ballots.election_id', '=', electionId)
       .execute()
-    const quorumOnlyProperties = await db
+    const proxyRepresentedProperties = await db
       .selectFrom('proxy_assignments')
       .innerJoin(
         'properties as principal',
@@ -718,8 +718,12 @@ export function makeElectionRoutes(
       )
       .select('proxy_assignments.principal_property_id')
       .where('proxy_assignments.election_id', '=', electionId)
-      .where('proxy_assignments.proxy_scope', '=', 'quorum_only')
-      .where(sql<boolean>`${Number(election.quorum_only_proxies_enabled === 1)}`)
+      .where(sql<boolean>`(
+        (${Number(election.proxies_enabled === 1)} = 1
+          AND proxy_assignments.proxy_scope = 'voting')
+        OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
+          AND proxy_assignments.proxy_scope = 'quorum_only')
+      )`)
       .where('principal.in_good_standing', '=', 1)
       .execute()
     const checkedInProperties = await db
@@ -736,7 +740,7 @@ export function makeElectionRoutes(
     const represented = new Set<string>()
     for (const property of votedProperties)
       if (eligibleIds.has(property.property_id)) represented.add(property.property_id)
-    for (const property of quorumOnlyProperties)
+    for (const property of proxyRepresentedProperties)
       if (eligibleIds.has(property.principal_property_id))
         represented.add(property.principal_property_id)
     for (const property of checkedInProperties)
@@ -772,76 +776,60 @@ export function makeElectionRoutes(
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
-    const [homeowners, checkedIns, votedProperties, quorumOnlyProperties, proxyAssignments] =
-      await Promise.all([
-        db
-          .selectFrom('properties')
-          .select('id')
-          .where('election_id', '=', electionId)
-          .where('in_good_standing', '=', 1)
-          .execute(),
-        db
-          .selectFrom('election_checkins')
-          .innerJoin('properties', 'properties.id', 'election_checkins.property_id')
-          .select([
-            'properties.id as propertyId',
-            'properties.address',
-            'properties.owner_name as ownerName',
-            'election_checkins.helper_name as helperName',
-            'election_checkins.checked_in_at as checkedInAt',
-          ])
-          .where('election_checkins.election_id', '=', electionId)
-          .where('properties.in_good_standing', '=', 1)
-          .execute(),
-        db
-          .selectFrom('votes')
-          .innerJoin('ballots', 'ballots.id', 'votes.ballot_id')
-          .select('votes.property_id')
-          .distinct()
-          .where('ballots.election_id', '=', electionId)
-          .execute(),
-        db
-          .selectFrom('proxy_assignments')
-          .innerJoin('properties', 'properties.id', 'proxy_assignments.principal_property_id')
-          .select('proxy_assignments.principal_property_id')
-          .where('proxy_assignments.election_id', '=', electionId)
-          .where('proxy_assignments.proxy_scope', '=', 'quorum_only')
-          .where('properties.in_good_standing', '=', 1)
-          .where((eb) =>
-            eb.or([
-              eb.and([
-                eb('proxy_assignments.proxy_scope', '=', 'voting'),
-                eb.val(election.proxies_enabled === 1),
-              ]),
-              eb.and([
-                eb('proxy_assignments.proxy_scope', '=', 'quorum_only'),
-                eb.val(election.quorum_only_proxies_enabled === 1),
-              ]),
-            ]),
-          )
-          .execute(),
-        db
-          .selectFrom('proxy_assignments')
-          .innerJoin(
-            'properties as principal',
-            'principal.id',
-            'proxy_assignments.principal_property_id',
-          )
-          .leftJoin('properties as proxy', 'proxy.id', 'proxy_assignments.proxy_property_id')
-          .select([
-            'principal.id as propertyId',
-            'principal.address',
-            'principal.owner_name as ownerName',
-            'proxy_assignments.proxy_scope as proxyScope',
-            'proxy_assignments.is_president as isPresident',
-            'proxy.address as proxyAddress',
-            'proxy_assignments.created_at as proxySubmittedAt',
-          ])
-          .where('proxy_assignments.election_id', '=', electionId)
-          .where('principal.in_good_standing', '=', 1)
-          .where(sql<boolean>`${Number(election.quorum_only_proxies_enabled === 1)}`)
-          .execute(),
-      ])
+    const [homeowners, checkedIns, votedProperties, proxyAssignments] = await Promise.all([
+      db
+        .selectFrom('properties')
+        .select('id')
+        .where('election_id', '=', electionId)
+        .where('in_good_standing', '=', 1)
+        .execute(),
+      db
+        .selectFrom('election_checkins')
+        .innerJoin('properties', 'properties.id', 'election_checkins.property_id')
+        .select([
+          'properties.id as propertyId',
+          'properties.address',
+          'properties.owner_name as ownerName',
+          'election_checkins.helper_name as helperName',
+          'election_checkins.checked_in_at as checkedInAt',
+        ])
+        .where('election_checkins.election_id', '=', electionId)
+        .where('properties.in_good_standing', '=', 1)
+        .execute(),
+      db
+        .selectFrom('votes')
+        .innerJoin('ballots', 'ballots.id', 'votes.ballot_id')
+        .select('votes.property_id')
+        .distinct()
+        .where('ballots.election_id', '=', electionId)
+        .execute(),
+      db
+        .selectFrom('proxy_assignments')
+        .innerJoin(
+          'properties as principal',
+          'principal.id',
+          'proxy_assignments.principal_property_id',
+        )
+        .leftJoin('properties as proxy', 'proxy.id', 'proxy_assignments.proxy_property_id')
+        .select([
+          'principal.id as propertyId',
+          'principal.address',
+          'principal.owner_name as ownerName',
+          'proxy_assignments.proxy_scope as proxyScope',
+          'proxy_assignments.is_president as isPresident',
+          'proxy.address as proxyAddress',
+          'proxy_assignments.created_at as proxySubmittedAt',
+        ])
+        .where('proxy_assignments.election_id', '=', electionId)
+        .where('principal.in_good_standing', '=', 1)
+        .where(sql<boolean>`(
+            (${Number(election.proxies_enabled === 1)} = 1
+              AND proxy_assignments.proxy_scope = 'voting')
+            OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
+              AND proxy_assignments.proxy_scope = 'quorum_only')
+          )`)
+        .execute(),
+    ])
     const homeownersCount = homeowners.length
     const eligibleIds = new Set(homeowners.map((property) => property.id))
     const represented = new Set<string>()
@@ -849,9 +837,8 @@ export function makeElectionRoutes(
       if (eligibleIds.has(property.propertyId)) represented.add(property.propertyId)
     for (const property of votedProperties)
       if (eligibleIds.has(property.property_id)) represented.add(property.property_id)
-    for (const property of quorumOnlyProperties)
-      if (eligibleIds.has(property.principal_property_id))
-        represented.add(property.principal_property_id)
+    for (const assignment of proxyAssignments)
+      if (eligibleIds.has(assignment.propertyId)) represented.add(assignment.propertyId)
     const requiredCount = Math.ceil((homeownersCount * election.quorum_percentage) / 100)
     const attendance = new Map<string, CheckInAttendanceEntry>(
       checkedIns.map((entry) => [

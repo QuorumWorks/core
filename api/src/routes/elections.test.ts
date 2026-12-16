@@ -365,6 +365,45 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     { method: 'PUT', headers: adminHeaders, body: JSON.stringify({ president: true }) },
   )
   assert.equal(assignment.status, 200)
+  const quorumAfterProxyAssignment = await app.request(`/api/v1/elections/${election.id}/quorum`, {
+    headers: adminHeaders,
+  })
+  assert.equal(quorumAfterProxyAssignment.status, 200)
+  assert.equal(
+    ((await quorumAfterProxyAssignment.json()) as { quorum: { representedCount: number } }).quorum
+      .representedCount,
+    1,
+  )
+  const checkInSummaryAfterProxyAssignment = await app.request(
+    `/api/v1/elections/${election.id}/check-in-summary`,
+    { headers: adminHeaders },
+  )
+  assert.equal(checkInSummaryAfterProxyAssignment.status, 200)
+  const initialCheckInSummary = (
+    (await checkInSummaryAfterProxyAssignment.json()) as {
+      summary: { checkedInCount: number; proxySubmittedCount: number }
+    }
+  ).summary
+  assert.equal(initialCheckInSummary.checkedInCount, 1)
+  assert.equal(initialCheckInSummary.proxySubmittedCount, 1)
+  const checkInProxyHome = await app.request(`/api/v1/elections/${election.id}/check-in`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({ propertyId: owner.id }),
+  })
+  assert.equal(checkInProxyHome.status, 200)
+  const deduplicatedCheckInSummary = await app.request(
+    `/api/v1/elections/${election.id}/check-in-summary`,
+    { headers: adminHeaders },
+  )
+  assert.equal(deduplicatedCheckInSummary.status, 200)
+  const deduplicatedSummary = (
+    (await deduplicatedCheckInSummary.json()) as {
+      summary: { checkedInCount: number; entries: Array<{ source: string }> }
+    }
+  ).summary
+  assert.equal(deduplicatedSummary.checkedInCount, 1)
+  assert.equal(deduplicatedSummary.entries[0]?.source, 'both')
   const availableProxiesResponse = await app.request(
     `/api/v1/public/elections/${election.id}/proxy-voters/${proxy.id}`,
   )

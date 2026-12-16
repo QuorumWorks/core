@@ -9,8 +9,8 @@
         <div class="eyebrow">QUORUM</div>
         <h3 class="mt-1">Quorum requirement</h3>
         <p class="muted">
-          Set the percentage of eligible addresses that must be represented. Votes and check-ins
-          count; quorum-only proxy assignments count when enabled.
+          Set the percentage of eligible addresses that must be represented. Votes, check-ins, and
+          enabled proxy assignments count, with each address counted once.
         </p>
       </div>
       <v-btn
