@@ -103,6 +103,7 @@ export function makePropertyRoutes(binding?: D1Database) {
         'meeting_location',
         'proxies_enabled',
         'quorum_only_proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
       ])
       .where('id', '=', electionId)
       .executeTakeFirst()

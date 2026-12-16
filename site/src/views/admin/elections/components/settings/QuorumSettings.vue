@@ -9,8 +9,8 @@
         <div class="eyebrow">QUORUM</div>
         <h3 class="mt-1">Quorum requirement</h3>
         <p class="muted">
-          Set the percentage of eligible addresses that must be represented. Votes, check-ins, and
-          enabled proxy assignments count, with each address counted once.
+          Set the percentage of quorum-eligible addresses that must be represented. Votes,
+          check-ins, and enabled proxy assignments count, with each address counted once.
         </p>
       </div>
       <v-btn
@@ -109,6 +109,7 @@
     locked: boolean
     proxiesEnabled: boolean
     quorumOnlyEnabled: boolean
+    ineligibleCountTowardQuorumEnabled: boolean
   }>()
   const quorum = ref<QuorumStatus | null>(null)
   const percentage = ref<number | null>(null)
@@ -126,6 +127,7 @@
   watch(() => props.electionId, load, { immediate: true })
   watch(() => props.proxiesEnabled, load)
   watch(() => props.quorumOnlyEnabled, load)
+  watch(() => props.ineligibleCountTowardQuorumEnabled, load)
 
   async function load() {
     loading.value = true

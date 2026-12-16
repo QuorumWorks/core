@@ -13,6 +13,7 @@ export interface ElectionsTable {
   check_in_enabled: number
   proxies_enabled: number
   quorum_only_proxies_enabled: number
+  ineligible_count_toward_quorum_enabled: number
   self_service_proxies_enabled: number
   meeting_link: string | null
   meeting_at: Generated<string | null>

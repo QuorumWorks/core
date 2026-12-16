@@ -105,7 +105,14 @@ export function makePublicRoutes(
     const election = await c
       .get('db')
       .selectFrom('elections')
-      .select(['id', 'name', 'description', 'entry_code', 'status'])
+      .select([
+        'id',
+        'name',
+        'description',
+        'entry_code',
+        'status',
+        'ineligible_count_toward_quorum_enabled',
+      ])
       .where('entry_code', '=', electionCode)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
@@ -124,11 +131,6 @@ export function makePublicRoutes(
       .where('access_code', '=', compactCode.slice(8))
       .executeTakeFirst()
     if (!property) return c.json({ error: 'homeowner_code_not_found' }, 404)
-    if (property.in_good_standing !== 1)
-      return c.json(
-        { error: 'not_eligible', message: 'This property is not eligible to vote.' },
-        403,
-      )
     return c.json({
       election,
       property: { id: property.id, address: property.address, access_code: compactCode.slice(8) },
@@ -155,11 +157,6 @@ export function makePublicRoutes(
       .where('access_code', '=', code)
       .executeTakeFirst()
     if (!property) return c.json({ error: 'homeowner_code_not_found' }, 404)
-    if (property.in_good_standing !== 1)
-      return c.json(
-        { error: 'not_eligible', message: 'This property is not eligible to vote.' },
-        403,
-      )
     return c.json({ property: { id: property.id, address: property.address } })
   })
 
@@ -178,6 +175,7 @@ export function makePublicRoutes(
         'check_in_enabled',
         'proxies_enabled',
         'quorum_only_proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
         'self_service_proxies_enabled',
         'meeting_link',
         'meeting_at',
@@ -198,7 +196,9 @@ export function makePublicRoutes(
       .selectFrom('properties')
       .select(['id', 'address'])
       .where('election_id', '=', election.id)
-      .where('in_good_standing', '=', 1)
+      .where(
+        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
+      )
       .orderBy('address')
       .execute()
     return c.json({ election, ballots, properties })
@@ -229,6 +229,7 @@ export function makePublicRoutes(
         'check_in_enabled',
         'proxies_enabled',
         'quorum_only_proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
         'check_in_code_hash',
       ])
       .where('id', '=', c.req.param('electionId'))
@@ -268,6 +269,7 @@ export function makePublicRoutes(
         'check_in_enabled',
         'proxies_enabled',
         'quorum_only_proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
         'check_in_code_hash',
       ])
       .where('id', '=', electionId)
@@ -294,7 +296,9 @@ export function makePublicRoutes(
         .selectFrom('properties')
         .select('id')
         .where('election_id', '=', electionId)
-        .where('in_good_standing', '=', 1)
+        .where(
+          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
+        )
         .execute(),
       db
         .selectFrom('election_checkins')
@@ -307,7 +311,9 @@ export function makePublicRoutes(
           'election_checkins.checked_in_at as checkedInAt',
         ])
         .where('election_checkins.election_id', '=', electionId)
-        .where('properties.in_good_standing', '=', 1)
+        .where(
+          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR properties.in_good_standing = 1`,
+        )
         .orderBy('election_checkins.checked_in_at', 'desc')
         .execute(),
       db
@@ -328,7 +334,9 @@ export function makePublicRoutes(
           'proxy_assignments.created_at as proxySubmittedAt',
         ])
         .where('proxy_assignments.election_id', '=', electionId)
-        .where('principal.in_good_standing', '=', 1)
+        .where(
+          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
+        )
         .where(sql<boolean>`(
           (${Number(election.proxies_enabled === 1)} = 1
             AND proxy_assignments.proxy_scope = 'voting')
@@ -401,7 +409,13 @@ export function makePublicRoutes(
       )
     const election = await db
       .selectFrom('elections')
-      .select(['id', 'status', 'check_in_enabled', 'check_in_code_hash'])
+      .select([
+        'id',
+        'status',
+        'check_in_enabled',
+        'check_in_code_hash',
+        'ineligible_count_toward_quorum_enabled',
+      ])
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
@@ -421,7 +435,9 @@ export function makePublicRoutes(
       .selectFrom('properties')
       .select(['id', 'address', 'owner_name', 'emails', 'phone_numbers'])
       .where('election_id', '=', electionId)
-      .where('in_good_standing', '=', 1)
+      .where(
+        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
+      )
       .where(
         sql<boolean>`${Number(query.length === 0)} OR LOWER(address) LIKE ${`%${query.toLowerCase()}%`}`,
       )
@@ -467,7 +483,13 @@ export function makePublicRoutes(
       )
     const election = await db
       .selectFrom('elections')
-      .select(['id', 'status', 'check_in_enabled', 'check_in_code_hash'])
+      .select([
+        'id',
+        'status',
+        'check_in_enabled',
+        'ineligible_count_toward_quorum_enabled',
+        'check_in_code_hash',
+      ])
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
@@ -489,7 +511,10 @@ export function makePublicRoutes(
       .where('id', '=', body.propertyId)
       .where('election_id', '=', electionId)
       .executeTakeFirst()
-    if (!property || property.in_good_standing !== 1)
+    if (
+      !property ||
+      (property.in_good_standing !== 1 && election.ineligible_count_toward_quorum_enabled !== 1)
+    )
       return c.json(
         { error: 'property_not_eligible', message: 'This address is not eligible for check-in.' },
         403,
@@ -564,11 +589,7 @@ export function makePublicRoutes(
       .where('id', '=', body.propertyId)
       .where('election_id', '=', electionId)
       .executeTakeFirst()
-    if (
-      !property ||
-      property.in_good_standing !== 1 ||
-      !contactMatches(body.contact, property.emails, property.phone_numbers)
-    ) {
+    if (!property || !contactMatches(body.contact, property.emails, property.phone_numbers)) {
       return c.json(
         {
           error: 'contact_mismatch',
@@ -602,19 +623,23 @@ export function makePublicRoutes(
     const { electionId, propertyId } = c.req.param()
     const election = await db
       .selectFrom('elections')
-      .select(['id', 'president_property_id', 'proxies_enabled'])
+      .select([
+        'id',
+        'president_property_id',
+        'proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
+      ])
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     if (election.proxies_enabled !== 1) return c.json({ proxies: [] })
     const voterProperty = await db
       .selectFrom('properties')
-      .select(['id', 'in_good_standing'])
+      .select(['id'])
       .where('id', '=', propertyId)
       .where('election_id', '=', electionId)
       .executeTakeFirst()
-    if (!voterProperty || voterProperty.in_good_standing !== 1)
-      return c.json({ error: 'not_eligible' }, 403)
+    if (!voterProperty) return c.json({ error: 'property_not_found' }, 404)
 
     const directProxies = await db
       .selectFrom('proxy_assignments')
@@ -623,12 +648,14 @@ export function makePublicRoutes(
         'principal.id',
         'proxy_assignments.principal_property_id',
       )
-      .select(['principal.id', 'principal.address'])
+      .select(['principal.id', 'principal.address', 'principal.in_good_standing as eligibleToVote'])
       .where('proxy_assignments.election_id', '=', electionId)
       .where('proxy_assignments.proxy_property_id', '=', propertyId)
       .where('proxy_assignments.proxy_scope', '=', 'voting')
       .where('proxy_assignments.is_president', '=', 0)
-      .where('principal.in_good_standing', '=', 1)
+      .where(
+        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
+      )
       .orderBy('principal.address')
       .execute()
     const presidentProxies =
@@ -640,11 +667,17 @@ export function makePublicRoutes(
               'principal.id',
               'proxy_assignments.principal_property_id',
             )
-            .select(['principal.id', 'principal.address'])
+            .select([
+              'principal.id',
+              'principal.address',
+              'principal.in_good_standing as eligibleToVote',
+            ])
             .where('proxy_assignments.election_id', '=', electionId)
             .where('proxy_assignments.is_president', '=', 1)
             .where('proxy_assignments.proxy_scope', '=', 'voting')
-            .where('principal.in_good_standing', '=', 1)
+            .where(
+              sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
+            )
             .orderBy('principal.address')
             .execute()
         : []
@@ -1281,11 +1314,14 @@ export function makePublicRoutes(
       .where('id', '=', propertyId)
       .where('election_id', '=', ballot.election_id)
       .executeTakeFirst()
-    if (!ownProperty || ownProperty.in_good_standing !== 1)
-      return c.json({ error: 'not_eligible' }, 403)
+    if (!ownProperty) return c.json({ error: 'property_not_found' }, 404)
     const election = await db
       .selectFrom('elections')
-      .select(['president_property_id', 'proxies_enabled'])
+      .select([
+        'president_property_id',
+        'proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
+      ])
       .where('id', '=', ballot.election_id)
       .executeTakeFirst()
 
@@ -1296,13 +1332,15 @@ export function makePublicRoutes(
         'principal.id',
         'proxy_assignments.principal_property_id',
       )
-      .select(['principal.id', 'principal.address'])
+      .select(['principal.id', 'principal.address', 'principal.in_good_standing as canVote'])
       .where('proxy_assignments.election_id', '=', ballot.election_id)
       .where('proxy_assignments.proxy_property_id', '=', propertyId)
       .where('proxy_assignments.proxy_scope', '=', 'voting')
       .where('proxy_assignments.is_president', '=', 0)
       .where(sql<boolean>`${Number(election?.proxies_enabled === 1)}`)
-      .where('principal.in_good_standing', '=', 1)
+      .where(
+        sql<boolean>`${Number(election?.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
+      )
       .orderBy('principal.address')
       .execute()
     const presidentProxies =
@@ -1314,20 +1352,29 @@ export function makePublicRoutes(
               'principal.id',
               'proxy_assignments.principal_property_id',
             )
-            .select(['principal.id', 'principal.address'])
+            .select(['principal.id', 'principal.address', 'principal.in_good_standing as canVote'])
             .where('proxy_assignments.election_id', '=', ballot.election_id)
             .where('proxy_assignments.is_president', '=', 1)
             .where('proxy_assignments.proxy_scope', '=', 'voting')
             .where(sql<boolean>`${Number(election?.proxies_enabled === 1)}`)
-            .where('principal.in_good_standing', '=', 1)
+            .where(
+              sql<boolean>`${Number(election?.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
+            )
             .orderBy('principal.address')
             .execute()
         : []
     const identities = new Map([
-      [ownProperty.id, { id: ownProperty.id, address: ownProperty.address }],
+      [
+        ownProperty.id,
+        {
+          id: ownProperty.id,
+          address: ownProperty.address,
+          canVote: ownProperty.in_good_standing === 1,
+        },
+      ],
     ])
     for (const property of [...directProxies, ...presidentProxies])
-      identities.set(property.id, property)
+      identities.set(property.id, { ...property, canVote: property.canVote === 1 })
     const identityIds = [...identities.keys()]
     const voteRows = await db
       .selectFrom('votes')
@@ -1343,6 +1390,7 @@ export function makePublicRoutes(
       identities: [...identities.values()].map((property) => ({
         ...property,
         isOwn: property.id === propertyId,
+        canVote: property.canVote,
         hasVoted: voteStatus.has(property.id),
         submittedByProxy: voteStatus.get(property.id) ?? false,
       })),
@@ -1411,8 +1459,7 @@ export function makePublicRoutes(
       .where('id', '=', actorId)
       .where('election_id', '=', ballot.election_id)
       .executeTakeFirst()
-    if (!voterProperty || voterProperty.in_good_standing !== 1)
-      return c.json({ error: 'not_eligible' }, 403)
+    if (!voterProperty) return c.json({ error: 'property_not_found' }, 404)
     const codeMatches = Boolean(
       body.homeownerCode &&
       voterProperty.access_code &&

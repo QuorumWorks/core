@@ -159,6 +159,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
       proxies_enabled: number
       quorum_only_proxies_enabled: number
       check_in_enabled: number
+      ineligible_count_toward_quorum_enabled: number
     }
   }
   assert.equal(election.description, 'Community election')
@@ -167,6 +168,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   assert.equal(election.proxies_enabled, 1)
   assert.equal(election.quorum_only_proxies_enabled, 0)
   assert.equal(election.check_in_enabled, 1)
+  assert.equal(election.ineligible_count_toward_quorum_enabled, 1)
   assert.match(election.entry_code, /^E[A-HJ-NP-Z2-9]{3}-[A-HJ-NP-Z2-9]{4}$/)
   const asyncCreate = await app.request('/api/v1/elections', {
     method: 'POST',
@@ -296,6 +298,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     id: crypto.randomUUID(),
     election_id: election.id,
     address: '22 Ash Lane',
+    access_code: '6P8R',
     in_good_standing: 0,
     created_at: now,
   }
@@ -303,6 +306,40 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     .insertInto('properties')
     .values([owner, proxy, auditOwner, preBallotOwner, blocked])
     .execute()
+  const ineligibleQuorum = await app.request(`/api/v1/elections/${election.id}/quorum`, {
+    headers: adminHeaders,
+  })
+  assert.equal(ineligibleQuorum.status, 200)
+  assert.equal(
+    ((await ineligibleQuorum.json()) as { quorum: { eligibleCount: number } }).quorum.eligibleCount,
+    5,
+  )
+  const disableIneligibleQuorum = await app.request(
+    `/api/v1/elections/${election.id}/ineligible-count-toward-quorum-enabled`,
+    {
+      method: 'PUT',
+      headers: adminHeaders,
+      body: JSON.stringify({ enabled: false }),
+    },
+  )
+  assert.equal(disableIneligibleQuorum.status, 200)
+  const eligibleOnlyQuorum = await app.request(`/api/v1/elections/${election.id}/quorum`, {
+    headers: adminHeaders,
+  })
+  assert.equal(
+    ((await eligibleOnlyQuorum.json()) as { quorum: { eligibleCount: number } }).quorum
+      .eligibleCount,
+    4,
+  )
+  const enableIneligibleQuorum = await app.request(
+    `/api/v1/elections/${election.id}/ineligible-count-toward-quorum-enabled`,
+    {
+      method: 'PUT',
+      headers: adminHeaders,
+      body: JSON.stringify({ enabled: true }),
+    },
+  )
+  assert.equal(enableIneligibleQuorum.status, 200)
   const homeownerEntry = await app.request(
     `/api/v1/public/elections/code/${election.entry_code}-7K2M`,
   )
@@ -356,6 +393,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     }),
   })
   assert.equal(invalidZone.status, 400)
+  await db.updateTable('elections').set({ status: 'draft' }).where('id', '=', election.id).execute()
   const genericPresidentChoice = await app.request(
     `/api/v1/public/elections/${election.id}/proxies/${owner.id}`,
     {
@@ -414,9 +452,11 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   )
   assert.equal(availableProxiesResponse.status, 200)
   const availableProxies = (await availableProxiesResponse.json()) as {
-    proxies: Array<{ id: string; address: string }>
+    proxies: Array<{ id: string; address: string; eligibleToVote: number }>
   }
-  assert.deepEqual(availableProxies.proxies, [{ id: owner.id, address: owner.address }])
+  assert.deepEqual(availableProxies.proxies, [
+    { id: owner.id, address: owner.address, eligibleToVote: 1 },
+  ])
   const homeownerChange = await app.request(
     `/api/v1/public/elections/${election.id}/proxies/${owner.id}`,
     {
@@ -506,6 +546,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
         event.principal_address === owner.address,
     ),
   )
+
   assert.ok(
     audit.events.some(
       (event) =>
@@ -624,6 +665,11 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     headers: adminHeaders,
   })
   assert.equal(open.status, 200)
+  await db
+    .updateTable('properties')
+    .set({ in_good_standing: 0 })
+    .where('id', '=', proxy.id)
+    .execute()
   const proxyAfterFirstBallot = await app.request(
     `/api/v1/public/elections/${election.id}/proxies/${preBallotOwner.id}`,
     {
@@ -639,13 +685,17 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   )
   assert.equal(initialVoterStatus.status, 200)
   const initialIdentities = (
-    (await initialVoterStatus.json()) as { identities: Array<{ id: string; hasVoted: boolean }> }
+    (await initialVoterStatus.json()) as {
+      identities: Array<{ id: string; hasVoted: boolean; canVote: boolean }>
+    }
   ).identities
   assert.deepEqual(
     initialIdentities.map((identity) => identity.id).sort(),
     [proxy.id, owner.id, preBallotOwner.id].sort(),
   )
   assert.ok(initialIdentities.every((identity) => !identity.hasVoted))
+  assert.equal(initialIdentities.find((identity) => identity.id === proxy.id)?.canVote, false)
+  assert.equal(initialIdentities.find((identity) => identity.id === owner.id)?.canVote, true)
 
   const unverifiedAdminVote = await app.request(`/api/v1/public/ballots/${ballot.id}/votes`, {
     method: 'POST',
@@ -671,13 +721,19 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   )
   const directIdentity = (
     (await statusAfterDirectVote.json()) as {
-      identities: Array<{ id: string; hasVoted: boolean; submittedByProxy: boolean }>
+      identities: Array<{
+        id: string
+        hasVoted: boolean
+        submittedByProxy: boolean
+        canVote: boolean
+      }>
     }
   ).identities.find((identity) => identity.id === auditOwner.id)
   assert.deepEqual(directIdentity, {
     id: auditOwner.id,
     address: auditOwner.address,
     isOwn: true,
+    canVote: true,
     hasVoted: true,
     submittedByProxy: false,
   })
@@ -687,6 +743,7 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       propertyId: blocked.id,
+      homeownerCode: blocked.access_code,
       selections: [{ questionId: question.id, optionIds: [options[0]!.id] }],
     }),
   })
@@ -739,13 +796,19 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   )
   const overriddenIdentity = (
     (await statusAfterOwnerOverride.json()) as {
-      identities: Array<{ id: string; hasVoted: boolean; submittedByProxy: boolean }>
+      identities: Array<{
+        id: string
+        hasVoted: boolean
+        submittedByProxy: boolean
+        canVote: boolean
+      }>
     }
   ).identities.find((identity) => identity.id === owner.id)
   assert.deepEqual(overriddenIdentity, {
     id: owner.id,
     address: owner.address,
     isOwn: false,
+    canVote: true,
     hasVoted: true,
     submittedByProxy: false,
   })

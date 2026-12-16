@@ -5,7 +5,9 @@
       class="voter-address-card"
     >
       <div class="property-address-heading">
-        <strong v-if="propertyAddress">{{ propertyAddress }}</strong>
+        <strong v-if="propertyAddress || ownIdentity">{{
+          propertyAddress || ownIdentity?.address
+        }}</strong>
         <v-chip
           v-if="propertyAddress"
           color="primary"
@@ -15,6 +17,15 @@
           Your property
         </v-chip>
       </div>
+      <v-alert
+        v-if="ownIdentity && !ownIdentity.canVote"
+        type="info"
+        variant="tonal"
+        density="compact"
+      >
+        This property cannot cast its own vote. You may still vote for other eligible properties
+        assigned to you.
+      </v-alert>
       <v-alert
         v-if="!propertyAddress && propertyCode && !isAdmin"
         type="error"
@@ -152,6 +163,7 @@
   type PropertyOption = { id: string; address: string }
   type VoterIdentity = PropertyOption & {
     isOwn: boolean
+    canVote: boolean
     hasVoted: boolean
     submittedByProxy: boolean
   }
@@ -180,6 +192,7 @@
   const error = ref('')
   const selectedIds = ref<string[]>([])
   const identities = computed(() => proxyProperties.value)
+  const ownIdentity = computed(() => identities.value.find((identity) => identity.isOwn))
   const proxyIdentities = computed(() => identities.value.filter((identity) => !identity.isOwn))
   const allProxiesDone = computed(() =>
     proxyIdentities.value.every((identity) => identity.hasVoted),
@@ -263,6 +276,7 @@
     return (
       props.canVote &&
       props.canSubmit &&
+      identity.canVote &&
       (!identity.hasVoted || (identity.isOwn && identity.submittedByProxy))
     )
   }

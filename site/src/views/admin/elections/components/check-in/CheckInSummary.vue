@@ -210,7 +210,7 @@
           `/elections/${props.electionId}/check-in-summary`,
         ),
         api<{
-          election: { name: string }
+          election: { name: string; ineligible_count_toward_quorum_enabled: number }
           properties: Array<{
             id: string
             address: string
@@ -222,7 +222,9 @@
       const currentSummary = checkInResult.summary
       summary.value = currentSummary
       const eligibleProperties = propertyResult.properties.filter(
-        (property) => property.in_good_standing === 1,
+        (property) =>
+          propertyResult.election.ineligible_count_toward_quorum_enabled === 1 ||
+          property.in_good_standing === 1,
       )
       const entriesByProperty = new Map(
         currentSummary.entries.map((entry) => [entry.propertyId, entry] as const),

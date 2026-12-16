@@ -17,7 +17,29 @@ const migrationNames = (await readdir(migrationsDirectory))
   .sort()
 let appliedAny = false
 for (const name of migrationNames) {
-  if (applied.has(name)) continue
+  if (applied.has(name)) {
+    if (name === '0005_ineligible_properties_count_toward_quorum.sql') {
+      const tables = await db.introspection.getTables()
+      const elections = tables.find((table) => table.name === 'elections')
+      if (
+        !elections?.columns.some(
+          (column) => column.name === 'ineligible_count_toward_quorum_enabled',
+        )
+      ) {
+        const contents = await readFile(
+          new URL(`../../../migrations/${name}`, import.meta.url),
+          'utf8',
+        )
+        for (const statement of contents
+          .split(';')
+          .map((part) => part.trim())
+          .filter(Boolean))
+          await sql.raw(statement).execute(db)
+        console.info(JSON.stringify({ event: 'migration_schema_repaired', migration: name }))
+      }
+    }
+    continue
+  }
   const contents = await readFile(new URL(`../../../migrations/${name}`, import.meta.url), 'utf8')
   let statements = contents
     .split(';')
@@ -27,6 +49,14 @@ for (const name of migrationNames) {
     const tables = await db.introspection.getTables()
     const assignments = tables.find((table) => table.name === 'proxy_assignments')
     if (assignments?.columns.some((column) => column.name === 'proxy_scope')) statements = []
+  }
+  if (name === '0005_ineligible_properties_count_toward_quorum.sql') {
+    const tables = await db.introspection.getTables()
+    const elections = tables.find((table) => table.name === 'elections')
+    if (
+      elections?.columns.some((column) => column.name === 'ineligible_count_toward_quorum_enabled')
+    )
+      statements = []
   }
   for (const statement of statements) await sql.raw(statement).execute(db)
   await db

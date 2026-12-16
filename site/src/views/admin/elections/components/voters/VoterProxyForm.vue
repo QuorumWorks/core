@@ -290,6 +290,13 @@
       }>(`/public/elections/${props.electionId}`)
       election.value = result.election
       properties.value = result.properties ?? []
+      if (props.propertyCode) {
+        const property = await api<{ property: HomeownerProperty }>(
+          `/public/elections/${props.electionId}/property-code/${encodeURIComponent(props.propertyCode)}`,
+        )
+        if (!properties.value.some((item) => item.id === property.property.id))
+          properties.value.push(property.property)
+      }
       ballots.value = result.ballots ?? []
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Could not load proxy options.'

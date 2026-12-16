@@ -343,8 +343,7 @@
       : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
   })
   const validVote = computed(() => {
-    if (!canVote.value || !properties.value.some((property) => property.id === propertyId.value))
-      return false
+    if (!canVote.value || !propertyId.value) return false
     if (
       !selectedVotePropertyIds.value.length ||
       selectedVotePropertyIds.value.some(

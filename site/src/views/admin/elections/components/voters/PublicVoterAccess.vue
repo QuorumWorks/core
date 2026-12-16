@@ -152,6 +152,8 @@
         const result = await api<{ property: Property }>(
           `/public/elections/${props.electionId}/property-code/${encodeURIComponent(props.propertyCode)}`,
         )
+        if (!properties.value.some((property) => property.id === result.property.id))
+          properties.value.push(result.property)
         codePropertyId.value = result.property.id
         if (rememberedProperty && rememberedProperty.id !== result.property.id) {
           selectedPropertyId.value = rememberedProperty.id

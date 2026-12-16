@@ -63,6 +63,7 @@ export function makeElectionRoutes(
         'check_in_enabled',
         'proxies_enabled',
         'quorum_only_proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
         'self_service_proxies_enabled',
         'created_at',
         'updated_at',
@@ -83,6 +84,7 @@ export function makeElectionRoutes(
         hosted?: boolean
         proxiesEnabled?: boolean
         quorumOnlyProxiesEnabled?: boolean
+        ineligibleCountTowardQuorumEnabled?: boolean
         selfServiceProxiesEnabled?: boolean
         checkInEnabled?: boolean
       }>()
@@ -97,6 +99,7 @@ export function makeElectionRoutes(
             hosted?: boolean
             proxiesEnabled?: boolean
             quorumOnlyProxiesEnabled?: boolean
+            ineligibleCountTowardQuorumEnabled?: boolean
             selfServiceProxiesEnabled?: boolean
             checkInEnabled?: boolean
           },
@@ -132,6 +135,7 @@ export function makeElectionRoutes(
         body.hosted,
         body.proxiesEnabled,
         body.quorumOnlyProxiesEnabled,
+        body.ineligibleCountTowardQuorumEnabled,
         body.selfServiceProxiesEnabled,
         body.checkInEnabled,
       ].some((value) => value !== undefined && typeof value !== 'boolean')
@@ -226,6 +230,10 @@ export function makeElectionRoutes(
           ? 1
           : Number(body.quorumOnlyProxiesEnabled)
         : 0,
+      ineligible_count_toward_quorum_enabled:
+        body.ineligibleCountTowardQuorumEnabled === undefined
+          ? 1
+          : Number(body.ineligibleCountTowardQuorumEnabled),
       self_service_proxies_enabled: hosted
         ? body.selfServiceProxiesEnabled === undefined
           ? 1
@@ -256,6 +264,7 @@ export function makeElectionRoutes(
         'check_in_enabled',
         'proxies_enabled',
         'quorum_only_proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
         'self_service_proxies_enabled',
         'created_at',
         'updated_at',
@@ -541,6 +550,38 @@ export function makeElectionRoutes(
     return c.json({ saved: true, enabled: body.enabled })
   })
 
+  routes.put('/:id/ineligible-count-toward-quorum-enabled', async (c) => {
+    const db = c.get('db')
+    const electionId = c.req.param('id')
+    const body = await c.req
+      .json<{ enabled?: boolean }>()
+      .catch(() => ({}) as { enabled?: boolean })
+    if (typeof body.enabled !== 'boolean') return c.json({ error: 'invalid_quorum_setting' }, 400)
+    const election = await db
+      .selectFrom('elections')
+      .select(['id', 'status'])
+      .where('id', '=', electionId)
+      .executeTakeFirst()
+    if (!election) return c.json({ error: 'election_not_found' }, 404)
+    if (election.status === 'closed')
+      return c.json(
+        {
+          error: 'election_closed',
+          message: 'Settings cannot be changed after the election closes.',
+        },
+        409,
+      )
+    await db
+      .updateTable('elections')
+      .set({
+        ineligible_count_toward_quorum_enabled: body.enabled ? 1 : 0,
+        updated_at: new Date().toISOString(),
+      })
+      .where('id', '=', electionId)
+      .execute()
+    return c.json({ saved: true, enabled: body.enabled })
+  })
+
   routes.put('/:id/meeting-link', async (c) => {
     const db = c.get('db')
     const electionId = c.req.param('id')
@@ -691,7 +732,13 @@ export function makeElectionRoutes(
     const electionId = c.req.param('id')
     const election = await db
       .selectFrom('elections')
-      .select(['id', 'quorum_percentage', 'proxies_enabled', 'quorum_only_proxies_enabled'])
+      .select([
+        'id',
+        'quorum_percentage',
+        'proxies_enabled',
+        'quorum_only_proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
+      ])
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
@@ -699,7 +746,9 @@ export function makeElectionRoutes(
       .selectFrom('properties')
       .select('id')
       .where('election_id', '=', electionId)
-      .where('in_good_standing', '=', 1)
+      .where(
+        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
+      )
       .execute()
     const eligibleIds = new Set(eligibleProperties.map((property) => property.id))
     const votedProperties = await db
@@ -724,7 +773,9 @@ export function makeElectionRoutes(
         OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
           AND proxy_assignments.proxy_scope = 'quorum_only')
       )`)
-      .where('principal.in_good_standing', '=', 1)
+      .where(
+        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
+      )
       .execute()
     const checkedInProperties = await db
       .selectFrom('election_checkins')
@@ -735,7 +786,9 @@ export function makeElectionRoutes(
       )
       .select('election_checkins.property_id')
       .where('election_checkins.election_id', '=', electionId)
-      .where('checked_in_property.in_good_standing', '=', 1)
+      .where(
+        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR checked_in_property.in_good_standing = 1`,
+      )
       .execute()
     const represented = new Set<string>()
     for (const property of votedProperties)
@@ -772,6 +825,7 @@ export function makeElectionRoutes(
         'check_in_enabled',
         'proxies_enabled',
         'quorum_only_proxies_enabled',
+        'ineligible_count_toward_quorum_enabled',
       ])
       .where('id', '=', electionId)
       .executeTakeFirst()
@@ -781,7 +835,9 @@ export function makeElectionRoutes(
         .selectFrom('properties')
         .select('id')
         .where('election_id', '=', electionId)
-        .where('in_good_standing', '=', 1)
+        .where(
+          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
+        )
         .execute(),
       db
         .selectFrom('election_checkins')
@@ -794,7 +850,9 @@ export function makeElectionRoutes(
           'election_checkins.checked_in_at as checkedInAt',
         ])
         .where('election_checkins.election_id', '=', electionId)
-        .where('properties.in_good_standing', '=', 1)
+        .where(
+          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR properties.in_good_standing = 1`,
+        )
         .execute(),
       db
         .selectFrom('votes')
@@ -821,7 +879,9 @@ export function makeElectionRoutes(
           'proxy_assignments.created_at as proxySubmittedAt',
         ])
         .where('proxy_assignments.election_id', '=', electionId)
-        .where('principal.in_good_standing', '=', 1)
+        .where(
+          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
+        )
         .where(sql<boolean>`(
             (${Number(election.proxies_enabled === 1)} = 1
               AND proxy_assignments.proxy_scope = 'voting')
@@ -903,7 +963,7 @@ export function makeElectionRoutes(
       )
     const election = await db
       .selectFrom('elections')
-      .select(['id', 'check_in_enabled'])
+      .select(['id', 'check_in_enabled', 'ineligible_count_toward_quorum_enabled'])
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
@@ -916,7 +976,9 @@ export function makeElectionRoutes(
       .selectFrom('properties')
       .select(['id', 'election_id', 'address', 'owner_name', 'emails', 'phone_numbers'])
       .where('election_id', '=', electionId)
-      .where('in_good_standing', '=', 1)
+      .where(
+        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
+      )
       .where(
         sql<boolean>`${Number(query.length === 0)} OR LOWER(address) LIKE ${`%${query.toLowerCase()}%`}`,
       )
@@ -957,7 +1019,7 @@ export function makeElectionRoutes(
       )
     const election = await db
       .selectFrom('elections')
-      .select(['id', 'status', 'check_in_enabled'])
+      .select(['id', 'status', 'check_in_enabled', 'ineligible_count_toward_quorum_enabled'])
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
@@ -974,7 +1036,10 @@ export function makeElectionRoutes(
       .where('id', '=', body.propertyId)
       .where('election_id', '=', electionId)
       .executeTakeFirst()
-    if (!property || property.in_good_standing !== 1)
+    if (
+      !property ||
+      (property.in_good_standing !== 1 && election.ineligible_count_toward_quorum_enabled !== 1)
+    )
       return c.json(
         { error: 'property_not_eligible', message: 'This address is not eligible for check-in.' },
         403,

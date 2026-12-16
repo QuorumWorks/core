@@ -95,6 +95,9 @@
           :locked="election.status === 'closed'"
           :proxies-enabled="election.proxies_enabled === 1"
           :quorum-only-enabled="election.quorum_only_proxies_enabled === 1"
+          :ineligible-count-toward-quorum-enabled="
+            election.ineligible_count_toward_quorum_enabled === 1
+          "
         />
       </div>
       <MeetingDetailsSettings
@@ -180,6 +183,25 @@
             hide-details
             :disabled="saving || election.status === 'closed'"
             @update:model-value="updateQuorumOnlyProxiesEnabled"
+          />
+        </div>
+        <v-divider class="my-4" />
+        <div class="d-flex flex-wrap align-center justify-space-between ga-4">
+          <div>
+            <h4>Count ineligible properties toward quorum</h4>
+            <p class="muted mb-0 mt-1">
+              When enabled, properties not in good standing can count toward quorum through check-in
+              or a proxy, but cannot cast their own votes. A delinquent proxy holder may still vote
+              for other properties in good standing.
+            </p>
+          </div>
+          <v-switch
+            :model-value="election.ineligible_count_toward_quorum_enabled === 1"
+            :label="election.ineligible_count_toward_quorum_enabled === 1 ? 'Enabled' : 'Disabled'"
+            color="primary"
+            hide-details
+            :disabled="saving || election.status === 'closed'"
+            @update:model-value="updateIneligibleCountTowardQuorumEnabled"
           />
         </div>
         <v-divider class="my-4" />
@@ -543,6 +565,30 @@
       messageIsError.value = true
       message.value =
         cause instanceof Error ? cause.message : 'Could not update the quorum-only proxy setting.'
+    } finally {
+      saving.value = false
+    }
+  }
+
+  async function updateIneligibleCountTowardQuorumEnabled(value: boolean | null) {
+    if (!election.value || election.value.status === 'closed' || saving.value) return
+    const enabled = Boolean(value)
+    saving.value = true
+    message.value = ''
+    messageIsError.value = false
+    try {
+      const result = await api<{ enabled: boolean }>(
+        `/elections/${props.electionId}/ineligible-count-toward-quorum-enabled`,
+        { method: 'PUT', body: JSON.stringify({ enabled }) },
+      )
+      election.value.ineligible_count_toward_quorum_enabled = result.enabled ? 1 : 0
+      message.value = result.enabled
+        ? 'Properties not in good standing can now count toward quorum only.'
+        : 'Only properties in good standing now count toward quorum.'
+    } catch (cause) {
+      messageIsError.value = true
+      message.value =
+        cause instanceof Error ? cause.message : 'Could not update the quorum eligibility setting.'
     } finally {
       saving.value = false
     }
