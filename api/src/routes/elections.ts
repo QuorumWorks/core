@@ -736,6 +736,7 @@ export function makeElectionRoutes(
   })
 
   routes.get('/:id/check-in-summary', async (c) => {
+    c.header('Cache-Control', 'private, no-store, max-age=0')
     const db = c.get('db')
     const electionId = c.req.param('id')
     const election = await db
@@ -753,7 +754,22 @@ export function makeElectionRoutes(
     if (!election) return c.json({ error: 'election_not_found' }, 404)
     const quorum = await getElectionQuorum(db, electionId)
     if (!quorum) return c.json({ error: 'election_not_found' }, 404)
-    const [checkedIns, proxyAssignments] = await Promise.all([
+    const electionProperties = await db
+      .selectFrom('properties')
+      .select(['id', 'in_good_standing'])
+      .where('election_id', '=', electionId)
+      .execute()
+    const electionPropertyIds = new Set(electionProperties.map((property) => property.id))
+    const includedPropertyIds = new Set(
+      electionProperties
+        .filter(
+          (property) =>
+            election.ineligible_count_toward_quorum_enabled === 1 ||
+            property.in_good_standing === 1,
+        )
+        .map((property) => property.id),
+    )
+    const [allCheckedIns, allProxyAssignments] = await Promise.all([
       db
         .selectFrom('election_checkins')
         .innerJoin('properties', 'properties.id', 'election_checkins.property_id')
@@ -784,6 +800,7 @@ export function makeElectionRoutes(
           'principal.owner_name as ownerName',
           'proxy_assignments.proxy_scope as proxyScope',
           'proxy_assignments.is_president as isPresident',
+          'proxy_assignments.proxy_property_id as proxyPropertyId',
           'proxy.address as proxyAddress',
           'proxy_assignments.created_at as proxySubmittedAt',
         ])
@@ -801,6 +818,15 @@ export function makeElectionRoutes(
           )`)
         .execute(),
     ])
+    // Treat the active election's property list as the final boundary too.
+    // This guards the merged response if a stale or malformed assignment or
+    // check-in row references data belonging to another election.
+    const checkedIns = allCheckedIns.filter((entry) => includedPropertyIds.has(entry.propertyId))
+    const proxyAssignments = allProxyAssignments.filter(
+      (assignment) =>
+        includedPropertyIds.has(assignment.propertyId) &&
+        (!assignment.proxyPropertyId || electionPropertyIds.has(assignment.proxyPropertyId)),
+    )
     const attendance = new Map<string, CheckInAttendanceEntry>(
       checkedIns.map((entry) => [
         entry.propertyId,
@@ -840,7 +866,7 @@ export function makeElectionRoutes(
     return c.json({
       summary: {
         checkedInCount: attendance.size,
-        homeownersCount: quorum.eligibleCount,
+        homeownersCount: quorum.homeownerCount,
         proxySubmittedCount: proxyAssignments.length,
         quorumRemainingCount: Math.max(0, quorum.requiredCount - quorum.representedCount),
         quorumReached: quorum.reached,
