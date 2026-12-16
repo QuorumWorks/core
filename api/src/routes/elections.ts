@@ -743,14 +743,15 @@ export function makeElectionRoutes(
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
-    const eligibleProperties = await db
+    const homeowners = await db
       .selectFrom('properties')
-      .select('id')
-      .where('election_id', '=', electionId)
-      .where(
-        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
-      )
+      .select(['id', 'in_good_standing'])
+      .where('properties.election_id', '=', electionId)
       .execute()
+    const eligibleProperties = homeowners.filter(
+      (property) =>
+        election.ineligible_count_toward_quorum_enabled === 1 || property.in_good_standing === 1,
+    )
     const eligibleIds = new Set(eligibleProperties.map((property) => property.id))
     const votedProperties = await db
       .selectFrom('votes')
@@ -804,6 +805,7 @@ export function makeElectionRoutes(
     return c.json({
       quorum: {
         percentage: election.quorum_percentage,
+        homeownerCount: homeowners.length,
         eligibleCount,
         representedCount: represented.size,
         representedPercentage: eligibleCount

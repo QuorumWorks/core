@@ -80,6 +80,7 @@
         rounded
       />
       <div class="muted mt-2">
+        {{ quorum.homeownerCount }} homeowners; {{ quorum.eligibleCount }} quorum-eligible addresses
         {{ quorum.representedPercentage }}% represented · {{ quorum.percentage }}% required
       </div>
     </div>
@@ -98,6 +99,7 @@
 
   type QuorumStatus = {
     percentage: number
+    homeownerCount: number
     eligibleCount: number
     representedCount: number
     representedPercentage: number
