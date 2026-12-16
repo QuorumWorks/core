@@ -317,6 +317,12 @@
   import { useRoute } from 'vue-router'
   import { api } from '../../api'
   import { formatCheckInCode } from '../home/entryCode.mjs'
+  import {
+    readCheckInCode,
+    readCheckInHelperName,
+    storeCheckInCode,
+    storeCheckInHelperName,
+  } from './helperSession'
 
   type CheckInProperty = {
     id: string
@@ -340,8 +346,8 @@
   }
   const route = useRoute()
   const electionId = computed(() => String(route.params.id))
-  const code = ref(sessionStorage.getItem(`qw.check-in.${electionId.value}`) ?? '')
-  const helperName = ref(sessionStorage.getItem(`qw.check-in-helper.${electionId.value}`) ?? '')
+  const code = ref(readCheckInCode(electionId.value))
+  const helperName = ref(readCheckInHelperName(electionId.value))
   const checkInEnabled = ref<boolean | null>(null)
   const checkInSettingsError = ref('')
   const codeVerified = ref(false)
@@ -389,8 +395,8 @@
         body: JSON.stringify({ code: code.value }),
       })
       codeVerified.value = true
-      sessionStorage.setItem(`qw.check-in.${electionId.value}`, code.value)
-      sessionStorage.setItem(`qw.check-in-helper.${electionId.value}`, helperName.value.trim())
+      storeCheckInCode(electionId.value, code.value)
+      storeCheckInHelperName(electionId.value, helperName.value.trim())
       await loadCheckins()
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : 'Could not verify the helper code.'
@@ -481,7 +487,7 @@
           helperName: helperName.value.trim(),
         }),
       })
-      sessionStorage.setItem(`qw.check-in-helper.${electionId.value}`, helperName.value.trim())
+      storeCheckInHelperName(electionId.value, helperName.value.trim())
       selectedProperty.value.checkedIn = true
       const match = matches.value.find((item) => item.id === selectedProperty.value?.id)
       if (match) match.checkedIn = true

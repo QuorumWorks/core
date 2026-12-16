@@ -240,6 +240,7 @@
   import ElectionCard from '../../components/ElectionCard.vue'
   import { classifyEntryCode, isValidEntryCode, normalizeEntryCode } from './entryCode.mjs'
   import { getRememberedElections, rememberElection } from './rememberedElections'
+  import { storeCheckInCode } from '../check-in/helperSession'
 
   const router = useRouter()
   const elections = ref<Election[]>([])
@@ -317,8 +318,10 @@
           method: 'POST',
           body: JSON.stringify({ code }),
         })
-        sessionStorage.setItem(`qw.check-in.${result.electionId}`, code)
-        await router.push(`/check-in/${result.electionId}`)
+        storeCheckInCode(result.electionId, code)
+        const checkInPath = `/check-in/${result.electionId}`
+        const navigationFailure = await router.push(checkInPath)
+        if (navigationFailure) window.location.assign(checkInPath)
         return
       }
       if (type === 'result-official') {
