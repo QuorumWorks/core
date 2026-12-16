@@ -331,9 +331,7 @@ export function makePublicRoutes(
         ])
         .where('proxy_assignments.election_id', '=', electionId)
         .where('principal.election_id', '=', electionId)
-        .where(
-          sql<boolean>`proxy_assignments.proxy_property_id IS NULL OR proxy.election_id = ${electionId}`,
-        )
+        .where(sql<boolean>`proxy_property_id IS NULL OR proxy.election_id = ${electionId}`)
         .where(
           sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
         )
