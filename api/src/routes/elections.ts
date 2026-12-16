@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { sql } from 'kysely'
 import { digest } from '../auth.js'
+import { getElectionQuorum } from '../election-quorum.js'
 import type { AppBindings } from '../app.js'
 import { CODE_PREFIXES, compactCode, groupCode } from '../code-formats.js'
 
@@ -729,92 +730,9 @@ export function makeElectionRoutes(
 
   routes.get('/:id/quorum', async (c) => {
     c.header('Cache-Control', 'private, no-store, max-age=0')
-    const db = c.get('db')
-    const electionId = c.req.param('id')
-    const election = await db
-      .selectFrom('elections')
-      .select([
-        'id',
-        'quorum_percentage',
-        'proxies_enabled',
-        'quorum_only_proxies_enabled',
-        'ineligible_count_toward_quorum_enabled',
-      ])
-      .where('id', '=', electionId)
-      .executeTakeFirst()
-    if (!election) return c.json({ error: 'election_not_found' }, 404)
-    const homeowners = await db
-      .selectFrom('properties')
-      .select(['id', 'in_good_standing'])
-      .where('properties.election_id', '=', electionId)
-      .execute()
-    const eligibleProperties = homeowners.filter(
-      (property) =>
-        election.ineligible_count_toward_quorum_enabled === 1 || property.in_good_standing === 1,
-    )
-    const eligibleIds = new Set(eligibleProperties.map((property) => property.id))
-    const votedProperties = await db
-      .selectFrom('votes')
-      .innerJoin('ballots', 'ballots.id', 'votes.ballot_id')
-      .select('votes.property_id')
-      .distinct()
-      .where('ballots.election_id', '=', electionId)
-      .execute()
-    const proxyRepresentedProperties = await db
-      .selectFrom('proxy_assignments')
-      .innerJoin(
-        'properties as principal',
-        'principal.id',
-        'proxy_assignments.principal_property_id',
-      )
-      .select('proxy_assignments.principal_property_id')
-      .where('proxy_assignments.election_id', '=', electionId)
-      .where(sql<boolean>`(
-        (${Number(election.proxies_enabled === 1)} = 1
-          AND proxy_scope = 'voting')
-        OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
-          AND proxy_scope = 'quorum_only')
-      )`)
-      .where(
-        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
-      )
-      .execute()
-    const checkedInProperties = await db
-      .selectFrom('election_checkins')
-      .innerJoin(
-        'properties as checked_in_property',
-        'checked_in_property.id',
-        'election_checkins.property_id',
-      )
-      .select('election_checkins.property_id')
-      .where('election_checkins.election_id', '=', electionId)
-      .where(
-        sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR checked_in_property.in_good_standing = 1`,
-      )
-      .execute()
-    const represented = new Set<string>()
-    for (const property of votedProperties)
-      if (eligibleIds.has(property.property_id)) represented.add(property.property_id)
-    for (const property of proxyRepresentedProperties)
-      if (eligibleIds.has(property.principal_property_id))
-        represented.add(property.principal_property_id)
-    for (const property of checkedInProperties)
-      if (eligibleIds.has(property.property_id)) represented.add(property.property_id)
-    const eligibleCount = eligibleIds.size
-    const requiredCount = Math.ceil((eligibleCount * election.quorum_percentage) / 100)
-    return c.json({
-      quorum: {
-        percentage: election.quorum_percentage,
-        homeownerCount: homeowners.length,
-        eligibleCount,
-        representedCount: represented.size,
-        representedPercentage: eligibleCount
-          ? Math.floor((represented.size / eligibleCount) * 100)
-          : 0,
-        requiredCount,
-        reached: eligibleCount > 0 && represented.size >= requiredCount,
-      },
-    })
+    const quorum = await getElectionQuorum(c.get('db'), c.req.param('id'))
+    if (!quorum) return c.json({ error: 'election_not_found' }, 404)
+    return c.json({ quorum })
   })
 
   routes.get('/:id/check-in-summary', async (c) => {
@@ -833,15 +751,9 @@ export function makeElectionRoutes(
       .where('id', '=', electionId)
       .executeTakeFirst()
     if (!election) return c.json({ error: 'election_not_found' }, 404)
-    const [homeowners, checkedIns, votedProperties, proxyAssignments] = await Promise.all([
-      db
-        .selectFrom('properties')
-        .select('id')
-        .where('election_id', '=', electionId)
-        .where(
-          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
-        )
-        .execute(),
+    const quorum = await getElectionQuorum(db, electionId)
+    if (!quorum) return c.json({ error: 'election_not_found' }, 404)
+    const [checkedIns, proxyAssignments] = await Promise.all([
       db
         .selectFrom('election_checkins')
         .innerJoin('properties', 'properties.id', 'election_checkins.property_id')
@@ -853,16 +765,10 @@ export function makeElectionRoutes(
           'election_checkins.checked_in_at as checkedInAt',
         ])
         .where('election_checkins.election_id', '=', electionId)
+        .where('properties.election_id', '=', electionId)
         .where(
           sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
         )
-        .execute(),
-      db
-        .selectFrom('votes')
-        .innerJoin('ballots', 'ballots.id', 'votes.ballot_id')
-        .select('votes.property_id')
-        .distinct()
-        .where('ballots.election_id', '=', electionId)
         .execute(),
       db
         .selectFrom('proxy_assignments')
@@ -882,6 +788,10 @@ export function makeElectionRoutes(
           'proxy_assignments.created_at as proxySubmittedAt',
         ])
         .where('proxy_assignments.election_id', '=', electionId)
+        .where('principal.election_id', '=', electionId)
+        .where(
+          sql<boolean>`proxy_assignments.proxy_property_id IS NULL OR proxy.election_id = ${electionId}`,
+        )
         .where(
           sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
         )
@@ -893,16 +803,6 @@ export function makeElectionRoutes(
           )`)
         .execute(),
     ])
-    const homeownersCount = homeowners.length
-    const eligibleIds = new Set(homeowners.map((property) => property.id))
-    const represented = new Set<string>()
-    for (const property of checkedIns)
-      if (eligibleIds.has(property.propertyId)) represented.add(property.propertyId)
-    for (const property of votedProperties)
-      if (eligibleIds.has(property.property_id)) represented.add(property.property_id)
-    for (const assignment of proxyAssignments)
-      if (eligibleIds.has(assignment.propertyId)) represented.add(assignment.propertyId)
-    const requiredCount = Math.ceil((homeownersCount * election.quorum_percentage) / 100)
     const attendance = new Map<string, CheckInAttendanceEntry>(
       checkedIns.map((entry) => [
         entry.propertyId,
@@ -942,10 +842,10 @@ export function makeElectionRoutes(
     return c.json({
       summary: {
         checkedInCount: attendance.size,
-        homeownersCount,
+        homeownersCount: quorum.eligibleCount,
         proxySubmittedCount: proxyAssignments.length,
-        quorumRemainingCount: Math.max(0, requiredCount - represented.size),
-        quorumReached: homeownersCount > 0 && represented.size >= requiredCount,
+        quorumRemainingCount: Math.max(0, quorum.requiredCount - quorum.representedCount),
+        quorumReached: quorum.reached,
         entries: [...attendance.values()],
       },
     })

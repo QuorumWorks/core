@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { sql } from 'kysely'
 import { digest } from '../auth.js'
+import { getElectionQuorum } from '../election-quorum.js'
 import type { AppBindings } from '../app.js'
 import {
   groupCode,
@@ -291,15 +292,9 @@ export function makePublicRoutes(
         403,
       )
     }
-    const [homeowners, checkIns, proxyAssignments] = await Promise.all([
-      db
-        .selectFrom('properties')
-        .select('id')
-        .where('election_id', '=', electionId)
-        .where(
-          sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
-        )
-        .execute(),
+    const quorum = await getElectionQuorum(db, electionId)
+    if (!quorum) return c.json({ error: 'election_not_found' }, 404)
+    const [checkIns, proxyAssignments] = await Promise.all([
       db
         .selectFrom('election_checkins')
         .innerJoin('properties', 'properties.id', 'election_checkins.property_id')
@@ -311,6 +306,7 @@ export function makePublicRoutes(
           'election_checkins.checked_in_at as checkedInAt',
         ])
         .where('election_checkins.election_id', '=', electionId)
+        .where('properties.election_id', '=', electionId)
         .where(
           sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR in_good_standing = 1`,
         )
@@ -334,6 +330,10 @@ export function makePublicRoutes(
           'proxy_assignments.created_at as proxySubmittedAt',
         ])
         .where('proxy_assignments.election_id', '=', electionId)
+        .where('principal.election_id', '=', electionId)
+        .where(
+          sql<boolean>`proxy_assignments.proxy_property_id IS NULL OR proxy.election_id = ${electionId}`,
+        )
         .where(
           sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
         )
@@ -383,9 +383,10 @@ export function makePublicRoutes(
     }
     return c.json({
       checkedInCount: attendance.size,
-      homeownersCount: homeowners.length,
+      homeownersCount: quorum.eligibleCount,
       proxySubmittedCount: proxyAssignments.length,
       entries: [...attendance.values()],
+      quorum,
     })
   })
 

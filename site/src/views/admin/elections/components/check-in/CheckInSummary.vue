@@ -7,20 +7,20 @@
       <div>
         <div class="eyebrow">ELECTION CHECK-IN</div>
         <strong class="summary-count">
-          {{ summary?.checkedInCount ?? '—' }} / {{ summary?.homeownersCount ?? '—' }} homeowners
-          checked in or represented
+          {{ quorum ? `${quorum.representedCount} of ${quorum.eligibleCount}` : '—' }}
+          quorum-eligible addresses represented
         </strong>
       </div>
       <v-chip
-        v-if="summary"
-        :color="summary.quorumReached ? 'success' : 'warning'"
+        v-if="quorum"
+        :color="quorum.reached ? 'success' : 'warning'"
         variant="tonal"
         size="large"
       >
         {{
-          summary.quorumReached
+          quorum.reached
             ? 'Quorum reached'
-            : `Need ${summary.quorumRemainingCount} more to hit quorum`
+            : `Need ${Math.max(0, quorum.requiredCount - quorum.representedCount)} more to hit quorum`
         }}
       </v-chip>
       <v-chip
@@ -28,7 +28,7 @@
         color="info"
         variant="tonal"
       >
-        {{ summary.proxySubmittedCount }} proxy submissions
+        {{ summary.proxySubmittedCount }} homeowners represented by proxy
 
 </v-chip>
       <v-btn
@@ -44,10 +44,10 @@
       </v-btn>
     </div>
     <v-progress-linear
-      v-if="summary"
+      v-if="quorum"
       class="mt-4"
       :model-value="
-        summary.homeownersCount ? (summary.checkedInCount / summary.homeownersCount) * 100 : 0
+        quorum.eligibleCount ? (quorum.representedCount / quorum.eligibleCount) * 100 : 0
       "
       color="primary"
       height="9"
@@ -136,10 +136,6 @@
 
   const props = defineProps<{ electionId: string; refreshKey?: number }>()
   const summary = ref<{
-    checkedInCount: number
-    homeownersCount: number
-    quorumRemainingCount: number
-    quorumReached: boolean
     proxySubmittedCount: number
     entries: Array<{
       propertyId: string
@@ -154,18 +150,30 @@
       source: 'check-in' | 'proxy' | 'both'
     }>
   } | null>(null)
+  const quorum = ref<{
+    homeownerCount: number
+    eligibleCount: number
+    representedCount: number
+    requiredCount: number
+    reached: boolean
+  } | null>(null)
   const error = ref('')
   const printing = ref(false)
   let timer: ReturnType<typeof setInterval> | undefined
 
   async function load() {
     try {
-      const response = await api<{ summary: NonNullable<typeof summary.value> }>(
-        `/elections/${props.electionId}/check-in-summary`,
-      )
-      summary.value = response.summary
+      const [checkInResponse, quorumResponse] = await Promise.all([
+        api<{ summary: NonNullable<typeof summary.value> }>(
+          `/elections/${props.electionId}/check-in-summary`,
+        ),
+        api<{ quorum: NonNullable<typeof quorum.value> }>(`/elections/${props.electionId}/quorum`),
+      ])
+      summary.value = checkInResponse.summary
+      quorum.value = quorumResponse.quorum
       error.value = ''
     } catch (cause) {
+      quorum.value = null
       error.value = cause instanceof Error ? cause.message : 'Could not load check-in status.'
     }
   }

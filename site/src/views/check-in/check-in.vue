@@ -52,7 +52,8 @@
             <div>
               <div class="eyebrow">ELECTION CHECK-IN</div>
               <strong class="check-in-count">
-                {{ checkedInCount }} / {{ homeownersCount }} homeowners checked in or represented
+                {{ quorum ? `${quorum.representedCount} of ${quorum.eligibleCount}` : '—' }}
+                quorum-eligible addresses represented
               </strong>
             </div>
             <v-chip
@@ -68,12 +69,34 @@
               color="info"
               variant="tonal"
             >
-              {{ proxySubmittedCount }} proxy submissions
+              {{ proxySubmittedCount }} homeowners represented by proxy
 
 </v-chip>
+            <v-chip
+              v-if="quorum"
+              :color="quorum.reached ? 'success' : 'warning'"
+              variant="tonal"
+            >
+              {{
+                quorum.reached
+                  ? 'Quorum reached'
+                  : `Need ${Math.max(0, quorum.requiredCount - quorum.representedCount)} more for quorum`
+              }}
+            </v-chip>
           </div>
           <v-progress-linear
-            :model-value="homeownersCount ? (checkedInCount / homeownersCount) * 100 : 0"
+            v-if="quorum"
+            :model-value="
+              quorum.eligibleCount ? (quorum.representedCount / quorum.eligibleCount) * 100 : 0
+            "
+            color="success"
+            height="10"
+            rounded
+            class="mb-5"
+          />
+          <v-progress-linear
+            v-else
+            indeterminate
             color="success"
             height="10"
             rounded
@@ -363,9 +386,14 @@
   const confirmError = ref('')
   const success = ref('')
   const loadingStatus = ref(false)
-  const checkedInCount = ref(0)
-  const homeownersCount = ref(0)
   const proxySubmittedCount = ref(0)
+  const quorum = ref<{
+    homeownerCount: number
+    eligibleCount: number
+    representedCount: number
+    requiredCount: number
+    reached: boolean
+  } | null>(null)
   const entries = ref<CheckInEntry[]>([])
   let searchTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -410,20 +438,19 @@
     searchError.value = ''
     try {
       const result = await api<{
-        checkedInCount: number
-        homeownersCount: number
         proxySubmittedCount: number
         entries: CheckInEntry[]
+        quorum: NonNullable<typeof quorum.value>
       }>(`/public/elections/${electionId.value}/check-in/status`, {
         method: 'POST',
         body: JSON.stringify({ code: code.value }),
       })
-      checkedInCount.value = result.checkedInCount
-      homeownersCount.value = result.homeownersCount
       proxySubmittedCount.value = result.proxySubmittedCount
+      quorum.value = result.quorum
       entries.value = result.entries
     } catch (cause) {
       searchError.value = cause instanceof Error ? cause.message : 'Could not load check-in status.'
+      quorum.value = null
       codeVerified.value = false
     } finally {
       loadingStatus.value = false
