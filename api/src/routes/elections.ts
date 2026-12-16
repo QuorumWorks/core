@@ -769,9 +769,9 @@ export function makeElectionRoutes(
       .where('proxy_assignments.election_id', '=', electionId)
       .where(sql<boolean>`(
         (${Number(election.proxies_enabled === 1)} = 1
-          AND proxy_assignments.proxy_scope = 'voting')
+          AND proxy_scope = 'voting')
         OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
-          AND proxy_assignments.proxy_scope = 'quorum_only')
+          AND proxy_scope = 'quorum_only')
       )`)
       .where(
         sql<boolean>`${Number(election.ineligible_count_toward_quorum_enabled === 1)} = 1 OR principal.in_good_standing = 1`,
@@ -884,9 +884,9 @@ export function makeElectionRoutes(
         )
         .where(sql<boolean>`(
             (${Number(election.proxies_enabled === 1)} = 1
-              AND proxy_assignments.proxy_scope = 'voting')
+              AND proxy_scope = 'voting')
             OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
-              AND proxy_assignments.proxy_scope = 'quorum_only')
+              AND proxy_scope = 'quorum_only')
           )`)
         .execute(),
     ])

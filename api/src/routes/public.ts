@@ -339,9 +339,9 @@ export function makePublicRoutes(
         )
         .where(sql<boolean>`(
           (${Number(election.proxies_enabled === 1)} = 1
-            AND proxy_assignments.proxy_scope = 'voting')
+            AND proxy_scope = 'voting')
           OR (${Number(election.quorum_only_proxies_enabled === 1)} = 1
-            AND proxy_assignments.proxy_scope = 'quorum_only')
+            AND proxy_scope = 'quorum_only')
         )`)
         .execute(),
     ])
