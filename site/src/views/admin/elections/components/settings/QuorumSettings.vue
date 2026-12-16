@@ -142,10 +142,9 @@
     error.value = ''
     message.value = ''
     try {
-      const result = await api<{ quorum: QuorumStatus }>(
-        `/elections/${props.electionId}/quorum`,
-        { cache: 'no-store' },
-      )
+      const result = await api<{ quorum: QuorumStatus }>(`/elections/${props.electionId}/quorum`, {
+        cache: 'no-store',
+      })
       const hasUnsavedPercentage =
         percentage.value !== null && percentage.value !== quorum.value?.percentage
       quorum.value = result.quorum
