@@ -307,6 +307,14 @@ export function makeElectionRoutes(
   routes.post('/:id/close', async (c) => {
     const db = c.get('db')
     const electionId = c.req.param('id')
+    const body = await c.req
+      .json<{ closeUnfinishedBallots?: unknown }>()
+      .catch(() => ({}) as { closeUnfinishedBallots?: unknown })
+    if (
+      body.closeUnfinishedBallots !== undefined &&
+      typeof body.closeUnfinishedBallots !== 'boolean'
+    )
+      return c.json({ error: 'invalid_close_options' }, 400)
     const election = await db
       .selectFrom('elections')
       .select(['id', 'status'])
@@ -315,6 +323,13 @@ export function makeElectionRoutes(
     if (!election) return c.json({ error: 'election_not_found' }, 404)
 
     const now = new Date().toISOString()
+    if (body.closeUnfinishedBallots === true)
+      await db
+        .updateTable('ballots')
+        .set({ status: 'closed', closed_at: now })
+        .where('election_id', '=', electionId)
+        .where('status', '!=', 'closed')
+        .execute()
     const update = await db
       .updateTable('elections')
       .set({ status: 'closed', updated_at: now })
