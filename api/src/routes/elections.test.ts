@@ -198,6 +198,74 @@ test('election setup, proxy precedence, close, and anonymous results', async () 
   assert.equal(asyncElection.meeting_link, null)
   assert.equal(asyncElection.meeting_at, null)
   assert.equal(asyncElection.meeting_location, null)
+
+  const managerProxyElectionResponse = await app.request('/api/v1/elections', {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({ name: 'Manager proxy after president assignment' }),
+  })
+  assert.equal(managerProxyElectionResponse.status, 201)
+  const { election: managerProxyElection } = (await managerProxyElectionResponse.json()) as {
+    election: { id: string }
+  }
+  const managerPrincipal = {
+    id: crypto.randomUUID(),
+    election_id: managerProxyElection.id,
+    address: '101 Cedar Lane',
+    in_good_standing: 1,
+    created_at: now,
+  }
+  const managerProxy = {
+    id: crypto.randomUUID(),
+    election_id: managerProxyElection.id,
+    address: '102 Cedar Lane',
+    in_good_standing: 1,
+    created_at: now,
+  }
+  const managerPresident = {
+    id: crypto.randomUUID(),
+    election_id: managerProxyElection.id,
+    address: '103 Cedar Lane',
+    in_good_standing: 1,
+    created_at: now,
+  }
+  await db
+    .insertInto('properties')
+    .values([managerPrincipal, managerProxy, managerPresident])
+    .execute()
+  const setManagerElectionPresident = await app.request(
+    `/api/v1/elections/${managerProxyElection.id}/president`,
+    {
+      method: 'PUT',
+      headers: adminHeaders,
+      body: JSON.stringify({ propertyId: managerPresident.id }),
+    },
+  )
+  assert.equal(setManagerElectionPresident.status, 200)
+  const openManagerProxyElection = await app.request(
+    `/api/v1/elections/${managerProxyElection.id}/open`,
+    { method: 'POST', headers: adminHeaders },
+  )
+  assert.equal(openManagerProxyElection.status, 200)
+  const managerAddedProxy = await app.request(
+    `/api/v1/public/elections/${managerProxyElection.id}/proxies/${managerPrincipal.id}`,
+    {
+      method: 'PUT',
+      headers: adminHeaders,
+      body: JSON.stringify({ proxyPropertyId: managerProxy.id }),
+    },
+  )
+  assert.equal(managerAddedProxy.status, 200)
+  const managerChangedExistingProxy = await app.request(
+    `/api/v1/public/elections/${managerProxyElection.id}/proxies/${managerPrincipal.id}`,
+    {
+      method: 'PUT',
+      headers: adminHeaders,
+      body: JSON.stringify({ proxyPropertyId: managerPresident.id }),
+    },
+  )
+  assert.equal(managerChangedExistingProxy.status, 409)
+
   assert.equal(
     (await app.request(`/api/v1/public/elections/code/${election.entry_code}`)).status,
     409,

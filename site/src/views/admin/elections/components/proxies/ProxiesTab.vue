@@ -263,7 +263,7 @@
             {{
               election.status === 'closed'
                 ? 'This election is closed. Proxy assignments cannot be changed.'
-                : 'Proxy assignments cannot be added or changed while the active election has a president property set.'
+                : 'Existing proxy assignments are locked, but you can add proxies for unassigned homeowners.'
             }}
           </p>
         </section>
@@ -445,11 +445,10 @@
         ballots.value.every((ballot) => !ballot.opened_at)),
   )
   const canAddAssignments = computed(
-    () =>
-      canEditAssignments.value || (election.value?.status === 'active' && hasOpenedBallot.value),
+    () => election.value?.status === 'draft' || election.value?.status === 'active',
   )
   const assignableProperties = computed(() =>
-    hasOpenedBallot.value
+    !canEditAssignments.value
       ? properties.value.filter(
           (property) =>
             !assignments.value.some(

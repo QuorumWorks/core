@@ -860,21 +860,15 @@ export function makePublicRoutes(
         .executeTakeFirst()
       ballotHasOpened = Boolean(openedBallot)
     }
-    if (actor) {
-      if (
-        election.status !== 'draft' &&
-        (election.status !== 'active' || (election.president_property_id && !ballotHasOpened))
-      ) {
-        return c.json(
-          {
-            error: 'proxy_assignment_locked',
-            message:
-              'Admin proxy assignments can be changed in draft, or while active before a president property is set. After a ballot opens, admins can add new assignments but cannot change existing ones.',
-          },
-          409,
-        )
-      }
-    } else {
+    if (actor && election.status !== 'draft' && election.status !== 'active')
+      return c.json(
+        {
+          error: 'proxy_assignment_locked',
+          message: 'Admin proxy assignments are available in draft and active elections.',
+        },
+        409,
+      )
+    if (!actor) {
       if (election.status !== 'active')
         return c.json(
           {
@@ -1101,6 +1095,21 @@ export function makePublicRoutes(
           error: 'proxy_assignment_locked',
           message:
             'After a ballot opens, managers can add assignments only for homeowners without an existing proxy.',
+        },
+        409,
+      )
+    if (
+      actor &&
+      election.status === 'active' &&
+      election.president_property_id &&
+      !ballotHasOpened &&
+      existing
+    )
+      return c.json(
+        {
+          error: 'proxy_assignment_locked',
+          message:
+            'While active before the first ballot opens, existing assignments are locked once a president property is set.',
         },
         409,
       )
