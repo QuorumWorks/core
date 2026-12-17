@@ -57,6 +57,7 @@
               </strong>
             </div>
             <v-chip
+              v-if="helperName.trim()"
               color="success"
               variant="tonal"
               prepend-icon="mdi-account-check-outline"
@@ -343,6 +344,7 @@
   import {
     readCheckInCode,
     readCheckInHelperName,
+    clearCheckInHelperName,
     storeCheckInCode,
     storeCheckInHelperName,
   } from './helperSession'
@@ -571,7 +573,8 @@
         }),
       })
       if (id !== electionId.value || requestVersion !== electionRequestVersion) return
-      storeCheckInHelperName(id, submittedHelper)
+      helperName.value = ''
+      clearCheckInHelperName(id)
       submittedProperty.checkedIn = true
       const match = matches.value.find((item) => item.id === submittedProperty.id)
       if (match) match.checkedIn = true

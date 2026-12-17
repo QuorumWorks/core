@@ -31,6 +31,15 @@ export function storeCheckInHelperName(electionId: string, helperName: string) {
   }
 }
 
+export function clearCheckInHelperName(electionId: string) {
+  helperNames.delete(electionId)
+  try {
+    sessionStorage.removeItem(`qw.check-in-helper.${electionId}`)
+  } catch {
+    // The helper name is cleared from memory even when session storage is unavailable.
+  }
+}
+
 export function readCheckInHelperName(electionId: string): string {
   const currentName = helperNames.get(electionId)
   if (currentName) return currentName
