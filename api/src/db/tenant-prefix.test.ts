@@ -7,6 +7,7 @@ import {
   tenantTableName,
   validateTenantTablePrefix,
 } from './tenant-prefix.js'
+import { getElectionQuorum } from '../election-quorum.js'
 
 const prefix = 'ab12cd_'
 
@@ -75,6 +76,47 @@ test('Kysely plugin maps select, join, insert, update, and delete query trees', 
       .compile()
     assert.match(tenantCheckInQuery.sql, /inner join "ab12cd_properties"/)
     assert.doesNotMatch(tenantCheckInQuery.sql, /properties\.in_good_standing/)
+  } finally {
+    await db.destroy()
+  }
+})
+
+test('quorum query qualifies proxy assignment columns through the tenant prefix', async () => {
+  const sqlite = new BetterSqlite3(':memory:')
+  sqlite.exec(`
+    CREATE TABLE ${prefix}elections (
+      id TEXT PRIMARY KEY,
+      quorum_percentage INTEGER NOT NULL,
+      proxies_enabled INTEGER NOT NULL,
+      quorum_only_proxies_enabled INTEGER NOT NULL,
+      ineligible_count_toward_quorum_enabled INTEGER NOT NULL
+    );
+    CREATE TABLE ${prefix}properties (
+      id TEXT PRIMARY KEY,
+      election_id TEXT NOT NULL,
+      in_good_standing INTEGER NOT NULL
+    );
+    CREATE TABLE ${prefix}ballots (id TEXT PRIMARY KEY, election_id TEXT NOT NULL);
+    CREATE TABLE ${prefix}votes (ballot_id TEXT NOT NULL, property_id TEXT NOT NULL);
+    CREATE TABLE ${prefix}proxy_assignments (
+      election_id TEXT NOT NULL,
+      principal_property_id TEXT NOT NULL,
+      proxy_property_id TEXT NULL,
+      proxy_scope TEXT NOT NULL
+    );
+    CREATE TABLE ${prefix}election_checkins (election_id TEXT NOT NULL, property_id TEXT NOT NULL);
+    INSERT INTO ${prefix}elections VALUES ('e1', 100, 1, 1, 1);
+    INSERT INTO ${prefix}properties VALUES ('p1', 'e1', 1);
+    INSERT INTO ${prefix}proxy_assignments VALUES ('e1', 'p1', NULL, 'quorum_only');
+  `)
+  const db = new Kysely<any>({
+    dialect: new SqliteDialect({ database: sqlite }),
+    plugins: [createTenantTablePrefixPlugin(prefix)],
+  })
+
+  try {
+    const quorum = await getElectionQuorum(db, 'e1')
+    assert.equal(quorum?.representedCount, 1)
   } finally {
     await db.destroy()
   }
